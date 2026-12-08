@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/isabela/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Piano Master - Jogo de Piano Virtual e Ritmo Interativo</title>
+    <meta name="description" content="Jogue piano online no seu teclado ou tela! Divirta-se no modo ritmo estilo Piano Tiles e Synthesia, toque livremente, grave suas músicas e aprenda clássicos famosos.">
+    <meta name="keywords" content="jogo de piano, piano virtual, piano tiles, synthesia online, aprender piano, tocar piano no pc">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <!-- Header Navigation -->
+    <header class="app-header">
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fas fa-music"></i>
+            </div>
+            <div class="brand-text">
+                <h1>Piano Master</h1>
+                <span>Sinfonia Interativa</span>
+            </div>
+        </div>
+
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="game" id="tabGameBtn">
+                <i class="fas fa-gamepad"></i> Modo Ritmo
+            </button>
+            <button class="tab-btn" data-tab="free" id="tabFreeBtn">
+                <i class="fas fa-feather-alt"></i> Tocar Livre
+            </button>
+            <button class="tab-btn" data-tab="songs" id="tabSongsBtn">
+                <i class="fas fa-list-music"></i> Músicas
+            </button>
+        </nav>
+
+        <div class="header-controls">
+            <div class="volume-control" title="Volume Geral">
+                <i class="fas fa-volume-up" id="volumeIcon"></i>
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.05" value="0.8" aria-label="Controle de Volume">
+            </div>
+
+            <div class="instrument-picker">
+                <select id="instrumentSelect" aria-label="Tipo de Instrumento">
+                    <option value="grand">🎹 Piano de Cauda</option>
+                    <option value="bright">✨ Piano Brilhante</option>
+                    <option value="electric">⚡ Piano Elétrico (Rhodes)</option>
+                    <option value="synth">🔮 Sintetizador Synthwave</option>
+                    <option value="musicbox">🔔 Caixinha de Música</option>
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="app-main">
+        <!-- Progress Bar (Active Song) -->
+        <div class="progress-container">
+            <div class="progress-bar" id="songProgressBar"></div>
+        </div>
+
+        <!-- GAME MODE HUD -->
+        <section class="game-hud" id="gameHud">
+            <div class="current-song-info">
+                <div class="song-disc-icon">
+                    <i class="fas fa-compact-disc"></i>
+                </div>
+                <div class="song-texts">
+                    <h2 id="currentSongTitle">Für Elise</h2>
+                    <p id="currentSongArtist">Ludwig van Beethoven</p>
+                </div>
+            </div>
+
+            <div class="hud-stats">
+                <div class="stat-box">
+                    <span class="stat-label">Pontuação</span>
+                    <span class="stat-value score" id="scoreVal">0</span>
+                </div>
+
+                <div class="stat-box combo-box" id="comboContainer">
+                    <span class="stat-label">Combo</span>
+                    <span class="stat-value combo-val" id="comboVal">0</span>
+                </div>
+
+                <div class="stat-box">
+                    <span class="stat-label">Multiplicador</span>
+                    <span class="multiplier-badge" id="multiplierVal">x1</span>
+                </div>
+            </div>
+
+            <div class="hud-actions">
+                <button class="btn btn-outline" id="modeSelectBtn">
+                    <i class="fas fa-sliders-h"></i> <span>Modo: Synthesia</span>
+                </button>
+                <button class="btn btn-outline" id="changeSongBtn">
+                    <i class="fas fa-music"></i> <span>Músicas</span>
+                </button>
+                <button class="btn btn-primary" id="playPauseBtn">
+                    <i class="fas fa-play"></i> <span>Jogar</span>
+                </button>
+                <button class="btn btn-ghost" id="restartBtn" title="Reiniciar Partida">
+                    <i class="fas fa-redo"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- FREE PLAY MODE PANEL (Visible in Free Play Tab) -->
+        <section class="free-view-panel hidden" id="freeView">
+            <div class="studio-record-controls">
+                <button class="btn btn-primary" id="recordBtn">
+                    <i class="fas fa-circle"></i> <span>Gravar Performance</span>
+                </button>
+                <button class="btn btn-outline" id="playRecordBtn" disabled>
+                    <i class="fas fa-play"></i> <span>Reproduzir Gravação</span>
+                </button>
+                <span class="record-status-msg" id="recordStatus">Toque livremente no teclado ou clique nas teclas.</span>
+            </div>
+
+            <div class="metronome-controls">
+                <div class="bpm-input-wrap">
+                    <label for="bpmInput">BPM</label>
+                    <input type="number" id="bpmInput" value="100" min="40" max="240">
+                </div>
+                <button class="btn btn-outline" id="metronomeBtn">
+                    <i class="fas fa-stopwatch"></i> <span>Metrônomo: DESLIGADO</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- GAME VIEW CONTAINER (Canvas + Stage) -->
+        <div class="game-view-container" id="gameView">
+            <div class="game-stage-container" id="stageContainer">
+                <canvas class="game-canvas" id="gameCanvas"></canvas>
+                <canvas class="fx-canvas" id="fxCanvas"></canvas>
+            </div>
+        </div>
+
+        <!-- 3D GRAND PIANO KEYBOARD -->
+        <div class="piano-wrapper">
+            <div class="piano-keyboard" id="pianoKeyboard" role="region" aria-label="Teclado do Piano Virtual">
+                <div class="piano-keys-bed" id="pianoKeysBed">
+                    <!-- Dynamically generated keys: C4 to C6 -->
+                </div>
+            </div>
+
+            <!-- Piano Toolbar & Controls -->
+            <div class="piano-toolbar">
+                <div class="toolbar-left">
+                    <button class="btn btn-outline" id="sustainBtn">
+                        <i class="fas fa-drum-steelpan"></i> <span>Sustain: DESLIGADO</span>
+                    </button>
+                    <button class="btn btn-outline" id="labelToggleBtn">
+                        <i class="fas fa-tag"></i> <span>Rótulos: Teclado (A, S, D...)</span>
+                    </button>
+                </div>
+
+                <div class="toolbar-right">
+                    <div class="keyboard-hint">
+                        <span>Dica: Use as teclas do computador ou segure <kbd>Espaço</kbd> para Sustain</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- SONGS CATALOG SECTION (Visible in Songs Tab) -->
+        <section class="songs-catalog-view hidden" id="songCatalogSection">
+            <div class="section-header">
+                <h2>Biblioteca Musical</h2>
+                <p>Escolha um clássico para desafiar seu ritmo ou aprender nota por nota.</p>
+            </div>
+            <div class="songs-grid" id="songsGrid">
+                <!-- Dynamically rendered song cards -->
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL: SONG SELECTION (Quick In-Game Switcher) -->
+    <div class="modal-overlay" id="songSelectModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Escolha uma Música</h3>
+                <button class="close-modal-btn" aria-label="Fechar janela">&times;</button>
+            </div>
+            <div class="songs-grid in-modal" id="modalSongsList" style="max-height: 420px; overflow-y: auto;">
+                <!-- Reused songs cards -->
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: GAME RESULT / VICTORY -->
+    <div class="modal-overlay" id="resultModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="resultTitle">Performance Concluída!</h3>
+                <button class="close-modal-btn" aria-label="Fechar janela">&times;</button>
+            </div>
+            <div class="result-body">
+                <div class="result-stars" id="resultStars">
+                    <i class="fas fa-star active"></i>
+                    <i class="fas fa-star active"></i>
+                    <i class="fas fa-star active"></i>
+                </div>
+                <h4 id="resultSongTitle" style="color:#fff; font-size:18px; margin-bottom: 4px;">Für Elise</h4>
+                <div class="result-score-highlight">
+                    <span class="label">Pontuação Final</span>
+                    <div class="score" id="finalScoreVal">14,250</div>
+                </div>
+
+                <div class="result-breakdown-grid">
+                    <div class="breakdown-item perfect">
+                        <span>Perfeito</span>
+                        <strong id="countPerfect">0</strong>
+                    </div>
+                    <div class="breakdown-item great">
+                        <span>Muito Bom</span>
+                        <strong id="countGreat">0</strong>
+                    </div>
+                    <div class="breakdown-item good">
+                        <span>Bom</span>
+                        <strong id="countGood">0</strong>
+                    </div>
+                    <div class="breakdown-item miss">
+                        <span>Erros</span>
+                        <strong id="countMiss">0</strong>
+                    </div>
+                </div>
+
+                <div style="font-size:13px; color:var(--text-muted); margin-bottom: 20px;">
+                    <i class="fas fa-fire"></i> Maior Combo: <strong id="finalMaxComboVal" style="color:#fff;">0</strong>
+                    &nbsp;|&nbsp;
+                    <i class="fas fa-trophy"></i> Melhor Recorde: <strong id="finalBestVal" style="color:var(--gold);">0</strong>
+                </div>
+
+                <div class="result-actions">
+                    <button class="btn btn-outline" id="selectOtherSongBtn">
+                        <i class="fas fa-list"></i> Outras Músicas
+                    </button>
+                    <button class="btn btn-primary" id="replaySongBtn">
+                        <i class="fas fa-redo"></i> Jogar Novamente
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/audio.js"></script>
+    <script src="js/songs.js"></script>
+    <script src="js/particles.js"></script>
+    <script src="js/game.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

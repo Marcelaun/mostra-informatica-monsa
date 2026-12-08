@@ -1,0 +1,1371 @@
+/* ===================================================================
+   MARVEL: INFINITY STRIKE - DESIGN SYSTEM & STYLESHEET
+   Aesthetics: Sleek Superhero Dark Mode, Neon Glows, Comic Book Accents
+   =================================================================== */
+
+:root {
+  /* Marvel Color Palette */
+  --marvel-red: #E62429;
+  --marvel-dark-red: #9e0e12;
+  --marvel-gold: #F7B928;
+  --marvel-gold-glow: rgba(247, 185, 40, 0.5);
+  --marvel-blue: #027BCE;
+  --marvel-cyan: #00F0FF;
+  --marvel-purple: #9D00FF;
+  --marvel-chaos-pink: #FF0055;
+  --marvel-green: #00FF66;
+
+  /* UI Neutral Colors */
+  --bg-deep: #080A10;
+  --bg-card: rgba(16, 20, 32, 0.88);
+  --bg-card-hover: rgba(26, 32, 52, 0.95);
+  --border-glass: rgba(255, 255, 255, 0.12);
+  --border-gold: rgba(247, 185, 40, 0.4);
+  --text-main: #FFFFFF;
+  --text-muted: #A0ABC0;
+  
+  /* Fonts */
+  --font-comic: 'Bangers', cursive, sans-serif;
+  --font-hero: 'Rajdhani', sans-serif;
+  --font-body: 'Outfit', sans-serif;
+
+  /* Shadows & Glows */
+  --glow-red: 0 0 20px rgba(230, 36, 41, 0.6);
+  --glow-gold: 0 0 25px rgba(247, 185, 40, 0.7);
+  --glow-cyan: 0 0 25px rgba(0, 240, 255, 0.7);
+  --glow-purple: 0 0 25px rgba(157, 0, 255, 0.7);
+  --shadow-box: 0 12px 40px rgba(0, 0, 0, 0.75);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-deep);
+  color: var(--text-main);
+  font-family: var(--font-body);
+}
+
+/* Base App Container */
+#game-app {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 20%, #151a2d 0%, #080a10 75%);
+}
+
+/* ===================================================================
+   GLOBAL HEADER
+   =================================================================== */
+#global-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 56px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 24px;
+  z-index: 100;
+  background: linear-gradient(180deg, rgba(8, 10, 16, 0.9) 0%, rgba(8, 10, 16, 0) 100%);
+  pointer-events: none;
+}
+
+#global-header .brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: auto;
+}
+
+.marvel-tag {
+  background-color: var(--marvel-red);
+  color: #fff;
+  font-family: var(--font-comic);
+  font-size: 1.4rem;
+  letter-spacing: 1.5px;
+  padding: 2px 10px;
+  border-radius: 3px;
+  font-weight: bold;
+  box-shadow: var(--glow-red);
+  transform: skewX(-6deg);
+}
+
+.sub-title {
+  font-family: var(--font-hero);
+  font-weight: 900;
+  font-size: 1.1rem;
+  letter-spacing: 2px;
+  color: var(--marvel-gold);
+  text-shadow: 0 0 10px var(--marvel-gold-glow);
+}
+
+.header-controls {
+  display: flex;
+  gap: 10px;
+  pointer-events: auto;
+}
+
+.btn-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-glass);
+  color: #fff;
+  font-size: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  backdrop-filter: blur(10px);
+}
+
+.btn-icon:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: var(--marvel-gold);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(247, 185, 40, 0.3);
+}
+
+/* ===================================================================
+   SCREEN SYSTEM
+   =================================================================== */
+.screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  opacity: 0;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  z-index: 10;
+}
+
+.screen.active {
+  display: flex;
+  opacity: 1;
+}
+
+/* ===================================================================
+   SCREEN 1: MENU PRINCIPAL
+   =================================================================== */
+#screen-menu {
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+}
+
+.comic-halftone-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 16px 16px;
+  pointer-events: none;
+}
+
+.menu-hero-showcase {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.menu-content {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  max-width: 650px;
+  padding: 30px;
+}
+
+.marvel-brick {
+  display: inline-block;
+  background-color: var(--marvel-red);
+  color: #fff;
+  font-family: var(--font-comic);
+  font-size: 2.8rem;
+  letter-spacing: 4px;
+  padding: 4px 24px;
+  margin-bottom: 8px;
+  box-shadow: var(--glow-red);
+  transform: skewX(-8deg);
+  border: 2px solid #fff;
+  animation: floatBadge 3s ease-in-out infinite;
+}
+
+@keyframes floatBadge {
+  0%, 100% { transform: skewX(-8deg) translateY(0); }
+  50% { transform: skewX(-8deg) translateY(-6px); }
+}
+
+.game-main-title {
+  font-family: var(--font-comic);
+  font-size: 5rem;
+  letter-spacing: 4px;
+  color: #fff;
+  line-height: 0.95;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #FFFFFF 20%, #F7B928 65%, #DE7500 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.9));
+  margin-bottom: 6px;
+}
+
+.tagline {
+  font-family: var(--font-hero);
+  font-weight: 700;
+  font-size: 1.25rem;
+  letter-spacing: 2px;
+  color: var(--marvel-cyan);
+  text-shadow: 0 0 12px rgba(0, 240, 255, 0.5);
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 380px;
+}
+
+.btn-primary {
+  position: relative;
+  padding: 18px 36px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--marvel-red) 0%, var(--marvel-dark-red) 100%);
+  color: #fff;
+  border: 2px solid #ff7376;
+  font-family: var(--font-comic);
+  font-size: 1.8rem;
+  letter-spacing: 2px;
+  cursor: pointer;
+  box-shadow: var(--glow-red), 0 8px 24px rgba(0, 0, 0, 0.6);
+  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  overflow: hidden;
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 0 35px rgba(230, 36, 41, 0.9), 0 10px 30px rgba(0, 0, 0, 0.8);
+  border-color: #fff;
+}
+
+.pulse-btn {
+  animation: pulseGlow 2s infinite;
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(230, 36, 41, 0.5); }
+  50% { box-shadow: 0 0 35px rgba(230, 36, 41, 0.9), 0 0 15px rgba(247, 185, 40, 0.4); }
+}
+
+.btn-secondary {
+  padding: 14px 28px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border-glass);
+  color: #fff;
+  font-family: var(--font-hero);
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(8px);
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: var(--marvel-cyan);
+  color: var(--marvel-cyan);
+  transform: translateY(-2px);
+}
+
+.high-score-tag {
+  font-family: var(--font-hero);
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--marvel-gold);
+  font-size: 1rem;
+  background: rgba(247, 185, 40, 0.1);
+  padding: 8px 20px;
+  border-radius: 30px;
+  border: 1px dashed rgba(247, 185, 40, 0.4);
+}
+
+/* ===================================================================
+   SCREEN 2: SELEÇÃO DE HERÓIS
+   =================================================================== */
+#screen-select {
+  padding-top: 60px;
+  flex-direction: column;
+  overflow-y: auto;
+  align-items: center;
+}
+
+.select-container {
+  width: 100%;
+  max-width: 1200px;
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.select-header {
+  position: relative;
+  text-align: center;
+}
+
+.btn-back {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-glass);
+  color: #fff;
+  font-family: var(--font-hero);
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-back:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: var(--marvel-red);
+}
+
+.select-header h2 {
+  font-family: var(--font-comic);
+  font-size: 2.8rem;
+  letter-spacing: 2px;
+  color: #fff;
+}
+
+.select-subtitle {
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
+.hero-selection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.hero-card {
+  position: relative;
+  background: var(--bg-card);
+  border: 2px solid var(--border-glass);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  backdrop-filter: blur(12px);
+}
+
+.hero-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(255, 255, 255, 0.4);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+}
+
+.hero-card.selected {
+  border-color: var(--marvel-gold);
+  background: linear-gradient(180deg, rgba(247, 185, 40, 0.15) 0%, rgba(16, 20, 32, 0.95) 100%);
+  box-shadow: 0 0 25px rgba(247, 185, 40, 0.5), 0 12px 30px rgba(0, 0, 0, 0.8);
+  transform: translateY(-6px) scale(1.02);
+}
+
+.hero-card-avatar {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: #141824;
+  border: 2px solid var(--border-glass);
+  box-shadow: inset 0 0 15px rgba(0,0,0,0.8);
+}
+
+.hero-card.selected .hero-card-avatar {
+  border-color: var(--marvel-gold);
+  box-shadow: 0 0 15px var(--marvel-gold-glow);
+}
+
+.hero-card-name {
+  font-family: var(--font-comic);
+  font-size: 1.4rem;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+.hero-card-role {
+  font-family: var(--font-hero);
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  color: var(--marvel-cyan);
+}
+
+/* Painel de Preview de Herói */
+.hero-preview-panel {
+  background: var(--bg-card);
+  border: 2px solid var(--border-gold);
+  border-radius: 16px;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 28px;
+  box-shadow: var(--shadow-box);
+  backdrop-filter: blur(16px);
+}
+
+.preview-avatar-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.avatar-large {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  background: #121626;
+  border: 3px solid var(--marvel-gold);
+  box-shadow: 0 0 30px rgba(247, 185, 40, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preview-info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.preview-info h3 {
+  font-family: var(--font-comic);
+  font-size: 2.4rem;
+  letter-spacing: 2px;
+  color: #fff;
+}
+
+.preview-alias {
+  font-family: var(--font-hero);
+  font-size: 1.1rem;
+  color: var(--marvel-gold);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.preview-info p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.preview-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.stat-bar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #CBD5E1;
+}
+
+.stat-bar {
+  width: 100%;
+  height: 8px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.stat-fill {
+  height: 100%;
+  border-radius: 4px;
+  transition: width 0.4s ease;
+}
+
+.stat-fill.power { background: linear-gradient(90deg, #ff416c, #ff4b2b); }
+.stat-fill.speed { background: linear-gradient(90deg, #00c6ff, #0072ff); }
+.stat-fill.defense { background: linear-gradient(90deg, #f7b928, #38ef7d); }
+
+.preview-abilities {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.ability-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-glass);
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ability-card.ult {
+  border-color: rgba(247, 185, 40, 0.4);
+  background: rgba(247, 185, 40, 0.08);
+}
+
+.ability-key {
+  font-family: var(--font-hero);
+  font-size: 0.75rem;
+  font-weight: 900;
+  color: var(--marvel-cyan);
+  text-transform: uppercase;
+}
+
+.ability-card.ult .ability-key {
+  color: var(--marvel-gold);
+}
+
+.ability-card strong {
+  font-size: 0.95rem;
+  color: #fff;
+}
+
+.ability-card small {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.btn-confirm-selection {
+  margin-top: 10px;
+  padding: 16px 28px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--marvel-gold) 0%, #d48806 100%);
+  color: #000;
+  font-family: var(--font-hero);
+  font-weight: 900;
+  font-size: 1.2rem;
+  letter-spacing: 2px;
+  border: none;
+  cursor: pointer;
+  box-shadow: var(--glow-gold);
+  transition: all 0.25s ease;
+}
+
+.btn-confirm-selection:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 35px rgba(247, 185, 40, 0.9);
+  background: linear-gradient(135deg, #ffd359 0%, #f7b928 100%);
+}
+
+/* ===================================================================
+   SCREEN 3: ARENA DE JOGO & CANVAS
+   =================================================================== */
+#screen-game {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background-color: #05070c;
+}
+
+#canvas-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+#battleCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* HUD Superior */
+#game-hud {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  width: 100%;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.hud-hero-box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--bg-card);
+  padding: 10px 18px 10px 10px;
+  border-radius: 50px;
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow-box);
+  backdrop-filter: blur(10px);
+  min-width: 280px;
+}
+
+.hud-avatar-circle {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  border: 2px solid var(--marvel-gold);
+  background: #141824;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 12px var(--marvel-gold-glow);
+  flex-shrink: 0;
+}
+
+.hud-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+}
+
+.hud-name-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.hud-name {
+  font-family: var(--font-comic);
+  font-size: 1.15rem;
+  letter-spacing: 1px;
+}
+
+.hud-level-badge {
+  font-family: var(--font-hero);
+  font-weight: 800;
+  font-size: 0.8rem;
+  color: var(--marvel-gold);
+  background: rgba(247, 185, 40, 0.15);
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(247, 185, 40, 0.3);
+}
+
+.bar-wrapper {
+  position: relative;
+  width: 100%;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.bar-wrapper.ult-wrapper {
+  height: 8px;
+}
+
+.bar-fill {
+  height: 100%;
+  transition: width 0.15s ease-out;
+}
+
+.bar-fill.hp {
+  background: linear-gradient(90deg, #00FF66 0%, #00B044 100%);
+  box-shadow: 0 0 10px rgba(0, 255, 102, 0.5);
+}
+
+.bar-fill.hp.low {
+  background: linear-gradient(90deg, #FF334B 0%, #B30018 100%);
+  box-shadow: 0 0 12px rgba(255, 51, 75, 0.8);
+  animation: pulseLowHp 0.8s infinite;
+}
+
+@keyframes pulseLowHp {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.bar-fill.ult {
+  background: linear-gradient(90deg, #F7B928 0%, #FF5500 100%);
+  box-shadow: 0 0 10px var(--marvel-gold-glow);
+}
+
+.bar-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 0.65rem;
+  font-family: var(--font-hero);
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+  pointer-events: none;
+}
+
+/* Thanos Snap Threat Indicator */
+.hud-boss-threat {
+  background: rgba(20, 8, 30, 0.85);
+  border: 1px solid rgba(157, 0, 255, 0.4);
+  border-radius: 12px;
+  padding: 8px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: 0 0 20px rgba(157, 0, 255, 0.3);
+  backdrop-filter: blur(10px);
+  width: 280px;
+}
+
+.threat-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-hero);
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #DDA0DD;
+  letter-spacing: 1px;
+}
+
+.threat-bar-bg {
+  width: 100%;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.threat-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #9D00FF 0%, #FF0055 100%);
+  box-shadow: 0 0 12px rgba(157, 0, 255, 0.7);
+  transition: width 0.3s ease;
+}
+
+.threat-hint {
+  font-size: 0.65rem;
+  color: #A080B0;
+  text-align: center;
+}
+
+/* HUD Wave & Score */
+.hud-score-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border-glass);
+  border-radius: 14px;
+  padding: 10px 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  box-shadow: var(--shadow-box);
+  backdrop-filter: blur(10px);
+}
+
+.wave-indicator {
+  font-family: var(--font-hero);
+  font-size: 0.9rem;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+}
+
+.gold-text {
+  color: var(--marvel-gold);
+}
+
+.score-indicator {
+  font-family: var(--font-comic);
+  font-size: 1.8rem;
+  letter-spacing: 2px;
+  color: #fff;
+}
+
+.combo-indicator {
+  font-family: var(--font-comic);
+  font-size: 1.1rem;
+  color: var(--marvel-cyan);
+  opacity: 0;
+  transform: scale(0.8);
+  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.combo-indicator.active {
+  opacity: 1;
+  transform: scale(1);
+  text-shadow: 0 0 10px var(--marvel-cyan);
+}
+
+/* HUD Skills Dock Inferior */
+.hud-skills-dock {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 16px;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.skill-dock-item {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  background: var(--bg-card);
+  border: 2px solid var(--border-glass);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  box-shadow: var(--shadow-box);
+  backdrop-filter: blur(12px);
+  overflow: hidden;
+}
+
+.skill-dock-item.ult-dock {
+  width: 82px;
+  height: 82px;
+  border-color: rgba(247, 185, 40, 0.5);
+  background: linear-gradient(180deg, rgba(247, 185, 40, 0.1) 0%, rgba(16, 20, 32, 0.95) 100%);
+}
+
+.dock-key {
+  font-family: var(--font-hero);
+  font-size: 0.65rem;
+  font-weight: 900;
+  color: var(--marvel-cyan);
+}
+
+.dock-icon {
+  font-size: 1.5rem;
+}
+
+.dock-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.dock-cooldown-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  transform-origin: bottom;
+  transform: scaleY(0);
+  transition: transform 0.1s linear;
+  pointer-events: none;
+}
+
+.ult-ready-glow {
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  border-radius: 50%;
+  box-shadow: inset 0 0 20px var(--marvel-gold);
+  opacity: 0;
+  pointer-events: none;
+  animation: spinGlow 3s linear infinite;
+}
+
+.ult-ready-glow.ready {
+  opacity: 1;
+}
+
+@keyframes spinGlow {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Comic Announcer Popups */
+.comic-announcer {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.5);
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0;
+  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.comic-announcer.active {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.announcer-text {
+  font-family: var(--font-comic);
+  font-size: 3.5rem;
+  letter-spacing: 3px;
+  color: #fff;
+  background: linear-gradient(180deg, #FFF 0%, var(--marvel-gold) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.9));
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Mobile Touch Controls */
+.mobile-controls {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 45;
+  pointer-events: none;
+  display: none; /* Ativado via JS em touch/mobile */
+}
+
+#touch-joystick-zone {
+  position: absolute;
+  bottom: 30px;
+  left: 30px;
+  width: 130px;
+  height: 130px;
+  pointer-events: auto;
+}
+
+#touch-joystick-base {
+  width: 100%;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#touch-joystick-stick {
+  width: 50px;
+  height: 50px;
+  background: var(--marvel-red);
+  border-radius: 50%;
+  box-shadow: 0 0 15px rgba(230, 36, 41, 0.6);
+  pointer-events: none;
+}
+
+.touch-action-buttons {
+  position: absolute;
+  bottom: 30px;
+  right: 25px;
+  display: grid;
+  grid-template-columns: repeat(2, 65px);
+  gap: 14px;
+  pointer-events: auto;
+}
+
+.touch-btn {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  background: rgba(16, 20, 32, 0.85);
+  border: 2px solid var(--border-glass);
+  color: #fff;
+  font-family: var(--font-comic);
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+
+.touch-btn.attack {
+  background: var(--marvel-red);
+  border-color: #fff;
+}
+
+.touch-btn.ult {
+  background: linear-gradient(135deg, var(--marvel-gold), #de7500);
+  color: #000;
+  border-color: #fff;
+}
+
+/* ===================================================================
+   MODALS GLOBAIS (UPGRADE, GAMEOVER, VICTORY, HELP)
+   =================================================================== */
+.modal-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(5, 7, 12, 0.85);
+  backdrop-filter: blur(12px);
+  z-index: 200;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.modal-overlay.active {
+  display: flex;
+  opacity: 1;
+}
+
+.modal-box {
+  background: var(--bg-card);
+  border: 2px solid var(--border-glass);
+  border-radius: 20px;
+  padding: 32px;
+  max-width: 680px;
+  width: 90%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  transform: scale(0.9);
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.modal-overlay.active .modal-box {
+  transform: scale(1);
+}
+
+/* Modal Stark Lab */
+.stark-lab-modal {
+  border-color: var(--border-gold);
+  background: radial-gradient(circle at 50% 0%, rgba(247, 185, 40, 0.15) 0%, rgba(16, 20, 32, 0.98) 70%);
+}
+
+.stark-badge {
+  display: inline-block;
+  background: rgba(247, 185, 40, 0.2);
+  color: var(--marvel-gold);
+  font-family: var(--font-hero);
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: 2px;
+  padding: 4px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--border-gold);
+  margin-bottom: 8px;
+}
+
+.stark-lab-modal h2 {
+  font-family: var(--font-comic);
+  font-size: 2.4rem;
+  color: #fff;
+  letter-spacing: 1.5px;
+}
+
+.upgrade-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin: 10px 0;
+}
+
+.upgrade-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-glass);
+  border-radius: 12px;
+  padding: 18px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.upgrade-card:hover {
+  background: rgba(247, 185, 40, 0.15);
+  border-color: var(--marvel-gold);
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(247, 185, 40, 0.3);
+}
+
+.upgrade-icon {
+  font-size: 2.2rem;
+}
+
+.upgrade-title {
+  font-family: var(--font-hero);
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: #fff;
+}
+
+.upgrade-desc {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.stark-quote {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--marvel-gold);
+  opacity: 0.8;
+  text-align: center;
+  display: block;
+}
+
+/* Modal Game Over */
+.defeat-modal {
+  border-color: rgba(255, 0, 85, 0.4);
+  text-align: center;
+  align-items: center;
+}
+
+.thanos-laugh-icon {
+  font-size: 3.5rem;
+}
+
+.defeat-title {
+  font-family: var(--font-comic);
+  font-size: 3rem;
+  color: var(--marvel-chaos-pink);
+  letter-spacing: 2px;
+}
+
+.defeat-msg {
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.results-stats {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 16px;
+  border-radius: 12px;
+}
+
+.result-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.result-stat span {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.result-stat strong {
+  font-family: var(--font-comic);
+  font-size: 1.8rem;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 16px;
+  margin-top: 10px;
+}
+
+/* Modal Victory */
+.victory-modal {
+  border-color: var(--marvel-gold);
+  text-align: center;
+  align-items: center;
+  background: radial-gradient(circle at 50% 0%, rgba(247, 185, 40, 0.25) 0%, rgba(16, 20, 32, 0.98) 70%);
+}
+
+.victory-trophy {
+  font-size: 4rem;
+  animation: floatBadge 2.5s ease-in-out infinite;
+}
+
+.victory-title {
+  font-family: var(--font-comic);
+  font-size: 3.2rem;
+  color: var(--marvel-gold);
+  letter-spacing: 3px;
+  text-shadow: 0 0 20px var(--marvel-gold-glow);
+}
+
+/* Modal Help */
+.help-modal {
+  max-width: 600px;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.help-modal .modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.help-modal h2 {
+  font-family: var(--font-comic);
+  font-size: 2.2rem;
+  color: #fff;
+}
+
+.btn-close {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+.help-content {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.help-section h3 {
+  font-family: var(--font-hero);
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--marvel-gold);
+  margin-bottom: 8px;
+}
+
+.controls-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ctrl-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+kbd {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-family: var(--font-hero);
+  font-weight: 800;
+  font-size: 0.85rem;
+  color: #fff;
+  box-shadow: 0 2px 0 rgba(0,0,0,0.5);
+}
+
+.help-section ul {
+  padding-left: 20px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.help-section strong {
+  color: #fff;
+}
+
+/* ===================================================================
+   RESPONSIVE DESIGN (TABLETS & MOBILE)
+   =================================================================== */
+@media (max-width: 900px) {
+  .hero-preview-panel {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+  .preview-avatar-wrapper {
+    margin: 0 auto;
+  }
+  .preview-stats, .preview-abilities {
+    grid-template-columns: 1fr;
+  }
+  .game-main-title {
+    font-size: 3.5rem;
+  }
+  .hud-boss-threat {
+    display: none; /* Simplificado no mobile para liberar espaço */
+  }
+}
+
+@media (max-width: 600px) {
+  #global-header {
+    padding: 0 12px;
+  }
+  .game-main-title {
+    font-size: 2.8rem;
+  }
+  .hud-hero-box {
+    min-width: unset;
+    padding: 6px 12px 6px 6px;
+  }
+  .hud-avatar-circle {
+    width: 44px;
+    height: 44px;
+  }
+  .hud-skills-dock {
+    bottom: 110px;
+    transform: translateX(-50%) scale(0.85);
+  }
+  .mobile-controls {
+    display: block; /* Habilitado em telas pequenas */
+  }
+}

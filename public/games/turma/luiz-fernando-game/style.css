@@ -1,0 +1,659 @@
+:root {
+  --bg-dark: #0a0e17;
+  --bg-card: rgba(18, 25, 42, 0.75);
+  --border-glass: rgba(255, 255, 255, 0.12);
+  --border-glow: rgba(0, 240, 255, 0.3);
+  
+  --red-primary: #ff3366;
+  --red-glow: rgba(255, 51, 102, 0.4);
+  --blue-primary: #00d2ff;
+  --blue-glow: rgba(0, 210, 255, 0.4);
+  
+  --pitch-grass-1: #1e6b36;
+  --pitch-grass-2: #1b5e30;
+  --pitch-line: rgba(255, 255, 255, 0.85);
+  
+  --gold-accent: #ffd700;
+  --gold-glow: rgba(255, 215, 0, 0.4);
+  
+  --font-main: 'Outfit', sans-serif;
+  --font-hud: 'Orbitron', monospace, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body, html {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-dark);
+  font-family: var(--font-main);
+  color: #f1f5f9;
+}
+
+/* Container do Jogo */
+.game-wrapper {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  background: radial-gradient(circle at 50% 30%, #152238 0%, #0a0e17 80%);
+}
+
+/* Placar Superior HUD */
+.hud-top {
+  width: 100%;
+  max-width: 1100px;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 24px;
+  background: var(--bg-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-glass);
+  border-radius: 0 0 20px 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4), 0 0 15px rgba(0, 240, 255, 0.08);
+  z-index: 10;
+}
+
+.team-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: all 0.3s ease;
+}
+
+.red-card {
+  border-left: 4px solid var(--red-primary);
+  box-shadow: -4px 0 15px var(--red-glow);
+}
+
+.blue-card {
+  border-right: 4px solid var(--blue-primary);
+  box-shadow: 4px 0 15px var(--blue-glow);
+}
+
+.team-badge {
+  font-size: 1.6rem;
+  filter: drop-shadow(0 0 8px currentColor);
+}
+
+.team-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.team-name {
+  font-family: var(--font-hud);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.player-tag {
+  font-size: 0.72rem;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.score-box {
+  font-family: var(--font-hud);
+  font-size: 2.2rem;
+  font-weight: 900;
+  min-width: 44px;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 10px;
+  padding: 2px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.score-pop {
+  transform: scale(1.35);
+  color: var(--gold-accent);
+  box-shadow: 0 0 20px var(--gold-glow);
+}
+
+.match-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.timer-display {
+  font-family: var(--font-hud);
+  font-size: 1.8rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #f8fafc;
+  text-shadow: 0 0 12px rgba(255, 255, 255, 0.4);
+}
+
+.match-status {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #38bdf8;
+  text-transform: uppercase;
+}
+
+.hud-controls {
+  display: flex;
+  gap: 10px;
+}
+
+.icon-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #fff;
+  font-size: 1.1rem;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.icon-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Área do Campo (Canvas) */
+.canvas-container {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  overflow: hidden;
+}
+
+#gameCanvas {
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 16 / 9.5;
+  border-radius: 18px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 35px rgba(30, 107, 54, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  background-color: var(--pitch-grass-1);
+  cursor: crosshair;
+}
+
+/* Banner de Gol */
+.goal-banner {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.5);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+  z-index: 25;
+}
+
+.goal-banner.show {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+}
+
+.goal-text {
+  font-family: var(--font-hud);
+  font-size: 5rem;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 0 25px #ffd700, 0 0 50px #ff3366, 0 4px 10px rgba(0,0,0,0.8);
+  letter-spacing: 4px;
+  animation: pulseGoal 1s infinite alternate;
+}
+
+.goal-subtext {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #f8fafc;
+  background: rgba(0, 0, 0, 0.6);
+  padding: 6px 24px;
+  border-radius: 30px;
+  border: 1px solid rgba(255, 215, 0, 0.5);
+  backdrop-filter: blur(8px);
+}
+
+@keyframes pulseGoal {
+  0% { transform: scale(1); }
+  100% { transform: scale(1.08); }
+}
+
+/* Alerta Central */
+.center-alert {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--border-glow);
+  padding: 8px 24px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: #38bdf8;
+  backdrop-filter: blur(10px);
+  pointer-events: none;
+  opacity: 0.9;
+  transition: opacity 0.3s;
+  z-index: 15;
+}
+
+/* Barra Inferior (Footer) */
+.hud-bottom {
+  width: 100%;
+  max-width: 1100px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 24px;
+  background: var(--bg-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border-glass);
+  border-radius: 18px 18px 0 0;
+  z-index: 10;
+  font-size: 0.85rem;
+  color: #94a3b8;
+}
+
+.controls-hint {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.key-badge {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 2px 7px;
+  border-radius: 6px;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: var(--font-hud);
+}
+
+.game-quick-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-sm {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #e2e8f0;
+  padding: 6px 14px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-sm:hover {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.btn-accent {
+  background: linear-gradient(135deg, #00d2ff, #0070f3);
+  border: none;
+  color: #fff;
+  box-shadow: 0 0 10px rgba(0, 210, 255, 0.4);
+}
+
+.btn-accent:hover {
+  background: linear-gradient(135deg, #38bdf8, #2563eb);
+  box-shadow: 0 0 15px rgba(0, 210, 255, 0.7);
+}
+
+/* Modais Estilizados */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(5, 8, 15, 0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.glass-card {
+  width: 90%;
+  max-width: 540px;
+  background: rgba(18, 25, 42, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 24px;
+  padding: 30px;
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 210, 255, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: modalScale 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes modalScale {
+  from { transform: scale(0.9); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.modal-header {
+  text-align: center;
+}
+
+.modal-banner-img {
+  width: 100%;
+  max-height: 120px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.5), 0 0 15px rgba(0, 210, 255, 0.2);
+  margin-bottom: 12px;
+}
+
+.game-title {
+  font-family: var(--font-hud);
+  font-size: 1.6rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, #00f0ff, #ff3366, #ffd700);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 1.5px;
+}
+
+.game-subtitle {
+  font-size: 0.9rem;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+.styled-select {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 10px 14px;
+  border-radius: 12px;
+  color: #fff;
+  font-family: var(--font-main);
+  font-size: 0.95rem;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.styled-select:focus {
+  border-color: #00d2ff;
+  box-shadow: 0 0 10px rgba(0, 210, 255, 0.4);
+}
+
+.styled-select option {
+  background: #12192a;
+  color: #fff;
+}
+
+.form-row {
+  display: flex;
+  gap: 14px;
+}
+
+.form-row .half {
+  flex: 1;
+}
+
+.controls-legend {
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 14px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.controls-legend h4 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  color: #38bdf8;
+  margin-bottom: 8px;
+  letter-spacing: 0.8px;
+}
+
+.legend-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  font-size: 0.78rem;
+  color: #cbd5e1;
+}
+
+.legend-col p {
+  margin-top: 4px;
+  color: #94a3b8;
+}
+
+.legend-col b {
+  color: #f1f5f9;
+}
+
+.modal-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.btn-primary {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #00f0ff 0%, #0070f3 50%, #ff3366 100%);
+  border: none;
+  border-radius: 14px;
+  color: #fff;
+  font-family: var(--font-hud);
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  box-shadow: 0 8px 25px rgba(0, 112, 243, 0.45);
+  transition: all 0.25s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(255, 51, 102, 0.5);
+  filter: brightness(1.1);
+}
+
+.btn-secondary {
+  width: 100%;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  color: #e2e8f0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+/* Modal de Fim de Jogo */
+.victory-card {
+  text-align: center;
+  align-items: center;
+}
+
+.trophy-icon {
+  font-size: 4rem;
+  animation: bounceTrophy 1.5s infinite;
+}
+
+@keyframes bounceTrophy {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px) scale(1.1); }
+}
+
+.winner-title {
+  font-family: var(--font-hud);
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--gold-accent);
+  text-shadow: 0 0 20px var(--gold-glow);
+}
+
+.final-score-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin: 10px 0;
+  padding: 16px 30px;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.final-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.big-score {
+  font-family: var(--font-hud);
+  font-size: 3rem;
+  font-weight: 900;
+}
+
+.red-text { color: var(--red-primary); }
+.blue-text { color: var(--blue-primary); }
+
+.vs-text {
+  font-family: var(--font-hud);
+  font-size: 1.3rem;
+  color: #64748b;
+}
+
+.stats-summary {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 0.88rem;
+  color: #94a3b8;
+}
+
+.stat-item {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+  padding-bottom: 4px;
+}
+
+.stat-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.stat-item span:last-child {
+  font-weight: 700;
+  color: #f1f5f9;
+}
+
+/* Responsividade para telas menores */
+@media (max-width: 768px) {
+  .hud-top {
+    height: 60px;
+    padding: 6px 12px;
+  }
+  .team-card {
+    gap: 8px;
+    padding: 4px 8px;
+  }
+  .team-name { font-size: 0.9rem; }
+  .score-box { font-size: 1.6rem; min-width: 32px; }
+  .timer-display { font-size: 1.3rem; }
+  .hud-bottom {
+    font-size: 0.75rem;
+    height: 48px;
+    padding: 6px 12px;
+  }
+  .controls-hint {
+    display: none;
+  }
+  .goal-text { font-size: 3.2rem; }
+}

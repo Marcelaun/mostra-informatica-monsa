@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/gameanamaria/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ROBLOX OBBY 3D - Edição Ana Maria (Sem Checkpoints)</title>
+  <meta name="description" content="Jogo 3D completo estilo Roblox Obby de parkour, com avatar clássico noob, física 3D, som de OOF e sistema de checkpoints desativado!">
+  
+  <!-- Google Fonts: Fredoka One e Nunito (estilo Roblox amigável e gamer) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Three.js 3D Engine (local com fallback de CDN) -->
+  <script src="three.min.js"></script>
+  <script>
+    if (typeof THREE === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+    }
+  </script>
+</head>
+<body class="roblox-theme">
+  <!-- Container Principal do Jogo 3D -->
+  <div id="game-container" class="game-container">
+    <canvas id="roblox-canvas"></canvas>
+
+    <!-- Topbar Estilo Roblox Clássico -->
+    <header id="roblox-topbar" class="roblox-topbar">
+      <div class="topbar-left">
+        <!-- Ícone do Menu Roblox -->
+        <button id="btn-roblox-menu" class="roblox-icon-btn" title="Menu Roblox (ESC)" aria-label="Menu">
+          <div class="roblox-logo-sq">
+            <div class="roblox-logo-hole"></div>
+          </div>
+        </button>
+
+        <!-- Botão de Chat -->
+        <button id="btn-chat-toggle" class="roblox-icon-btn" title="Alternar Chat (C)" aria-label="Chat">
+          💬
+        </button>
+
+        <!-- Indicador de Status dos Checkpoints (DESTAQUE DA SOLICITAÇÃO) -->
+        <div id="checkpoint-status-badge" class="checkpoint-badge disabled">
+          <span class="badge-icon">🚫🚩</span>
+          <div class="badge-texts">
+            <span class="badge-title">CHECKPOINTS: <strong>DESATIVADOS</strong></span>
+            <span class="badge-sub">Modo Hardcore (Volta pro Início ao Morrer)</span>
+          </div>
+          <button id="btn-toggle-checkpoints" class="btn-checkpoint-toggle" title="Clique para alternar o modo de checkpoints">
+            MUDAR MODO
+          </button>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <!-- Botão de Som, Música e Hitbox -->
+        <button id="btn-hitbox-toggle" class="roblox-icon-btn" title="Visualizar Hitbox 3D (Tecla H)" aria-label="Hitbox">
+          🔲
+        </button>
+        <button id="btn-sound" class="roblox-icon-btn" title="Alternar Som (M)" aria-label="Som">
+          🔊
+        </button>
+        <button id="btn-music" class="roblox-icon-btn" title="Alternar Música" aria-label="Música">
+          🎵
+        </button>
+
+        <!-- Leaderstats (Tabela de Líderes do Roblox no canto superior direito) -->
+        <div id="roblox-leaderboard" class="roblox-leaderboard">
+          <div class="leaderboard-header">
+            <span>JOGADORES</span>
+            <span>FASE</span>
+            <span>MORTES</span>
+            <span>TEMPO</span>
+          </div>
+          <div class="leaderboard-row active-player">
+            <div class="player-info">
+              <span class="player-avatar-icon">🟡</span>
+              <span id="player-display-name" class="player-name">Ana Maria</span>
+            </div>
+            <span id="stat-stage" class="stat-stage">1 / 8</span>
+            <span id="stat-deaths" class="stat-deaths text-red">0</span>
+            <span id="stat-timer" class="stat-timer">00:00</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Notificação Flutuante Roblox (Top Center Toast) -->
+    <div id="roblox-toast" class="roblox-toast hidden">
+      <span id="toast-message">Mensagem do Roblox</span>
+    </div>
+
+    <!-- Indicador de Fase Atual e Banner Central -->
+    <div id="stage-banner" class="stage-banner">
+      <span class="stage-badge">FASE 1</span>
+      <h2 id="stage-title">ILHA DO SPAWN & BLOCOS COLORIDOS</h2>
+    </div>
+
+    <!-- Chat Simulado do Roblox (Canto inferior esquerdo) -->
+    <div id="roblox-chat-box" class="roblox-chat-box">
+      <div class="chat-header">
+        <span>Chat do Servidor Roblox</span>
+        <button id="btn-close-chat" class="chat-close-btn">×</button>
+      </div>
+      <div id="chat-messages" class="chat-messages">
+        <div class="chat-line system">
+          <span class="chat-author">[Sistema]:</span>
+          <span class="chat-text">Bem-vindo(a) ao Roblox Obby 3D, Ana Maria!</span>
+        </div>
+        <div class="chat-line system warning">
+          <span class="chat-author">[Sistema]:</span>
+          <span class="chat-text">⚠️ O sistema de checkpoints do Obby foi DESATIVADO! Se você cair ou tocar no laser, volta para a Fase 1!</span>
+        </div>
+        <div class="chat-line player">
+          <span class="chat-author">[Ana Maria]:</span>
+          <span class="chat-text">Vamos lá! Vou vencer esse Obby sem checkpoints! 😎</span>
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chat-input" placeholder="Digite para conversar no chat..." maxlength="80">
+        <button id="btn-send-chat" class="btn-chat-send">Enviar</button>
+      </div>
+    </div>
+
+    <!-- Guia de Controles Flutuante (Canto inferior esquerdo/central) -->
+    <div id="roblox-controls-hint" class="roblox-controls-hint">
+      <div class="hint-item"><span class="key-cap">W A S D</span> Mover</div>
+      <div class="hint-item"><span class="key-cap">ESPAÇO</span> Pular</div>
+      <div class="hint-item"><span class="key-cap">MOUSE DRAG</span> Girar Câmera 3D</div>
+      <div class="hint-item"><span class="key-cap">SCROLL</span> Zoom Câmera</div>
+      <div class="hint-item"><span class="key-cap">H</span> Ver Hitbox</div>
+      <div class="hint-item"><span class="key-cap">R</span> Resetar Personagem</div>
+    </div>
+
+    <!-- Botões Virtuais para Mobile / Tablet Touch -->
+    <div id="mobile-controls" class="mobile-controls">
+      <div id="virtual-joystick-zone" class="joystick-zone">
+        <div id="joystick-base" class="joystick-base">
+          <div id="joystick-stick" class="joystick-stick"></div>
+        </div>
+      </div>
+      <div class="mobile-action-buttons">
+        <button id="btn-mobile-jump" class="btn-mobile-jump">
+          <span>PULAR</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Modal: Menu do Roblox (ESC / Menu do Servidor) -->
+    <div id="modal-roblox-menu" class="roblox-modal overlay-backdrop hidden">
+      <div class="modal-card roblox-card">
+        <div class="modal-header">
+          <div class="header-logo-row">
+            <div class="roblox-logo-sq small">
+              <div class="roblox-logo-hole"></div>
+            </div>
+            <h2>Configurações do Obby</h2>
+          </div>
+          <button id="btn-modal-close" class="modal-close-x">✕</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Bloco Principal: Configuração dos Checkpoints Solicitada -->
+          <div class="setting-row highlight-box">
+            <div class="setting-info">
+              <span class="setting-title">Sistema de Checkpoints do Obby</span>
+              <span class="setting-desc">Status atual da mecânica de salvamento de fases.</span>
+            </div>
+            <div class="setting-control">
+              <button id="btn-menu-toggle-checkpoints" class="btn-pill-toggle active-disabled">
+                <span id="lbl-checkpoints-btn">DESATIVADO (Padrão)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Explicação Clara do Modo Sem Checkpoints -->
+          <div class="info-alert-box">
+            <span class="alert-icon">💡</span>
+            <p><strong>Por que está desativado?</strong> Conforme solicitado, o sistema de checkpoints de obby foi desativado. Ao tocar na lava ou cair no abismo, você ouve o lendário <strong>"OOF!"</strong>, seu avatar se desmonta em bloquinhos e você recomeça na Ilha Inicial!</p>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title">Nome do Jogador</span>
+              <span class="setting-desc">Mude o nome exibido no Leaderboard do Roblox</span>
+            </div>
+            <div class="setting-control">
+              <input type="text" id="input-player-name" value="Ana Maria" maxlength="16" class="roblox-input">
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title">Sensibilidade da Câmera</span>
+              <span class="setting-desc">Velocidade de rotação ao arrastar o mouse</span>
+            </div>
+            <div class="setting-control">
+              <input type="range" id="range-sensitivity" min="0.5" max="2.5" step="0.1" value="1.0" class="roblox-slider">
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title">Visualizar Hitboxes em 3D (Tecla H)</span>
+              <span class="setting-desc">Mostra as caixas de colisão exatas do boneco e blocos</span>
+            </div>
+            <div class="setting-control">
+              <button id="btn-menu-toggle-hitbox" class="btn-pill-toggle active-disabled">
+                <span id="lbl-hitbox-btn">DESATIVADO</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-title">Volume dos Sons (OOF / Pulo)</span>
+              <span class="setting-desc">Efeitos sonoros clássicos do Roblox</span>
+            </div>
+            <div class="setting-control">
+              <input type="range" id="range-volume" min="0" max="1" step="0.1" value="0.8" class="roblox-slider">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-reset-character" class="btn-roblox-danger">
+            💀 Resetar Personagem (OOF!)
+          </button>
+          <button id="btn-resume-game" class="btn-roblox-primary">
+            ▶ Retomar Jogo
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tela de Vitória ao Completar o Obby -->
+    <div id="screen-victory" class="roblox-modal overlay-backdrop hidden">
+      <div class="modal-card victory-card roblox-card">
+        <div class="victory-trophy-anim">🏆✨</div>
+        <h2 class="victory-title">PARABÉNS, ANA MARIA!</h2>
+        <h3 class="victory-sub">VOCÊ ZEROU O ROBLOX OBBY 3D!</h3>
+        <p class="victory-desc">Você superou todas as 8 fases de obstáculos no modo <strong>SEM CHECKPOINTS</strong> sem desistir!</p>
+
+        <div class="victory-stats-grid">
+          <div class="victory-stat-box">
+            <span class="v-label">TEMPO TOTAL</span>
+            <span id="victory-final-time" class="v-value">02:45</span>
+          </div>
+          <div class="victory-stat-box">
+            <span class="v-label">MORTES / RESETS</span>
+            <span id="victory-final-deaths" class="v-value text-red">3</span>
+          </div>
+          <div class="victory-stat-box">
+            <span class="v-label">CLASSIFICAÇÃO</span>
+            <span class="v-value text-gold">PRO OBBY MASTER 👑</span>
+          </div>
+        </div>
+
+        <div class="modal-footer center">
+          <button id="btn-play-again" class="btn-roblox-primary large">
+            🔄 Jogar Novamente (Fase 1)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>

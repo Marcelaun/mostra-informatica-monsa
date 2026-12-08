@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/jogo-abraao-paulo-lucas/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seleção de Personagens - Jogo</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1 class="glitch" data-text="ESCOLHA SEU GUERREIRO">ESCOLHA SEU GUERREIRO</h1>
+            <p>20 lutadores lendários aguardam o seu comando.</p>
+        </header>
+        
+        <main class="selection-area">
+            <div class="grid-container" id="character-grid">
+                <!-- Characters injected via JavaScript -->
+            </div>
+            
+            <aside class="character-preview">
+                <div class="preview-card" id="preview-card">
+                    <div class="preview-image-container">
+                        <div class="image-wrapper">
+                            <img id="preview-image" src="" alt="?">
+                        </div>
+                    </div>
+                    <div class="preview-info">
+                        <h2 id="preview-name">Nenhum Selecionado</h2>
+                        <div class="stats">
+                            <div class="stat-row">
+                                <span class="stat-label">ARMA:</span>
+                                <span id="preview-weapon" class="stat-value">---</span>
+                            </div>
+                            <div class="stat-row">
+                                <span class="stat-label">PODER:</span>
+                                <span id="preview-power" class="stat-value">---</span>
+                            </div>
+                        </div>
+                        <button class="select-btn" id="confirm-btn" disabled>CONFIRMAR SELEÇÃO</button>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <base href="/games/daiany/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Fazendinha 3D - Jogo de Plantação em Three.js</title>
+    <meta name="description" content="Um jogo 3D acolhedor de fazenda e plantação feito com Three.js. Are a terra, regue, plante sementes, colha e evolua sua fazenda!">
+
+    <!-- Google Fonts: Fredoka & Nunito -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700;800&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Three.js Canvas Container -->
+    <div id="game-container"></div>
+
+    <!-- Floating 3D Text Overlay -->
+    <div id="float-layer"></div>
+
+    <!-- Sleep Night Transition Overlay -->
+    <div id="fade-overlay"></div>
+
+    <!-- Interactive Tooltip -->
+    <div id="tooltip" class="hidden"></div>
+
+    <!-- Notification Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- -----------------------------------------------------------------------
+         HUD: Top Bar
+         ----------------------------------------------------------------------- -->
+    <header class="hud-top">
+        <!-- Left Group: Level & Coins -->
+        <div class="hud-group">
+            <!-- Level & XP -->
+            <div class="glass-pill" id="level-badge">
+                <div class="level-circle" id="level-num">1</div>
+                <div class="xp-container">
+                    <div class="xp-bar">
+                        <div id="xp-fill"></div>
+                    </div>
+                    <span id="xp-text">0 / 80 XP</span>
+                </div>
+            </div>
+
+            <!-- Coins -->
+            <div class="glass-pill" id="coins-box">
+                <span class="coin-icon">🪙</span>
+                <span id="coin-count">60</span>
+            </div>
+        </div>
+
+        <!-- Center Group: Day & Weather -->
+        <div class="hud-group">
+            <div class="glass-pill" id="clock-box">
+                <span id="weather-icon">☀️</span>
+                <span id="day-label">Dia 1</span>
+                <span>·</span>
+                <span id="clock-label">06:30</span>
+            </div>
+        </div>
+
+        <!-- Right Group: Action Modals & Audio -->
+        <div class="hud-group">
+            <button class="hud-btn" id="btn-sleep" title="Dormir (disponível à noite)">
+                <span>🛏️</span>
+                <span>Dormir</span>
+            </button>
+
+            <button class="hud-btn" id="btn-build" title="Construções & Casa (C)">
+                <span>🔨</span>
+                <span>Construir</span>
+            </button>
+
+            <button class="hud-btn" id="btn-quests" title="Pedidos da Vila (P)">
+                <span>📜</span>
+                <span>Pedidos</span>
+                <span class="badge-alert hidden" id="quest-badge"></span>
+            </button>
+
+            <button class="hud-btn" id="btn-shop" title="Mercado do Fazendeiro (B)">
+                <span>🛒</span>
+                <span>Loja</span>
+            </button>
+
+            <button class="hud-btn" id="btn-barn" title="Celeiro & Recursos (I)">
+                <span>🎒</span>
+                <span>Celeiro</span>
+            </button>
+
+            <button class="hud-btn" id="btn-gif" title="Gravar Gameplay em GIF (G)">
+                <span id="gif-icon">🎬</span>
+                <span id="gif-label">GIF</span>
+            </button>
+
+            <button class="hud-btn icon-only" id="btn-mute" title="Ligar/Desligar Som">
+                🔊
+            </button>
+        </div>
+    </header>
+
+    <!-- Indoor Quick Controls (visible inside house) -->
+    <div id="house-hud" class="hidden">
+        <button class="hud-btn" id="btn-exit-house">🚪 Sair de Casa</button>
+        <button class="hud-btn accent" id="btn-open-furniture">🛋️ Móveis & Craft</button>
+    </div>
+
+    <!-- Furniture Placement Banner -->
+    <div id="place-banner" class="hidden">
+        <span id="place-label">📍 Posicionando móvel...</span>
+        <button class="btn" id="btn-rotate-place">🔄 Girar (R)</button>
+        <button class="btn" id="btn-cancel-place">✕ Cancelar</button>
+    </div>
+
+    <!-- -----------------------------------------------------------------------
+         HUD: Bottom Toolbar & Seed Selector
+         ----------------------------------------------------------------------- -->
+    <nav class="hud-bottom" aria-label="Barra de Ferramentas">
+        <!-- Seed Selector (visible when Seed tool is active) -->
+        <div id="seed-bar" class="hidden"></div>
+
+        <!-- Main Toolbar (1: Enxada, 2: Regador, 3: Plantar, 4: Picareta, 5: Machado, 6: Colher, 7: Construir, 8: Fertilizante) -->
+        <div id="toolbar"></div>
+    </nav>
+
+    <!-- -----------------------------------------------------------------------
+         Modals: Backdrop & Panels
+         ----------------------------------------------------------------------- -->
+    <div id="panel-backdrop" class="hidden"></div>
+
+    <!-- Build & Construction Modal -->
+    <section class="modal-panel hidden" id="panel-build" aria-labelledby="build-title">
+        <div class="panel-header">
+            <h2 id="build-title">🔨 Construções & Casa</h2>
+            <button class="close-btn" data-close="1" aria-label="Fechar">✕</button>
+        </div>
+        <div class="tabs">
+            <button class="tab active" data-tab="house">🏡 Sua Casa</button>
+            <button class="tab" data-tab="furniture">🛋️ Móveis & Craft</button>
+            <button class="tab" data-tab="farm">🛖 Estruturas</button>
+            <button class="tab" data-tab="decor">🏮 Jardim</button>
+        </div>
+        <div class="panel-body" id="build-content"></div>
+    </section>
+
+    <!-- Shop Modal -->
+    <section class="modal-panel hidden" id="panel-shop" aria-labelledby="shop-title">
+        <div class="panel-header">
+            <h2 id="shop-title">🛒 Mercado da Vila</h2>
+            <button class="close-btn" data-close="1" aria-label="Fechar">✕</button>
+        </div>
+        <div class="tabs">
+            <button class="tab active" data-tab="seeds">🌱 Sementes</button>
+            <button class="tab" data-tab="items">🧰 Equipamentos</button>
+            <button class="tab" data-tab="sell">💰 Vender Produtos</button>
+        </div>
+        <div class="panel-body" id="shop-content"></div>
+    </section>
+
+    <!-- Quests Modal -->
+    <section class="modal-panel hidden" id="panel-quests" aria-labelledby="quests-title">
+        <div class="panel-header">
+            <h2 id="quests-title">📜 Pedidos da Vila</h2>
+            <button class="close-btn" data-close="1" aria-label="Fechar">✕</button>
+        </div>
+        <div class="panel-body" id="quest-content"></div>
+    </section>
+
+    <!-- Barn Inventory Modal -->
+    <section class="modal-panel hidden" id="panel-barn" aria-labelledby="barn-title">
+        <div class="panel-header">
+            <h2 id="barn-title">🎒 Seu Celeiro & Materiais</h2>
+            <button class="close-btn" data-close="1" aria-label="Fechar">✕</button>
+        </div>
+        <div class="panel-body" id="barn-content"></div>
+    </section>
+
+    <!-- -----------------------------------------------------------------------
+         Start / Welcome Screen
+         ----------------------------------------------------------------------- -->
+    <div id="start-screen">
+        <div class="title-card">
+            <div class="logo">🌻</div>
+            <h1>Fazendinha 3D</h1>
+            <p>Cultive, construa sua casa, explore a mina e prospere no campo!</p>
+
+            <div class="controls-hint">
+                <div>🚶 <b>WASD / Setas</b> ou <b>Clique do mouse</b> para andar e agir</div>
+                <div>⛏️ <b>Teclas 1 a 8</b> para escolher enxada, regador, picareta, machado, etc.</div>
+                <div>🪨 <b>Mineração</b>: Suba ao norte para minerar pedras, ferro, ouro e diamantes!</div>
+                <div>🔨 <b>Construções</b>: Melhore sua casa, construa galinheiro e curral de vacas!</div>
+                <div>🐑 <b>Mascote</b>: Faça carinho na Pipoca para ganhar moedas diárias!</div>
+            </div>
+
+            <div class="start-buttons">
+                <button class="start-btn" id="btn-play">▶ Começar Aventura</button>
+                <button class="start-btn secondary hidden" id="btn-new">Novo Jogo (Reiniciar)</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- -----------------------------------------------------------------------
+         Scripts
+         ----------------------------------------------------------------------- -->
+    <!-- Three.js Library (Local) -->
+    <script src="js/three.min.js"></script>
+
+    <!-- Game Scripts -->
+    <script src="js/audio.js"></script>
+    <script src="js/crops.js"></script>
+    <script src="js/particles.js"></script>
+    <script src="js/models.js"></script>
+    <script src="js/gif-recorder.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

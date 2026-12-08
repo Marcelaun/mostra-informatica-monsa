@@ -1,0 +1,492 @@
+﻿/* ===================================================
+   MINECRAFT THREE.JS - DESIGN SYSTEM & STYLES
+   =================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Outfit:wght@400;600;700;800&display=swap');
+
+:root {
+    --mc-gold: #FFD700;
+    --mc-cyan: #55FFFF;
+    --mc-green: #55FF55;
+    --mc-dark: rgba(18, 20, 29, 0.92);
+    --mc-border: #4A4D60;
+    --mc-slot-bg: rgba(40, 42, 54, 0.75);
+    --mc-slot-border: #5A5D75;
+    --mc-slot-active: #FFFFFF;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #0A0D1A;
+    font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #FFFFFF;
+}
+
+#canvas-container {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+
+/* ===================================================
+   HUD & IN-GAME OVERLAYS
+   =================================================== */
+
+#crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 26px;
+    font-weight: 300;
+    color: rgba(255, 255, 255, 0.85);
+    text-shadow: 0 0 3px rgba(0, 0, 0, 0.9), 1px 1px 1px rgba(0, 0, 0, 0.9);
+    pointer-events: none;
+    z-index: 10;
+    font-family: monospace;
+}
+
+#damage-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, transparent 40%, rgba(220, 20, 60, 0.6) 100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease-out;
+    z-index: 5;
+}
+
+#block-name-popup {
+    position: absolute;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(0, 0, 0, 0.75);
+    border: 2px solid #333333;
+    padding: 6px 16px;
+    border-radius: 4px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #FFFFFF;
+    letter-spacing: 0.5px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.25s ease-in-out;
+    z-index: 15;
+    text-shadow: 1px 1px 2px #000;
+}
+
+#block-name-popup.visible {
+    opacity: 1;
+}
+
+/* Status Bars: Hearts & Oxygen */
+#status-bars {
+    position: absolute;
+    bottom: 74px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    z-index: 12;
+    pointer-events: none;
+}
+
+#health-bar, #oxygen-bar {
+    display: flex;
+    gap: 4px;
+    font-size: 18px;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.8));
+}
+
+#health-bar .heart.full { color: #FF3344; }
+#health-bar .heart.half { color: #FF6677; }
+#health-bar .heart.empty { color: #444444; }
+
+/* Hotbar */
+#hotbar {
+    position: absolute;
+    bottom: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 6px;
+    background: rgba(20, 22, 32, 0.85);
+    backdrop-filter: blur(8px);
+    padding: 6px 8px;
+    border: 3px solid #3E4256;
+    border-radius: 8px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    z-index: 15;
+}
+
+.hotbar-slot {
+    width: 48px;
+    height: 48px;
+    background: var(--mc-slot-bg);
+    border: 2px solid var(--mc-slot-border);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.hotbar-slot:hover {
+    border-color: #8C91B0;
+    transform: translateY(-2px);
+}
+
+.hotbar-slot.active {
+    border: 3px solid #FFFFFF;
+    background: rgba(70, 75, 105, 0.85);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.5), inset 0 0 4px rgba(255, 255, 255, 0.4);
+    transform: translateY(-4px);
+}
+
+.hotbar-slot .slot-icon {
+    width: 34px;
+    height: 34px;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+.hotbar-slot .slot-num {
+    position: absolute;
+    bottom: 2px;
+    right: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.7);
+    pointer-events: none;
+    text-shadow: 1px 1px 1px #000;
+}
+
+/* F3 Debug Screen */
+#f3-overlay {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    background: rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(4px);
+    padding: 10px 14px;
+    border-radius: 6px;
+    border-left: 3px solid var(--mc-green);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    line-height: 1.6;
+    color: #E2E8F0;
+    z-index: 20;
+    pointer-events: none;
+    display: none;
+}
+
+.f3-line {
+    margin-bottom: 2px;
+}
+.f3-line b {
+    color: var(--mc-gold);
+}
+
+/* ===================================================
+   MODALS (Welcome, Inventory, Settings)
+   =================================================== */
+
+.modal-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(10, 12, 20, 0.82);
+    backdrop-filter: blur(14px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+.modal-card {
+    background: var(--mc-dark);
+    border: 2px solid var(--mc-border);
+    border-radius: 14px;
+    padding: 32px;
+    max-width: 680px;
+    width: 90%;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modalPop {
+    from { transform: scale(0.92); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.modal-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--mc-gold);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    letter-spacing: -0.5px;
+}
+
+.btn-close {
+    background: transparent;
+    border: none;
+    color: #A0A5BA;
+    font-size: 26px;
+    cursor: pointer;
+    line-height: 1;
+    transition: color 0.15s;
+}
+.btn-close:hover { color: #FFFFFF; }
+
+/* Welcome Screen */
+.welcome-card {
+    text-align: center;
+    max-width: 580px;
+}
+
+.mc-logo {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 26px;
+    color: #55FF55;
+    text-shadow: 3px 3px 0 #1E661E, 0 0 16px rgba(85, 255, 85, 0.4);
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+}
+
+.mc-subtitle {
+    color: #94A3B8;
+    font-size: 14px;
+    margin-bottom: 24px;
+}
+
+.controls-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid #2D3142;
+    margin-bottom: 24px;
+    text-align: left;
+    font-size: 13px;
+}
+
+.control-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.key-badge {
+    background: #2A2D3E;
+    border: 1px solid #484D67;
+    border-bottom: 3px solid #1E202C;
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-family: monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--mc-cyan);
+}
+
+.btn-primary {
+    background: linear-gradient(180deg, #4CAF50, #2E7D32);
+    border: none;
+    border-bottom: 4px solid #1B5E20;
+    border-radius: 8px;
+    padding: 14px 32px;
+    font-size: 18px;
+    font-weight: 800;
+    color: #FFFFFF;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(46, 125, 50, 0.4);
+    transition: all 0.15s ease;
+    letter-spacing: 0.5px;
+    width: 100%;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(180deg, #5CBA60, #388E3C);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(46, 125, 50, 0.6);
+}
+
+.btn-primary:active {
+    transform: translateY(2px);
+    border-bottom-width: 2px;
+}
+
+/* Inventory Grid */
+.search-bar {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid #3E4358;
+    border-radius: 6px;
+    padding: 10px 14px;
+    color: #FFFFFF;
+    font-size: 14px;
+    margin-bottom: 18px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+.search-bar:focus {
+    border-color: var(--mc-cyan);
+}
+
+.inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 10px;
+    max-height: 380px;
+    overflow-y: auto;
+    padding-right: 6px;
+}
+
+.inventory-grid::-webkit-scrollbar {
+    width: 6px;
+}
+.inventory-grid::-webkit-scrollbar-thumb {
+    background: #3E4358;
+    border-radius: 3px;
+}
+
+.inventory-item {
+    background: var(--mc-slot-bg);
+    border: 2px solid var(--mc-slot-border);
+    border-radius: 6px;
+    padding: 8px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.inventory-item:hover {
+    border-color: var(--mc-gold);
+    background: rgba(70, 75, 105, 0.85);
+    transform: scale(1.06);
+}
+
+.inventory-item img {
+    width: 38px;
+    height: 38px;
+    image-rendering: pixelated;
+}
+
+.inventory-item .item-name {
+    font-size: 10px;
+    text-align: center;
+    color: #E2E8F0;
+    max-width: 66px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Settings Form */
+.setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.setting-label {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.setting-control {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+input[type="range"] {
+    accent-color: var(--mc-gold);
+    cursor: pointer;
+}
+
+.time-btn-group {
+    display: flex;
+    gap: 6px;
+}
+
+.time-btn {
+    background: #2C3044;
+    border: 1px solid #4A506E;
+    color: #FFFFFF;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.time-btn:hover {
+    background: #3D4360;
+    border-color: var(--mc-cyan);
+}
+
+.btn-secondary {
+    background: #373C54;
+    border: 1px solid #4F5575;
+    color: #FFFFFF;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.btn-secondary:hover {
+    background: #474E6E;
+}
+
+.btn-danger {
+    background: #8B2626;
+    border: 1px solid #B23B3B;
+    color: #FFFFFF;
+    padding: 10px 18px;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+}
+.btn-danger:hover {
+    background: #A83232;
+}

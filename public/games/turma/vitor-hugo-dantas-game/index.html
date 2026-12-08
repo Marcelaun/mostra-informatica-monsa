@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <base href="/games/turma/vitor-hugo-dantas-game/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Vitor Hugo Dantas - Super Copa Futebol 2026</title>
+  <meta name="description"
+    content="Um jogo completo e eletrizante de futebol arcade no navegador com física 3D de bola, pênaltis, torneios e efeitos especiais!">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Bebas+Neue&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+  <div id="game-wrapper">
+    <!-- Top HUD Bar during Match -->
+    <header id="match-hud" class="hud-layer hidden">
+      <div class="hud-content">
+        <div class="team-score team-home">
+          <div class="team-badge" id="hud-home-badge">🇧🇷</div>
+          <div class="team-info">
+            <span class="team-name" id="hud-home-name">BRASIL</span>
+            <span class="super-bar-container">
+              <span class="super-bar" id="home-super-bar"></span>
+            </span>
+          </div>
+          <span class="score-digit" id="score-home">0</span>
+        </div>
+
+        <div class="match-time-box">
+          <span class="match-period" id="match-period">1º TEMPO</span>
+          <span class="clock" id="match-clock">00:00</span>
+          <span class="mode-tag" id="hud-mode-tag">AMISTOSO</span>
+        </div>
+
+        <div class="team-score team-away">
+          <span class="score-digit" id="score-away">0</span>
+          <div class="team-info">
+            <span class="team-name" id="hud-away-name">ARGENTINA</span>
+            <span class="super-bar-container">
+              <span class="super-bar" id="away-super-bar"></span>
+            </span>
+          </div>
+          <div class="team-badge" id="hud-away-badge">🇦🇷</div>
+        </div>
+      </div>
+
+      <!-- Live Commentary Ticker -->
+      <div id="commentary-ticker">
+        <span class="ticker-dot"></span>
+        <span id="commentary-text">Bem-vindos à Super Copa Vitor Hugo Dantas! Vai começar o espetáculo!</span>
+      </div>
+    </header>
+
+    <!-- Radar Minimap -->
+    <div id="radar-container" class="hud-layer hidden">
+      <canvas id="radar-canvas" width="160" height="100"></canvas>
+    </div>
+
+    <!-- Stamina / Player Indicator Overlay -->
+    <div id="player-indicator-hud" class="hud-layer hidden">
+      <div id="controlled-player-tag">
+        <span id="player-name-tag">V. H. Dantas</span>
+        <div class="stamina-bar-bg">
+          <div id="player-stamina-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Special Shot Banner Notification -->
+    <div id="special-banner" class="special-banner hidden">
+      <div class="banner-inner">
+        <span class="banner-sub">SUPER CHUTE ATIVADO!</span>
+        <span class="banner-title" id="special-banner-title">CANHÃO DE FOGO! 🔥</span>
+      </div>
+    </div>
+
+    <!-- Goal Announcement Splash -->
+    <div id="goal-splash" class="goal-splash hidden">
+      <div class="goal-text-glow">G O O O O L !</div>
+      <div class="scorer-name" id="goal-scorer">Vitor Hugo Dantas (10)</div>
+      <div class="goal-replay-notice">REPLAY EM CÂMERA LENTA</div>
+    </div>
+
+    <!-- Main Game Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Mobile Virtual Gamepad -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div id="joystick-zone" class="touch-zone">
+        <div id="joystick-base">
+          <div id="joystick-stick"></div>
+        </div>
+      </div>
+      <div id="action-buttons-zone" class="touch-zone">
+        <button id="btn-touch-shoot" class="btn-touch btn-shoot" aria-label="Chutar">
+          <span>CHUTE</span>
+        </button>
+        <button id="btn-touch-pass" class="btn-touch btn-pass" aria-label="Passar">
+          <span>PASSE</span>
+        </button>
+        <button id="btn-touch-sprint" class="btn-touch btn-sprint" aria-label="Correr">
+          <span>CORRER</span>
+        </button>
+        <button id="btn-touch-special" class="btn-touch btn-special" aria-label="Super">
+          <span>⭐</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- OVERLAYS / SCREENS -->
+
+    <!-- Main Menu Screen -->
+    <div id="main-menu" class="screen-overlay active">
+      <div class="menu-backdrop">
+        <div class="soccer-ball-decor ball-decor-1">⚽</div>
+        <div class="soccer-ball-decor ball-decor-2">⚽</div>
+      </div>
+
+      <div class="menu-container">
+        <div class="game-logo">
+          <div class="logo-sub">CAMPEONATO DE ELITE</div>
+          <h1 class="logo-title">SUPER COPA <span class="highlight">DANTAS</span></h1>
+          <div class="logo-badge">⚽ FUTEBOL BRASIL STARS 2026 ⚽</div>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-play-quick" class="btn btn-primary pulse-btn">
+            <span class="btn-icon">⚡</span>
+            <div class="btn-texts">
+              <span class="btn-main">PARTIDA RÁPIDA</span>
+              <span class="btn-sub">Amistoso 5x5 contra a IA ou 2 Jogadores</span>
+            </div>
+          </button>
+
+          <button id="btn-play-tournament" class="btn btn-accent">
+            <span class="btn-icon">🏆</span>
+            <div class="btn-texts">
+              <span class="btn-main">COPA DOS CAMPEÕES</span>
+              <span class="btn-sub">Mata-mata até a taça de campeão!</span>
+            </div>
+          </button>
+
+          <button id="btn-play-penalties" class="btn btn-secondary">
+            <span class="btn-icon">🎯</span>
+            <div class="btn-texts">
+              <span class="btn-main">DISPUTA DE PÊNALTIS</span>
+              <span class="btn-sub">Mire no ângulo e defenda como goleiro!</span>
+            </div>
+          </button>
+
+          <button id="btn-play-training" class="btn btn-outline">
+            <span class="btn-icon">🧤</span>
+            <div class="btn-texts">
+              <span class="btn-main">TREINO LIVRE</span>
+              <span class="btn-sub">Treine chutes colocados, faltas e dribles</span>
+            </div>
+          </button>
+
+          <div class="menu-row-buttons">
+            <button id="btn-open-teams" class="btn-small">👕 Times & Atletas</button>
+            <button id="btn-open-controls" class="btn-small">🎮 Controles</button>
+            <button id="btn-toggle-sound" class="btn-small btn-sound-toggle">🔊 Som: LIGADO</button>
+          </div>
+        </div>
+
+        <div class="footer-signature">
+          <span>Criado para o craque <strong>Vitor Hugo Dantas</strong> • Top-Down 3D Physics Engine</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Team Selection Modal -->
+    <div id="team-select-screen" class="screen-overlay hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>ESCOLHA OS TIMES</h2>
+          <button class="btn-close-modal" id="btn-close-team-select">✕</button>
+        </div>
+
+        <div class="team-selection-flex">
+          <div class="team-picker-col" id="col-home-team">
+            <div class="col-title">TIME CASA (Você)</div>
+            <div class="team-preview-card" id="home-preview-card">
+              <div class="team-preview-emblem" id="home-card-emblem">⭐</div>
+              <h3 id="home-card-name">Dantas All-Stars</h3>
+              <p id="home-card-star">Craque: Vitor Hugo Dantas (10)</p>
+              <div class="stats-bars">
+                <div class="stat-line"><span>Ataque</span>
+                  <div class="bar">
+                    <div style="width: 98%"></div>
+                  </div>
+                </div>
+                <div class="stat-line"><span>Defesa</span>
+                  <div class="bar">
+                    <div style="width: 90%"></div>
+                  </div>
+                </div>
+                <div class="stat-line"><span>Velocidade</span>
+                  <div class="bar">
+                    <div style="width: 95%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="teams-grid" id="home-teams-grid"></div>
+          </div>
+
+          <div class="match-vs-divider">
+            <span>VS</span>
+            <div class="match-options-box">
+              <label>Duração:</label>
+              <select id="select-duration">
+                <option value="120">2 Minutos (Rápido)</option>
+                <option value="180" selected>3 Minutos (Padrão)</option>
+                <option value="300">5 Minutos (Pro)</option>
+              </select>
+
+              <label>Dificuldade IA:</label>
+              <select id="select-difficulty">
+                <option value="easy">Amador</option>
+                <option value="normal" selected>Profissional</option>
+                <option value="hard">Lenda</option>
+              </select>
+
+              <label>Modo de Jogadores:</label>
+              <select id="select-players-mode">
+                <option value="1p" selected>1 Jogador vs CPU</option>
+                <option value="2p">2 Jogadores (Local)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="team-picker-col" id="col-away-team">
+            <div class="col-title">TIME VISITANTE</div>
+            <div class="team-preview-card" id="away-preview-card">
+              <div class="team-preview-emblem" id="away-card-emblem">🇦🇷</div>
+              <h3 id="away-card-name">Argentina</h3>
+              <p id="away-card-star">Craque: Messi (10)</p>
+              <div class="stats-bars">
+                <div class="stat-line"><span>Ataque</span>
+                  <div class="bar">
+                    <div style="width: 94%"></div>
+                  </div>
+                </div>
+                <div class="stat-line"><span>Defesa</span>
+                  <div class="bar">
+                    <div style="width: 88%"></div>
+                  </div>
+                </div>
+                <div class="stat-line"><span>Velocidade</span>
+                  <div class="bar">
+                    <div style="width: 89%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="teams-grid" id="away-teams-grid"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-start-configured-match" class="btn btn-primary pulse-btn">ENTRAR EM CAMPO ⚽</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controls Modal -->
+    <div id="controls-modal" class="screen-overlay hidden">
+      <div class="modal-card small-card">
+        <div class="modal-header">
+          <h2>🎮 GUIA DE CONTROLES</h2>
+          <button class="btn-close-modal" id="btn-close-controls">✕</button>
+        </div>
+        <div class="controls-guide-grid">
+          <div class="control-col">
+            <h3>JOGADOR 1 (Teclado)</h3>
+            <ul>
+              <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> : Mover jogador</li>
+              <li><kbd>J</kbd> : Chute / Carrinho (segure para força)</li>
+              <li><kbd>K</kbd> : Passe / Trocar jogador selecionado</li>
+              <li><kbd>L</kbd> : Sprint / Arrancada veloz</li>
+              <li><kbd>ESPAÇO</kbd> : Super Chute Flamejante 🔥 (quando barra cheia)</li>
+            </ul>
+          </div>
+          <div class="control-col">
+            <h3>JOGADOR 2 (Para 2 Players)</h3>
+            <ul>
+              <li><kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> : Mover jogador</li>
+              <li><kbd>Numpad 1</kbd> ou <kbd>,</kbd> : Chute / Carrinho</li>
+              <li><kbd>Numpad 2</kbd> ou <kbd>.</kbd> : Passe / Trocar jogador</li>
+              <li><kbd>Numpad 3</kbd> ou <kbd>-</kbd> : Sprint</li>
+            </ul>
+          </div>
+        </div>
+        <div class="controls-tips">
+          <p>💡 <strong>Dica do Craque:</strong> Ao chutar, segure o botão de direção para colocar efeito curvado na
+            bola e tirar do goleiro!</p>
+          <p>📱 <strong>Mobile/Tablet:</strong> Controles virtuais na tela aparecem automaticamente em telas de toque.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button id="btn-ok-controls" class="btn btn-secondary">ENTENDI, BORA JOGAR!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Penalty Mode Aim / Kick Overlay -->
+    <div id="penalty-hud" class="hud-layer hidden">
+      <div class="penalty-scoreboard">
+        <div class="penalty-team home">
+          <span id="pen-home-badge">⭐</span>
+          <span id="pen-home-score">0</span>
+          <div class="pen-pips" id="pen-home-pips"></div>
+        </div>
+        <div class="penalty-vs">PÊNALTIS</div>
+        <div class="penalty-team away">
+          <div class="pen-pips" id="pen-away-pips"></div>
+          <span id="pen-away-score">0</span>
+          <span id="pen-away-badge">🇦🇷</span>
+        </div>
+      </div>
+
+      <div class="penalty-instructions" id="penalty-instruction-box">
+        <span id="penalty-role-title">SEU MOMENTO: BATEDOR!</span>
+        <p id="penalty-help-text">Mova o cursor com as setas/mouse, segure CHUTE para calibrar a força!</p>
+      </div>
+
+      <div class="power-meter-container" id="penalty-power-container">
+        <div class="power-meter-bar" id="penalty-power-bar"></div>
+        <span class="power-label">FORÇA</span>
+      </div>
+    </div>
+
+    <!-- Match Summary Screen -->
+    <div id="summary-screen" class="screen-overlay hidden">
+      <div class="modal-card">
+        <div class="trophy-hero" id="summary-hero-icon">🏆</div>
+        <h2 id="summary-title">FIM DE JOGO!</h2>
+        <div class="summary-score-large">
+          <span id="sum-home-name">DANTAS FC</span>
+          <span id="sum-score-home" class="sum-num">3</span>
+          <span class="sum-sep">-</span>
+          <span id="sum-score-away" class="sum-num">1</span>
+          <span id="sum-away-name">ARGENTINA</span>
+        </div>
+
+        <div class="match-stats-table">
+          <div class="stat-row">
+            <span id="stat-home-shots">8</span>
+            <span class="stat-name">Finalizações</span>
+            <span id="stat-away-shots">4</span>
+          </div>
+          <div class="stat-row">
+            <span id="stat-home-possession">58%</span>
+            <span class="stat-name">Posse de Bola</span>
+            <span id="stat-away-possession">42%</span>
+          </div>
+          <div class="stat-row">
+            <span id="stat-home-passes">34</span>
+            <span class="stat-name">Passes Certos</span>
+            <span id="stat-away-passes">21</span>
+          </div>
+          <div class="stat-row">
+            <span id="stat-home-tackles">6</span>
+            <span class="stat-name">Desarmes</span>
+            <span id="stat-away-tackles">5</span>
+          </div>
+          <div class="stat-row mvp-row">
+            <span colspan="3">⭐ <strong>Craque do Jogo:</strong> <span id="stat-mvp-name">Vitor Hugo
+                Dantas</span></span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-summary-rematch" class="btn btn-primary">JOGAR NOVAMENTE ⚽</button>
+          <button id="btn-summary-menu" class="btn btn-secondary">MENU PRINCIPAL</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Menu -->
+    <div id="pause-screen" class="screen-overlay hidden">
+      <div class="modal-card small-card">
+        <h2>JOGO PAUSADO</h2>
+        <div class="menu-actions">
+          <button id="btn-resume-game" class="btn btn-primary">CONTINUAR JOGO</button>
+          <button id="btn-restart-match" class="btn btn-secondary">RECOMEÇAR PARTIDA</button>
+          <button id="btn-quit-to-menu" class="btn btn-outline">SAIR PARA O MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/audio.js"></script>
+  <script src="js/teams.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/commentary.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</hppjml>

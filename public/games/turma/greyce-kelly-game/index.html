@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/greyce-kelly-game/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Greyce Kelly • Haute Couture & Royal Glamour | Jogo Modelo de Moda</title>
+  <meta name="description" content="Um jogo modelo de alta costura, moda e elegância atemporal inspirado na realeza de Mônaco e no glamour clássico do cinema. Crie looks sofisticados, personalize maquiagem e joias, e estrele capas de revista.">
+  <meta name="theme-color" content="#0B0A0E">
+
+  <!-- OpenGraph Meta Tags -->
+  <meta property="og:title" content="Greyce Kelly • Haute Couture & Royal Glamour">
+  <meta property="og:description" content="Jogo Modelo de Moda & Customização de Luxo com Atelier de Alta Costura, Estúdio Fotográfico e Avaliação dos Críticos.">
+  <meta property="og:type" content="game">
+
+  <!-- Google Fonts Preconnect & Styles -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,400;1,600&display=swap" rel="stylesheet">
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Fullscreen Camera Flash Overlay for Photo Capture -->
+  <div id="camera-flash" class="camera-flash-overlay"></div>
+
+  <!-- Main Application Container -->
+  <div class="app-container">
+
+    <!-- Top Luxury Header Navigation -->
+    <header class="app-header">
+      <div class="brand-section">
+        <div class="brand-monogram">GK</div>
+        <div class="brand-text-block">
+          <span class="brand-title">Greyce Kelly</span>
+          <span class="brand-subtitle">Haute Couture & Royal Glamour</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Ambient Music Toggle -->
+        <button id="btn-toggle-music" class="action-btn" title="Ligar/Desligar Música Ambiente">
+          <span class="btn-icon">🎵</span>
+          <span class="btn-label">Música: Desligada</span>
+        </button>
+
+        <!-- Sound FX Mute Toggle -->
+        <button id="btn-toggle-sound" class="action-btn" title="Ativar/Desativar Efeitos Sonoros">
+          <span class="btn-icon">🔊</span>
+          <span class="btn-label">Som: Ativo</span>
+        </button>
+
+        <!-- Sparkles Toggle -->
+        <button id="btn-toggle-sparkles" class="action-btn active" title="Alternar Partículas de Brilho">
+          <span class="btn-icon">✨</span>
+          <span class="btn-label">Brilhos: Ligados</span>
+        </button>
+
+        <!-- Randomize Look -->
+        <button id="btn-random-look" class="action-btn" title="Gerar Combinação Surpresa de Alta Costura">
+          <span class="btn-icon">🎲</span>
+          <span class="btn-label">Aleatório</span>
+        </button>
+
+        <!-- My Lookbook -->
+        <button id="btn-open-lookbook" class="action-btn" title="Ver Minha Galeria de Looks Salvos">
+          <span class="btn-icon">📖</span>
+          <span class="btn-label">Lookbook</span>
+        </button>
+
+        <!-- Adventure Mode Button (Highlighted) -->
+        <button id="btn-open-adventure" class="action-btn adventure-header-btn" title="Embarcar no Modo Aventura: O Enigma da Riviera">
+          <span class="btn-icon">🗺️</span>
+          <span class="btn-label">Modo Aventura</span>
+          <span class="btn-badge pulse-badge">JOGAR</span>
+        </button>
+
+        <!-- Red Carpet Critic Rating -->
+        <button id="btn-rate-look" class="action-btn red-carpet" title="Avaliar Elegância do Look na Crítica de Moda">
+          <span class="btn-icon">🏆</span>
+          <span class="btn-label">Avaliar Look</span>
+        </button>
+
+        <!-- Take Photo & Download -->
+        <button id="btn-take-photo" class="action-btn primary-gold" title="Fotografar e Baixar Capa em Alta Resolução">
+          <span class="btn-icon">📸</span>
+          <span class="btn-label">Fotografar</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Studio & Wardrobe Workspace -->
+    <main class="studio-main">
+
+      <!-- Left / Center: Interactive Stage with Real Scenic Background -->
+      <section class="stage-container" aria-label="Palco de Alta Costura e Passarela">
+        <!-- Scenic Backdrop Layer -->
+        <div id="scene-backdrop" class="scene-backdrop"></div>
+
+        <!-- Avatar Render Display Layer -->
+        <div id="avatar-stage" class="avatar-stage">
+          <div id="avatar-display" class="avatar-display">
+            <!-- Dynamic Layered Vector SVG injected by avatar.js -->
+          </div>
+        </div>
+
+        <!-- Live Shimmer Sparkle Canvas -->
+        <canvas id="sparkle-canvas" class="sparkle-canvas"></canvas>
+
+        <!-- High Fashion Magazine Cover Overlay -->
+        <div id="magazine-overlay" class="magazine-overlay">
+          <!-- Populated dynamically by game.js based on magazineCover setting -->
+        </div>
+
+        <!-- Stage Floating Adventure Invitation Banner -->
+        <div id="adventure-stage-banner" class="adventure-stage-banner" title="Jogar Modo Aventura: O Enigma Real">
+          <span class="banner-sparkle">✨</span>
+          <div class="banner-texts">
+            <span class="banner-title">O Enigma Real da Riviera</span>
+            <span class="banner-sub">5 Capítulos de Aventura, Mistério & Alta Costura</span>
+          </div>
+          <span class="banner-arrow">Jogar ➔</span>
+        </div>
+
+        <!-- Stage Floating Quick Actions -->
+        <div class="stage-floating-actions">
+          <button id="btn-quick-adventure" class="floating-circle-btn adventure-circle-btn" title="Modo Aventura">
+            🗺️
+          </button>
+          <button id="btn-quick-save" class="floating-circle-btn" title="Salvar no Lookbook" onclick="window.game.saveCurrentLook()">
+            💾
+          </button>
+          <button id="btn-quick-rate" class="floating-circle-btn" title="Opinião dos Críticos" onclick="window.game.openCriticModal()">
+            ⭐
+          </button>
+          <button id="btn-quick-photo" class="floating-circle-btn" title="Tirar Foto" onclick="window.game.studio.capturePhoto(window.game.state)">
+            📸
+          </button>
+        </div>
+      </section>
+
+      <!-- Right: Haute Couture Wardrobe & Atelier Controls -->
+      <aside class="wardrobe-panel" aria-label="Atelier e Guarda-Roupa de Luxo">
+        <!-- Navigation Category Tabs -->
+        <nav id="wardrobe-tabs" class="wardrobe-tabs-bar" aria-label="Categorias de Roupas e Acessórios">
+          <!-- Injected dynamically by game.js -->
+        </nav>
+
+        <!-- Active Category Panel Content -->
+        <div id="wardrobe-content" class="wardrobe-content-container">
+          <!-- Populated dynamically with dresses, hairstyles, accessories, makeup or studio settings -->
+        </div>
+      </aside>
+
+    </main>
+
+  </div>
+
+  <!-- Modal: Red Carpet Fashion Critic Evaluation -->
+  <div id="critic-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="critic-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <button class="modal-close" aria-label="Fechar Modal">✕</button>
+      <div class="critic-content">
+        <div class="critic-crown-icon">👑</div>
+        <div class="critic-header-title">CONSELHO INTERNACIONAL DA ALTA COSTURA</div>
+        <h2 id="critic-title" class="critic-rating-title">Perfeição Absoluta da Alta Costura!</h2>
+        <div class="critic-status-badge">Ícone Eterno da Elegância</div>
+
+        <div class="critic-score-circle">
+          <span class="critic-score-number">10.0</span>
+          <span class="critic-score-total">DE 10.0</span>
+        </div>
+
+        <div class="critic-quote-box">
+          <p class="critic-quote-text">
+            “Uma harmonia arrebatadora entre nobreza e cinema. Cada detalhe, a silhueta das roupas e o porte digno de uma verdadeira princesa. A crítica mundial se curva diante de tanta distinção!”
+          </p>
+        </div>
+
+        <button class="action-btn primary-gold" onclick="document.getElementById('critic-modal').classList.remove('active')">
+          Continuar Criando
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Saved Lookbook Gallery -->
+  <div id="lookbook-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="lookbook-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-dialog">
+      <button class="modal-close" aria-label="Fechar Modal">✕</button>
+      <div class="lookbook-header">
+        <h2 id="lookbook-title" class="section-title">Meu Lookbook de Alta Costura</h2>
+        <p class="card-desc">Suas criações salvas com fotos em alta resolução para vestir novamente a qualquer momento.</p>
+      </div>
+      <div class="lookbook-grid">
+        <!-- Rendered dynamically by game.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript Modules -->
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/avatar.js"></script>
+  <script src="js/photo.js"></script>
+  <script src="js/adventure.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

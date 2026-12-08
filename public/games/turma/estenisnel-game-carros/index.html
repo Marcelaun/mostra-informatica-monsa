@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/estenisnel-game-carros/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Turbo Apex 3D - Corrida de Carros com Three.js</title>
+    <meta name="description" content="Jogo de corridas de carros em 3D de alta performance desenvolvido com Three.js e Web Audio API. Físicas de drift, nitro, oponentes IA e minimapa em tempo real.">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 3D WebGL Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- =========================================
+         GARAGE / SELEÇÃO DE CARRO
+         ========================================= -->
+    <div id="garage-screen">
+        <header class="header-banner">
+            <h1 class="game-title">Turbo Apex 3D</h1>
+            <p class="game-subtitle">Campeonato de Velocidade &amp; Drift</p>
+        </header>
+
+        <!-- Seleção de Carros -->
+        <div class="car-selection-row">
+            <!-- Fênix GT -->
+            <div class="car-card selected" data-preset="fenix">
+                <div class="car-header">
+                    <span class="car-name" style="color: #ff3b30;">Fênix GT</span>
+                    <span class="car-type-badge">Equilibrado</span>
+                </div>
+                <div class="car-stats">
+                    <div class="stat-item">
+                        <div class="stat-label-row">
+                            <span>Velocidade Máxima</span>
+                            <span>215 km/h</span>
+                        </div>
+                        <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 82%;"></div></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label-row">
+                            <span>Aceleração</span>
+                            <span>8.5 / 10</span>
+                        </div>
+                        <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 85%;"></div></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label-row">
+                            <span>Controle de Drift</span>
+                            <span>8.0 / 10</span>
+                        </div>
+                        <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 80%;"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fantasma Neon -->
+            <div class="car-card" data-preset="fantasma">
+                <div class="car-header">
+                    <span class="car-name" style="color: #00f0ff;">Fantasma</span>
+                    <span class="car-type-badge">Velocidade</span>
+                </div>
+                <div class="car-stats">
+                    <div class="stat-item">
+                        <div class="stat-label-row">
+                            <span>Velocidade Máxima</span>
+                            <span>242 km/h</span>
+                        </div>
+                        <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 96%;"></div></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label-row">
+                            <span>Aceleração</span>
+                            <span>7.5 / 10</span>
+                        </div>
+                        <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 75%;"></div></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label-row">
+                            <span>Controle de Drift</span>
+                            <span>7.2 / 10</span>
+                        </div>
+                        <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 72%;"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trovão Drift -->
+            <div class="car-card" data-preset="trovao">
+                <div class="car-header">
+                    <span class="car-name" style="color: #a855f7;">Trovão</span>
+                    <span class="car-type-badge">Mestre do Drift</span>
+                </div>
+                <div class="car-stats">
+                    <div class="stat-item">
+                        <div class="stat-label-row">
+                            <span>Velocidade Máxima</span>
+                            <span>198 km/h</span>
+                        </div>
+                        <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 74%;"></div></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label-row">
+                            <span>Aceleração</span>
+                            <span>9.6 / 10</span>
+                        </div>
+                        <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 96%;"></div></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-label-row">
+                            <span>Controle de Drift</span>
+                            <span>10 / 10</span>
+                        </div>
+                        <div class="stat-bar-bg"><div class="stat-bar-fill" style="width: 100%;"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rodapé da Garagem com Controles e Botão de Iniciar -->
+        <footer class="garage-footer">
+            <div class="controls-hint">
+                <div class="hint-group">
+                    <span class="key-chip">W</span>
+                    <span class="key-chip">↑</span>
+                    <span>Acelerar</span>
+                </div>
+                <div class="hint-group">
+                    <span class="key-chip">S</span>
+                    <span class="key-chip">↓</span>
+                    <span>Freio / Ré</span>
+                </div>
+                <div class="hint-group">
+                    <span class="key-chip">A</span>
+                    <span class="key-chip">D</span>
+                    <span class="key-chip">←</span>
+                    <span class="key-chip">→</span>
+                    <span>Direção</span>
+                </div>
+                <div class="hint-group">
+                    <span class="key-chip">ESPAÇO</span>
+                    <span>Drift</span>
+                </div>
+                <div class="hint-group">
+                    <span class="key-chip">SHIFT</span>
+                    <span class="key-chip">N</span>
+                    <span>Nitro</span>
+                </div>
+                <div class="hint-group">
+                    <span class="key-chip">C</span>
+                    <span>Câmera</span>
+                </div>
+            </div>
+
+            <button id="btn-start-race" class="btn-primary-neon" onclick="if(window.startRace) window.startRace();">INICIAR CORRIDA (ENTER)</button>
+        </footer>
+    </div>
+
+    <!-- =========================================
+         IN-GAME HUD
+         ========================================= -->
+    <div id="hud-screen">
+        <!-- Posição da Corrida (Canto Superior Esquerdo) -->
+        <div class="position-badge-box">
+            <span class="position-badge-label">Posição</span>
+            <span id="pos-val" class="position-badge-number">1º</span>
+        </div>
+
+        <!-- Barra Superior (Volta & Tempos) -->
+        <div class="top-hud-bar">
+            <div class="hud-info-box">
+                <span class="hud-info-label">VOLTA</span>
+                <span id="lap-val" class="hud-info-val">1 / 3</span>
+            </div>
+            <div class="hud-info-box">
+                <span class="hud-info-label">TEMPO ATUAL</span>
+                <span id="time-val" class="hud-info-val">00:00.00</span>
+            </div>
+            <div class="hud-info-box">
+                <span class="hud-info-label">MELHOR VOLTA</span>
+                <span id="best-val" class="hud-info-val">--:--.--</span>
+            </div>
+        </div>
+
+        <!-- Botões de Controle Rápido (Canto Superior Direito) -->
+        <div class="top-right-controls">
+            <button id="btn-cam-toggle" class="hud-btn">📷 Câmera (C)</button>
+            <button id="btn-pause-toggle" class="hud-btn">⏸️ Pausar (ESC)</button>
+        </div>
+
+        <!-- Notificação de Drift (Centro Superior) -->
+        <div id="drift-container">
+            <span class="drift-title">DRIFT!</span>
+            <span id="drift-score">+0</span>
+            <span id="drift-multiplier">x1</span>
+        </div>
+
+        <!-- Minimapa Radar (Canto Inferior Esquerdo) -->
+        <div class="minimap-wrapper">
+            <canvas id="minimap-canvas" width="160" height="160"></canvas>
+        </div>
+
+        <!-- Cluster de Velocímetro & Nitro (Canto Inferior Direito) -->
+        <div class="speedo-cluster">
+            <div class="speedo-main-row">
+                <div style="display: flex; align-items: baseline;">
+                    <span id="speed-num" class="speedo-number">0</span>
+                    <span class="speedo-unit">KM/H</span>
+                </div>
+                <div id="gear-num" class="gear-badge">N</div>
+            </div>
+
+            <!-- Barra de RPM -->
+            <div class="rpm-wrapper">
+                <div class="bar-label-row">
+                    <span>RPM</span>
+                    <span>TURBO</span>
+                </div>
+                <div class="rpm-bar-track">
+                    <div id="rpm-fill"></div>
+                </div>
+            </div>
+
+            <!-- Barra de Nitro -->
+            <div class="nitro-wrapper">
+                <div class="bar-label-row">
+                    <span style="color: #00f0ff;">NITRO (SHIFT)</span>
+                </div>
+                <div class="nitro-bar-track">
+                    <div id="nitro-fill"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         CONTROLES DE TOQUE (MOBILE / TOUCH)
+         ========================================= -->
+    <div id="touch-controls">
+        <div class="touch-cluster-left">
+            <button id="touch-left" class="touch-btn">◀</button>
+            <button id="touch-right" class="touch-btn">▶</button>
+        </div>
+        <div class="touch-cluster-right">
+            <button id="touch-drift" class="touch-btn">⚡</button>
+            <button id="touch-nitro" class="touch-btn">🚀</button>
+            <button id="touch-brake" class="touch-btn touch-btn-brake">▼</button>
+            <button id="touch-gas" class="touch-btn touch-btn-gas">▲</button>
+        </div>
+    </div>
+
+    <!-- =========================================
+         CONTAGEM REGRESSIVA (3, 2, 1, VAI!)
+         ========================================= -->
+    <div id="countdown-overlay">
+        <div id="countdown-text">3</div>
+    </div>
+
+    <!-- =========================================
+         MODAL DE PAUSA
+         ========================================= -->
+    <div id="pause-modal" class="modal-overlay">
+        <div class="modal-card">
+            <h2 class="modal-title">JOGO PAUSADO</h2>
+            <div class="modal-buttons">
+                <button id="btn-resume" class="modal-btn modal-btn-primary">CONTINUAR</button>
+                <button id="btn-restart" class="modal-btn">REINICIAR CORRIDA</button>
+                <button id="btn-mute-sound" class="modal-btn">🔊 Som: Ligado</button>
+                <button id="btn-mute-music" class="modal-btn">🎵 Música: Ligada</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================
+         MODAL DE FIM DE CORRIDA / PÓDIO
+         ========================================= -->
+    <div id="finish-modal" class="modal-overlay">
+        <div class="modal-card">
+            <h2 id="finish-title" class="modal-title">🏆 VITÓRIA INCRÍVEL!</h2>
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-box-label">Posição Final</div>
+                    <div id="finish-pos" class="stat-box-val" style="color: #ffcc00;">1º Lugar</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">Melhor Volta</div>
+                    <div id="finish-best-lap" class="stat-box-val">01:12.45</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">Pontos de Drift</div>
+                    <div id="finish-drift-score" class="stat-box-val" style="color: #00f0ff;">3.450 pts</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-box-label">Status</div>
+                    <div class="stat-box-val" style="color: #00ff88;">Completo</div>
+                </div>
+            </div>
+            <div class="modal-buttons">
+                <button id="btn-finish-restart" class="modal-btn modal-btn-primary">CORRER NOVAMENTE</button>
+                <button id="btn-finish-garage" class="modal-btn">MUDAR DE CARRO / GARAGEM</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Carregamento do Three.js (local com fallback seguro para CDN) -->
+    <script src="lib/three.min.js"></script>
+    <script>
+        if (typeof THREE === 'undefined') {
+            document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+        }
+    </script>
+
+    <!-- Módulos do Jogo -->
+    <script src="js/audio.js"></script>
+    <script src="js/track.js"></script>
+    <script src="js/car.js"></script>
+    <script src="js/physics.js"></script>
+    <script src="js/ai.js"></script>
+    <script src="js/hud.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/projeto-carlos/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minecraft 3D em Three.js - Criativo & Naruto Jedi X</title>
+  <meta name="description" content="Minecraft 3D expandido com mundo gigante, menu do Criativo (tecla E), modo voo e mod Naruto Jedi X completo com Rasengan, Chidori, Katon e Manto Kurama!">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Canvas do WebGL -->
+  <div id="game-container"></div>
+
+  <!-- Mira Central (Crosshair) -->
+  <div id="crosshair"></div>
+
+  <!-- Painel F3 de Depuração -->
+  <div id="debug-info"></div>
+
+  <!-- Tooltip flutuante do nome do bloco -->
+  <div id="block-tooltip">Grama</div>
+
+  <!-- Badge de Status: Modo Voo -->
+  <div id="flight-badge" class="hud-badge hidden">MODO VOO ATIVO (G)</div>
+
+  <!-- HUD do Naruto Jedi X: Barra de Chakra e Jutsus -->
+  <div id="naruto-hud">
+    <div class="chakra-container">
+      <div class="chakra-header">
+        <span class="chakra-title">CHAKRA SHINOBI</span>
+        <span id="chakra-text" class="chakra-val">100 / 100</span>
+      </div>
+      <div class="chakra-bar-track">
+        <div id="chakra-bar-fill" class="chakra-bar-fill" style="width: 100%;"></div>
+      </div>
+    </div>
+
+    <!-- Guia Rápido de Jutsus -->
+    <div class="jutsus-bar">
+      <div class="jutsu-chip" title="Segure para carregar Chakra"><kbd>C</kbd> Concentrar</div>
+      <div class="jutsu-chip" title="Esfera de Vórtice Explosiva"><kbd>R</kbd> Rasengan</div>
+      <div class="jutsu-chip" title="Grande Bola de Fogo"><kbd>V</kbd> Katon</div>
+      <div class="jutsu-chip" title="Relâmpago e Dash Sônico"><kbd>X</kbd> Chidori</div>
+      <div class="jutsu-chip kurama" title="Manto da Raposa de 9 Caudas"><kbd>Z</kbd> Modo Kurama</div>
+      <div class="jutsu-chip" title="Arremesso Ninja"><kbd>Q</kbd> Kunai</div>
+      <div class="jutsu-chip creative" title="Menu de Blocos"><kbd>E</kbd> Criativo</div>
+      <div class="jutsu-chip flight" title="Voar no Criativo"><kbd>G</kbd> Voar</div>
+    </div>
+  </div>
+
+  <!-- Hotbar de Seleção de Blocos (9 Slots) -->
+  <div id="hotbar-container">
+    <div class="hotbar">
+      <div class="hotbar-slot active" data-slot="0">
+        <span class="slot-num">1</span>
+        <canvas width="36" height="36"></canvas>
+      </div>
+      <div class="hotbar-slot" data-slot="1">
+        <span class="slot-num">2</span>
+        <canvas width="36" height="36"></canvas>
+      </div>
+      <div class="hotbar-slot" data-slot="2">
+        <span class="slot-num">3</span>
+        <canvas width="36" height="36"></canvas>
+      </div>
+      <div class="hotbar-slot" data-slot="3">
+        <span class="slot-num">4</span>
+        <canvas width="36" height="36"></canvas>
+      </div>
+      <div class="hotbar-slot" data-slot="4">
+        <span class="slot-num">5</span>
+        <canvas width="36" height="36"></canvas>
+      </div>
+      <div class="hotbar-slot" data-slot="5">
+        <span class="slot-num">6</span>
+        <canvas width="36" height="36"></canvas>
+      </div>
+      <div class="hotbar-slot" data-slot="6">
+        <span class="slot-num">7</span>
+        <canvas width="36" height="36"></canvas>
+      </div>
+      <div class="hotbar-slot" data-slot="7">
+        <span class="slot-num">8</span>
+        <canvas width="36" height="36"></canvas>
+      </div>
+      <div class="hotbar-slot" data-slot="8">
+        <span class="slot-num">9</span>
+        <canvas width="36" height="36"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: Menu de Blocos do Modo Criativo (Tecla E) -->
+  <div id="creative-menu" class="hidden">
+    <div class="creative-panel">
+      <div class="creative-header">
+        <div class="creative-title-group">
+          <h2>INVENTÁRIO DO CRIATIVO</h2>
+          <span class="creative-subtitle">Clique em qualquer bloco para equipar no slot ativo da Hotbar</span>
+        </div>
+        <button id="close-creative-btn" class="close-btn" title="Fechar (E)">✕</button>
+      </div>
+
+      <!-- Abas de Categorias -->
+      <div class="creative-tabs">
+        <button class="tab-btn active" data-category="ALL">Todos os Blocos</button>
+        <button class="tab-btn" data-category="Construção">Construção</button>
+        <button class="tab-btn" data-category="Natureza & Terreno">Natureza</button>
+        <button class="tab-btn" data-category="Minérios & Riquezas">Minérios</button>
+        <button class="tab-btn jedi-tab" data-category="Naruto Jedi X">★ Naruto Jedi X</button>
+      </div>
+
+      <!-- Grade de Blocos -->
+      <div id="creative-grid" class="creative-grid"></div>
+
+      <!-- Rodapé do Criativo com Dica -->
+      <div class="creative-footer">
+        <span class="equip-indicator">Slot Selecionado: <strong id="current-slot-label">Slot 1</strong></span>
+        <span class="shortcut-tip">Pressione <kbd>E</kbd> ou <kbd>ESC</kbd> para fechar e voltar ao jogo</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay / Menu Inicial / Pausa -->
+  <div id="overlay">
+    <div class="menu-card">
+      <div class="brand-badge">MINECRAFT 3D + MOD NARUTO JEDI X</div>
+      <h1 class="game-title">MINECRAFT <span>JEDI X</span></h1>
+      <p class="game-desc">Mundo voxel gigante com Modo Criativo completo, jutsus shinobi, destruição de terreno e voo livre!</p>
+
+      <div class="controls-guide">
+        <div class="ctrl-col">
+          <div class="col-title">🎮 Controles de Movimento & Criativo</div>
+          <div class="ctrl-row">
+            <div class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
+            <div class="label">Mover Jogador</div>
+          </div>
+          <div class="ctrl-row">
+            <div class="keys"><kbd>ESPAÇO</kbd> / <kbd>SHIFT</kbd></div>
+            <div class="label">Pular / Correr (Sprint)</div>
+          </div>
+          <div class="ctrl-row">
+            <div class="keys"><kbd>G</kbd></div>
+            <div class="label">Alternar Modo Voo (Voar Livre)</div>
+          </div>
+          <div class="ctrl-row">
+            <div class="keys"><kbd>E</kbd></div>
+            <div class="label">Abrir Menu de Blocos do Criativo</div>
+          </div>
+          <div class="ctrl-row">
+            <div class="keys"><kbd>MOU. ESQ</kbd> / <kbd>DIR</kbd></div>
+            <div class="label">Quebrar / Colocar Bloco</div>
+          </div>
+        </div>
+
+        <div class="ctrl-col shinobi-col">
+          <div class="col-title">⚡ Mod Naruto Jedi X (Jutsus)</div>
+          <div class="ctrl-row">
+            <div class="keys"><kbd>C</kbd></div>
+            <div class="label">Concentrar & Carregar Chakra</div>
+          </div>
+          <div class="ctrl-row">
+            <div class="keys"><kbd>R</kbd></div>
+            <div class="label">Rasengan (Cratera Explosiva)</div>
+          </div>
+          <div class="ctrl-row">
+            <div class="keys"><kbd>V</kbd></div>
+            <div class="label">Katon: Grande Bola de Fogo</div>
+          </div>
+          <div class="ctrl-row">
+            <div class="keys"><kbd>X</kbd></div>
+            <div class="label">Chidori (Dash Relâmpago)</div>
+          </div>
+          <div class="ctrl-row">
+            <div class="keys"><kbd>Z</kbd></div>
+            <div class="label">Manto Kurama (Raposa 9 Caudas)</div>
+          </div>
+          <div class="ctrl-row">
+            <div class="keys"><kbd>Q</kbd></div>
+            <div class="label">Arremessar Kunai Ninja</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu-actions">
+        <button id="play-btn" class="primary-btn">ENTRAR NO MUNDO EXPANDIDO</button>
+        <button id="reset-world-btn" class="secondary-btn">GERAR NOVO TERRENO</button>
+      </div>
+      <p class="hint-text">Pressione <strong>ESC</strong> a qualquer momento para pausar e liberar o mouse.</p>
+    </div>
+  </div>
+
+  <!-- Script Principal -->
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

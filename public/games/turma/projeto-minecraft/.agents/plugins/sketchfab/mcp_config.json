@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "sketchfab": {
+      "command": "C:\\Program Files\\nodejs\\node.exe",
+      "args": [
+        "C:\\Users\\Usuario\\Documents\\sketchfab-mcp-server\\build\\index.js"
+      ],
+      "env": {
+        "SKETCHFAB_API_KEY": "3b6f0ed12e2349f59b5c93d9a312b602"
+      }
+    }
+  }
+}

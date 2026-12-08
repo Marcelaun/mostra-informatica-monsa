@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/projeto-samuel-alves-silva/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Festival de Pipa 3D - Batalha na Laje</title>
+  <meta name="description" content="O mais autêntico jogo de combate de pipa 3D brasileiro com física realista, corte na linha, cerol, chilena e visual espetacular na laje.">
+  
+  <!-- Fontes Google -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Three.js e Add-ons via CDN confiável -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  
+  <!-- Favicon Pipa -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🪁</text></svg>">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Canvas 3D do Three.js -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- HUD do Jogo -->
+  <div id="hud-container">
+    <!-- Top Bar -->
+    <header id="top-bar">
+      <div class="brand-badge">
+        <span class="icon">🪁</span>
+        <div class="brand-text">
+          <h1>FESTIVAL DE PIPA 3D</h1>
+          <span class="sub">BATALHA NA LAJE</span>
+        </div>
+      </div>
+
+      <div class="stats-panel">
+        <div class="stat-item" id="stat-money">
+          <span class="stat-label">CARTEIRA</span>
+          <span class="stat-value"><span class="currency">R$</span> <span id="money-value">120</span></span>
+        </div>
+        <div class="stat-item" id="stat-cuts">
+          <span class="stat-label">CORTES</span>
+          <span class="stat-value"><span class="icon-small">✂️</span> <span id="cuts-value">0</span></span>
+        </div>
+        <div class="stat-item" id="stat-level">
+          <span class="stat-label">NÍVEL</span>
+          <span class="stat-value" id="level-value">PIPEIRO INICIANTE</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button id="btn-camera" class="hud-btn" title="Alternar Câmera (Tecla C)">
+          <span class="btn-icon">📷</span>
+          <span class="btn-label">Câmera [C]</span>
+        </button>
+        <button id="btn-shop" class="hud-btn highlight" title="Abrir Loja / Garagem (Tecla B)">
+          <span class="btn-icon">🛒</span>
+          <span class="btn-label">Loja de Pipas</span>
+        </button>
+        <button id="btn-sound" class="hud-btn" title="Ligar/Desligar Som (Tecla M)">
+          <span class="btn-icon" id="sound-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Radar / Mini-mapa de Pipas no Céu -->
+    <div id="radar-container">
+      <div class="radar-header">
+        <span>RADAR DO CÉU</span>
+        <span class="radar-count" id="radar-count">4 no ar</span>
+      </div>
+      <div id="radar-display">
+        <div class="radar-grid"></div>
+        <div class="radar-blip player" id="radar-player"></div>
+        <!-- Blips de inimigos serão injetados dinamicamente -->
+        <div id="radar-enemies-layer"></div>
+      </div>
+      <div class="radar-legend">
+        <span><span class="dot blue"></span> Você</span>
+        <span><span class="dot red"></span> Rival</span>
+        <span><span class="dot gold"></span> Voada</span>
+      </div>
+    </div>
+
+    <!-- Indicador de Vento e Dinâmica de Voo -->
+    <div id="wind-panel">
+      <div class="wind-gauge">
+        <div class="wind-arrow-wrapper" id="wind-arrow-wrapper">
+          <div class="wind-arrow" id="wind-arrow"></div>
+        </div>
+        <div class="wind-info">
+          <span class="wind-speed" id="wind-speed">18 km/h</span>
+          <span class="wind-gust" id="wind-gust">Vento Constante</span>
+        </div>
+      </div>
+      
+      <!-- Medidor de Tensão da Linha -->
+      <div class="tension-wrapper">
+        <div class="tension-header">
+          <span>TENSÃO DA LINHA</span>
+          <span id="tension-percent">45%</span>
+        </div>
+        <div class="tension-bar-bg">
+          <div class="tension-bar-fill" id="tension-bar-fill"></div>
+          <div class="tension-optimal-marker"></div>
+        </div>
+        <div class="tension-status" id="tension-status">TENSÃO IDEAL P/ CORTE</div>
+      </div>
+
+      <!-- Altura e Comprimento de Linha -->
+      <div class="line-metrics">
+        <div class="metric">
+          <span class="label">Linha Solta:</span>
+          <span class="val" id="line-length">48m</span>
+        </div>
+        <div class="metric">
+          <span class="label">Altitude:</span>
+          <span class="val" id="kite-altitude">32m</span>
+        </div>
+        <div class="metric">
+          <span class="label">Linha:</span>
+          <span class="val line-type-tag" id="current-line-name">Linha com Cerol</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dicas de Ação Rápida no Meio da Tela -->
+    <div id="combat-alerts-container"></div>
+
+    <!-- Controles Rápidos / Mobile Friendly -->
+    <div id="action-controls">
+      <div class="action-btn pull-btn" id="btn-pull">
+        <span class="key-hint">ESPAÇO</span>
+        <span class="action-icon">⚡</span>
+        <span class="action-title">PUXAR</span>
+        <span class="action-desc">Bote de ataque veloz</span>
+      </div>
+      <div class="action-btn release-btn" id="btn-release">
+        <span class="key-hint">SHIFT</span>
+        <span class="action-icon">💨</span>
+        <span class="action-title">DESCARREGAR</span>
+        <span class="action-desc">Soltar linha no vento</span>
+      </div>
+    </div>
+
+    <!-- Guia de Teclas na Laje -->
+    <div id="controls-hint">
+      <div class="hint-item"><kbd>←</kbd> <kbd>→</kbd> ou <kbd>A</kbd> <kbd>D</kbd> Girar / Manobrar</div>
+      <div class="hint-item"><kbd>Espaço</kbd> ou <kbd>Clique Esq.</kbd> Puxar / Dar Bote</div>
+      <div class="hint-item"><kbd>Shift</kbd> ou <kbd>Clique Dir.</kbd> Descarregar / Soltar</div>
+      <div class="hint-item"><kbd>C</kbd> Mudar Câmera</div>
+      <div class="hint-item"><kbd>B</kbd> Abrir Loja</div>
+    </div>
+  </div>
+
+  <!-- Modal da Loja / Garagem de Pipas -->
+  <div id="shop-modal" class="modal-backdrop hidden">
+    <div class="shop-window">
+      <div class="shop-header">
+        <div class="shop-title-group">
+          <h2>LOJA DO MESTRE PIPEIRO</h2>
+          <p>Equipe sua pipa com os melhores materiais para dominar o céu da laje</p>
+        </div>
+        <div class="shop-wallet">
+          <span>Seu Saldo:</span>
+          <strong id="shop-wallet-amount">R$ 120</strong>
+        </div>
+        <button id="btn-close-shop" class="close-btn" aria-label="Fechar">✕</button>
+      </div>
+
+      <div class="shop-tabs">
+        <button class="shop-tab active" data-tab="kites">Modelos de Pipa</button>
+        <button class="shop-tab" data-tab="lines">Linhas & Cerol</button>
+        <button class="shop-tab" data-tab="reels">Carretilhas</button>
+      </div>
+
+      <div class="shop-content">
+        <!-- Aba Pipas -->
+        <div class="tab-pane active" id="pane-kites">
+          <div class="items-grid" id="kites-grid"></div>
+        </div>
+
+        <!-- Aba Linhas -->
+        <div class="tab-pane" id="pane-lines">
+          <div class="items-grid" id="lines-grid"></div>
+        </div>
+
+        <!-- Aba Carretilhas -->
+        <div class="tab-pane" id="pane-reels">
+          <div class="items-grid" id="reels-grid"></div>
+        </div>
+      </div>
+
+      <div class="shop-footer">
+        <div class="footer-tip">
+          💡 <em>Dica: Linhas Chilenas cortam 3x mais rápido quando você puxa com velocidade no cruzamento!</em>
+        </div>
+        <button id="btn-shop-play" class="btn-primary">VOLTAR AO COMBATE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificação Flutuante de Relo / Corte -->
+  <div id="cut-celebration" class="celebration-overlay hidden">
+    <div class="cut-content">
+      <div class="cut-banner" id="cut-banner-text">RELO BONITO!</div>
+      <div class="cut-details" id="cut-details-text">Você cortou a pipa do Marquinhos!</div>
+      <div class="cut-reward" id="cut-reward-text">+ R$ 45,00</div>
+    </div>
+  </div>
+
+  <!-- Tela de Boas-Vindas / Tutorial Inicial -->
+  <div id="welcome-modal" class="modal-backdrop">
+    <div class="welcome-card">
+      <div class="welcome-header">
+        <div class="big-icon">🪁</div>
+        <h2>BEM-VINDO À LAJE!</h2>
+        <span class="sub-welcome">Festival de Pipas 3D</span>
+      </div>
+      <div class="welcome-body">
+        <p>Suba na laje, sinta o vento e vença os pipeiros rivais no combate de linha mais emocionante do Brasil!</p>
+        
+        <div class="instructions-cards">
+          <div class="inst-card">
+            <span class="inst-icon">🎮</span>
+            <h4>Controles</h4>
+            <p>Use <strong>A / D</strong> ou <strong>Setas</strong> para manobrar o bico da pipa no ar.</p>
+          </div>
+          <div class="inst-card">
+            <span class="inst-icon">⚡</span>
+            <h4>Puxão & Bote</h4>
+            <p>Aperte <strong>Espaço</strong> para tracionar a pipa e dar o bote veloz de ataque.</p>
+          </div>
+          <div class="inst-card">
+            <span class="inst-icon">✂️</span>
+            <h4>Cruzar & Cortar</h4>
+            <p>Cruze na linha do rival com tensão e velocidade para aplicar o <strong>Relo</strong>!</p>
+          </div>
+          <div class="inst-card">
+            <span class="inst-icon">🏆</span>
+            <h4>Aparar Pipa</h4>
+            <p>Quando uma pipa for cortada, traga-a até você para ganhar prêmios extras!</p>
+          </div>
+        </div>
+      </div>
+      <div class="welcome-footer">
+        <button id="btn-start-game" class="btn-primary btn-pulse">
+          SUBIR NA LAJE E VOAR!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts do Jogo -->
+  <script src="src/audio.js"></script>
+  <script src="src/tail.js"></script>
+  <script src="src/line.js"></script>
+  <script src="src/kite.js"></script>
+  <script src="src/bot.js"></script>
+  <script src="src/world.js"></script>
+  <script src="src/shop.js"></script>
+  <script src="src/game.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

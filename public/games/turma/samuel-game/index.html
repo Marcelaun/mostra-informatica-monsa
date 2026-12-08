@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/samuel-game/" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Grand Prix Turfe & Salto 3D - Corrida com Obstáculos</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <!-- Container da Cena 3D -->
+    <div id="game-container"></div>
+
+    <!-- HUD Durante a Corrida -->
+    <div id="hud" class="hidden">
+        <div class="hud-top">
+            <div class="race-info-box">
+                <div class="stat-block">
+                    <span class="stat-label" id="hud-stat1-label">Posição</span>
+                    <span class="stat-value" id="hud-pos">1º / 6</span>
+                </div>
+                <div class="stat-block">
+                    <span class="stat-label">Volta</span>
+                    <span class="stat-value" id="hud-lap">1 / 2</span>
+                </div>
+                <div class="stat-block">
+                    <span class="stat-label">Tempo</span>
+                    <span class="stat-value" id="hud-time">00:00.0</span>
+                </div>
+            </div>
+
+            <div class="leaderboard-box">
+                <div class="leaderboard-title" id="leaderboard-title">Classificação ao Vivo</div>
+                <div id="leaderboard-list"></div>
+            </div>
+        </div>
+
+        <!-- Avisos Centrais -->
+        <div id="center-announcement" class="hidden">3</div>
+        <div id="status-badge" class="hidden">VÁCUO ATIVO (+ENERGIA)</div>
+
+        <div class="hud-bottom">
+            <div class="minimap-box">
+                <canvas id="minimap-canvas" width="210" height="130"></canvas>
+            </div>
+
+            <div class="dashboard-box">
+                <div class="speed-row">
+                    <div>
+                        <span class="speed-display" id="hud-speed">0</span>
+                        <span class="speed-unit">km/h</span>
+                    </div>
+                    <div id="whip-indicator" style="font-size: 13px; font-weight: 800; color: #fbbf24;">
+                        RITMO DE GALOPE
+                    </div>
+                </div>
+
+                <div class="stamina-header">
+                    <span>Energia / Vigor do Cavalo</span>
+                    <span id="hud-stamina-pct">100%</span>
+                </div>
+                <div class="stamina-bar-bg">
+                    <div id="stamina-bar-fill"></div>
+                </div>
+
+                <div class="controls-hint">
+                    <span><span class="key-pill">ESPAÇO</span> ou <span class="key-pill">W</span> <strong>PULAR OBSTÁCULO</strong></span>
+                    <span><span class="key-pill">A</span> / <span class="key-pill">D</span> Mudar Faixa</span>
+                    <span><span class="key-pill">SHIFT</span> Chicote Turbo</span>
+                    <span><span class="key-pill">C</span> Câmera</span>
+                </div>
+            </div>
+
+            <div class="hud-actions">
+                <button class="hud-btn" id="btn-camera">🎥 Câmera (C)</button>
+                <button class="hud-btn" id="btn-restart-hud">🔄 Reiniciar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Menu Inicial -->
+    <div id="start-screen" class="overlay-screen">
+        <div class="modal-card">
+            <h1 class="game-title">🐎 Hipismo Realista 3D</h1>
+            <p class="game-subtitle">Simulador Realista de Salto de Obstáculos — Pressione [ESPAÇO] para o Salto Perfeito!</p>
+
+            <div class="section-label">Escolha seu Cavalo Puro-Sangue</div>
+            <div class="horse-grid" id="horse-selection-grid"></div>
+
+            <div class="settings-row">
+                <div class="setting-group">
+                    <div class="section-label" style="margin-top:0;">Modo de Jogo</div>
+                    <select id="select-mode" class="setting-select">
+                        <option value="solo" selected>🐎 Pista Solo (Só Você & Obstáculos)</option>
+                        <option value="race">🏁 Corrida Grande Prêmio (Com Adversários)</option>
+                    </select>
+                </div>
+                <div class="setting-group">
+                    <div class="section-label" style="margin-top:0;">Número de Voltas</div>
+                    <select id="select-laps" class="setting-select">
+                        <option value="1">1 Volta (Rápido)</option>
+                        <option value="2" selected>2 Voltas (Clássico)</option>
+                        <option value="3">3 Voltas (Grande Prêmio)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="primary-btn" id="btn-start-race">🐎 ENTRAR NA PISTA E SALTAR! [ESPAÇO]</button>
+        </div>
+    </div>
+
+    <!-- Tela de Resultado Final -->
+    <div id="result-screen" class="overlay-screen hidden">
+        <div class="modal-card">
+            <h1 class="game-title" id="result-title">🏆 Fim da Corrida!</h1>
+            <p class="game-subtitle" id="result-subtitle">Confira o resultado oficial do Photo-Finish</p>
+
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Pos</th>
+                        <th>Cavalo</th>
+                        <th>Status</th>
+                        <th>Tempo Final</th>
+                    </tr>
+                </thead>
+                <tbody id="results-tbody"></tbody>
+            </table>
+
+            <button class="primary-btn" id="btn-play-again">Correr Novamente</button>
+        </div>
+    </div>
+
+    <!-- Three.js Local (Sem dependência de internet) com fallback CDN -->
+    <script src="three.min.js"></script>
+    <script>
+        if (typeof THREE === 'undefined') {
+            document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+        }
+    </script>
+    <script src="game.js"></script>
+</body>
+</html>

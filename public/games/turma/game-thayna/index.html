@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/game-thayna/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Moto Speed 3D - Highway Rush</title>
+  <meta name="description" content="Jogo de moto 3D em Three.js de alta velocidade na rodovia. Desvie do tráfego, dê grau, use nitro e quebre recordes com gráficos incríveis!">
+  
+  <!-- Google Fonts: Orbitron & Rajdhani -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- CSS -->
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Three.js from CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <!-- 3D Canvas Container -->
+  <div id="game-container"></div>
+
+  <!-- Speed Lines & Visual FX Overlay -->
+  <div id="speed-vignette" class="fx-overlay"></div>
+  <div id="nitro-fx" class="fx-overlay"></div>
+  <div id="near-miss-flash" class="fx-overlay"></div>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hud-layer hidden">
+    <!-- Top Bar: Scores & Multipliers -->
+    <div class="hud-top">
+      <div class="hud-stat-box score-box">
+        <span class="stat-label">PONTOS</span>
+        <span id="score-display" class="stat-value">0</span>
+      </div>
+
+      <div class="hud-center-alerts">
+        <div id="alert-banner" class="alert-banner hidden"></div>
+        <div id="combo-display" class="combo-badge hidden">COMBO x<span id="combo-multiplier">1</span></div>
+      </div>
+
+      <div class="hud-stat-box distance-box">
+        <span class="stat-label">DISTÂNCIA</span>
+        <span class="stat-value"><span id="distance-display">0.0</span> <small>KM</small></span>
+      </div>
+    </div>
+
+    <!-- Radar / Mini Map of Traffic Ahead -->
+    <div id="radar-container" class="radar-box">
+      <div class="radar-title">RADAR DE TRÁFEGO</div>
+      <div id="radar-canvas-wrap">
+        <canvas id="radar-canvas" width="100" height="150"></canvas>
+      </div>
+    </div>
+
+    <!-- Camera & Weather Controls (Quick buttons) -->
+    <div class="quick-toggles">
+      <button id="btn-garage-toggle" class="btn-glass" title="Abrir Garagem / Trocar Moto">
+        <span class="icon">🏍️</span> <span>GARAGEM</span>
+      </button>
+      <button id="btn-cam-toggle" class="btn-glass" title="Mudar Câmera (Tecla C)">
+        <span class="icon">📷</span> <span id="cam-name">3ª PESSOA</span>
+      </button>
+      <button id="btn-time-toggle" class="btn-glass" title="Mudar Clima/Horário (Tecla T)">
+        <span class="icon">☀️</span> <span id="time-name">DIA</span>
+      </button>
+      <button id="btn-sound-toggle" class="btn-glass" title="Ativar/Desativar Som (Tecla M)">
+        <span id="sound-icon" class="icon">🔊</span>
+      </button>
+    </div>
+
+    <!-- Bottom Dashboard: Speedometer, Gear, RPM & Nitro -->
+    <div class="hud-bottom">
+      <!-- Nitro Meter -->
+      <div class="nitro-gauge-wrap">
+        <div class="nitro-label">
+          <span>NITRO</span>
+          <span id="nitro-percent">100%</span>
+        </div>
+        <div class="nitro-bar-bg">
+          <div id="nitro-fill" class="nitro-bar-fill"></div>
+        </div>
+        <small class="nitro-hint">SEGURE [SHIFT] PARA NITRO</small>
+      </div>
+
+      <!-- High-Tech Speedometer & Tachometer -->
+      <div class="speedo-cluster">
+        <div class="speedo-dial">
+          <svg class="speedo-svg" viewBox="0 0 200 120">
+            <path class="speedo-track" d="M 30 110 A 80 80 0 1 1 170 110" fill="none" stroke-width="12" stroke-linecap="round" />
+            <path id="speedo-progress" class="speedo-fill" d="M 30 110 A 80 80 0 1 1 170 110" fill="none" stroke-width="12" stroke-linecap="round" />
+          </svg>
+          <div class="speedo-data">
+            <div id="speed-value" class="digital-speed">0</div>
+            <div class="speed-unit">KM/H</div>
+            <div class="gear-indicator">MARCHA: <span id="gear-value">N</span></div>
+          </div>
+        </div>
+        <!-- RPM Bar -->
+        <div class="rpm-container">
+          <div class="rpm-labels">
+            <span>RPM x1000</span>
+            <span id="rpm-text">1.2</span>
+          </div>
+          <div class="rpm-track">
+            <div id="rpm-fill" class="rpm-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action status: Wheelie indicator & Scrape alert -->
+      <div class="wheelie-status-wrap">
+        <div id="wheelie-badge" class="wheelie-badge hidden">🔥 NO GRAU! <span id="wheelie-timer-text">0.0</span>s 🔥</div>
+        <div id="scrape-badge" class="scrape-badge hidden">💥 RASPOU A PLACA! +1000 💥</div>
+        <div class="near-miss-counter">
+          <span>ULTRA-PASSAGENS:</span>
+          <strong id="near-miss-count">0</strong>
+        </div>
+      </div>
+    </div>
+
+    <!-- On-screen Mobile Controls (visible on touch or screen-size) -->
+    <div id="touch-controls" class="touch-controls">
+      <div class="touch-left">
+        <button id="touch-left-btn" class="touch-btn">◀</button>
+        <button id="touch-right-btn" class="touch-btn">▶</button>
+      </div>
+      <div class="touch-right">
+        <button id="touch-grau-btn" class="touch-btn touch-special">GRAU</button>
+        <button id="touch-nitro-btn" class="touch-btn touch-nitro">NITRO</button>
+        <div class="touch-pedals">
+          <button id="touch-brake-btn" class="touch-btn touch-brake">FREIO</button>
+          <button id="touch-gas-btn" class="touch-btn touch-gas">ACELERAR</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start / Main Menu Screen -->
+  <div id="start-screen" class="menu-overlay">
+    <div class="menu-card glass-panel">
+      <div class="logo-area">
+        <div class="sub-tag">EXTREME 3D HIGHWAY MOTORCYCLE</div>
+        <h1 class="game-title">MOTO SPEED <span class="highlight">RUSH</span></h1>
+      </div>
+
+      <p class="menu-desc">
+        Acelere no limite pela rodovia, desvie do trânsito veloz, empine no grau e ative o nitro em gráficos 3D realistas!
+      </p>
+
+      <!-- Bike Color Selection -->
+      <div class="customizer-section">
+        <label class="custom-title">ESCOLHA A COR DA SUA MOTO:</label>
+        <div class="color-palette">
+          <button class="color-dot active" data-color="#00e5ff" style="background: #00e5ff;" title="Ciano Neon"></button>
+          <button class="color-dot" data-color="#ff0055" style="background: #ff0055;" title="Vermelho Racing"></button>
+          <button class="color-dot" data-color="#00ff66" style="background: #00ff66;" title="Verde Ninja"></button>
+          <button class="color-dot" data-color="#ffb700" style="background: #ffb700;" title="Dourado Turbo"></button>
+          <button class="color-dot" data-color="#9900ff" style="background: #9900ff;" title="Roxo Cyber"></button>
+          <button class="color-dot" data-color="#111111" style="background: #2a2a2a;" title="Preto Carbono"></button>
+        </div>
+      </div>
+
+      <!-- Controls Guide -->
+      <div class="instructions-grid">
+        <div class="instruction-item">
+          <span class="key-badge">W / ▲</span>
+          <span>Acelerar</span>
+        </div>
+        <div class="instruction-item">
+          <span class="key-badge">S / ▼</span>
+          <span>Frear</span>
+        </div>
+        <div class="instruction-item">
+          <span class="key-badge">A / D ou ◀ / ▶</span>
+          <span>Virar e Inclinar</span>
+        </div>
+        <div class="instruction-item">
+          <span class="key-badge">SHIFT</span>
+          <span>Nitro Turbo</span>
+        </div>
+        <div class="instruction-item highlight-instruction">
+          <span class="key-badge badge-grau">ESPAÇO ou G</span>
+          <span><strong>Empinar (No Grau!)</strong></span>
+        </div>
+        <div class="instruction-item highlight-instruction">
+          <span class="key-badge badge-grau">W + ▼</span>
+          <span><strong>Grau Acelerando</strong></span>
+        </div>
+        <div class="instruction-item">
+          <span class="key-badge">C</span>
+          <span>Alternar Câmera</span>
+        </div>
+        <div class="instruction-item">
+          <span class="key-badge">T</span>
+          <span>Mudar Clima (Dia/Noite)</span>
+        </div>
+      </div>
+
+      <div class="high-score-tag">
+        MELHOR PONTUAÇÃO: <span id="menu-high-score">0</span> PTS
+      </div>
+
+      <div class="menu-button-group">
+        <button id="btn-start" class="btn-primary-action pulse-anim">
+          <span>ACELERAR AGORA</span>
+          <div class="btn-glow"></div>
+        </button>
+        <button id="btn-open-garage" class="btn-secondary-action">
+          <span>🏍️ ABRIR GARAGEM & PERSONALIZAR MOTO</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Garage & Bike Customizer Modal -->
+  <div id="garage-modal" class="menu-overlay hidden">
+    <div class="menu-card glass-panel garage-panel">
+      <div class="logo-area">
+        <div class="sub-tag">OFICINA 3D • PERSONALIZAÇÃO DE MOTOS</div>
+        <h2 class="game-title">GARAGEM & <span class="highlight">CUSTOMIZAÇÃO</span></h2>
+      </div>
+
+      <!-- Motorcycle Model Selector -->
+      <div class="garage-section">
+        <label class="custom-title">1. ESCOLHA O MODELO DA MOTO:</label>
+        <div class="bike-selector-grid">
+          <button class="bike-card active" data-type="superbike">
+            <div class="bike-icon">🏍️</div>
+            <div class="bike-card-text">
+              <strong class="bike-name">Ninja 1000 RR</strong>
+              <small class="bike-cat">Superesportiva • Aerodinâmica</small>
+            </div>
+          </button>
+          <button class="bike-card" data-type="naked">
+            <div class="bike-icon">⚡</div>
+            <div class="bike-card-text">
+              <strong class="bike-name">Hornet / MT-09</strong>
+              <small class="bike-cat">Naked • Especialista em Grau</small>
+            </div>
+          </button>
+          <button class="bike-card" data-type="motard">
+            <div class="bike-icon">🏁</div>
+            <div class="bike-card-text">
+              <strong class="bike-name">XT 660 Motard</strong>
+              <small class="bike-cat">Trail • Rainha do Grau</small>
+            </div>
+          </button>
+          <button class="bike-card" data-type="chopper">
+            <div class="bike-icon">🔥</div>
+            <div class="bike-card-text">
+              <strong class="bike-name">Cruiser V-Twin</strong>
+              <small class="bike-cat">Custom • Ronco Pesado</small>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Parts Customization Tabs -->
+      <div class="garage-section">
+        <label class="custom-title">2. ESCOLHA A PEÇA PARA PINTAR:</label>
+        <div class="parts-tabs">
+          <button class="part-tab active" data-part="body">Carenagem / Tanque</button>
+          <button class="part-tab" data-part="frame">Chassi / Estrutura</button>
+          <button class="part-tab" data-part="rims">Rodas / Aros</button>
+          <button class="part-tab" data-part="neon">LED Neon Underglow</button>
+        </div>
+
+        <div class="color-palette garage-palette">
+          <button class="color-dot active" data-color="#00e5ff" style="background: #00e5ff;" title="Ciano Cyber"></button>
+          <button class="color-dot" data-color="#ff0033" style="background: #ff0033;" title="Vermelho Racing"></button>
+          <button class="color-dot" data-color="#00ff66" style="background: #00ff66;" title="Verde Ninja"></button>
+          <button class="color-dot" data-color="#ffaa00" style="background: #ffaa00;" title="Dourado Turbo"></button>
+          <button class="color-dot" data-color="#9900ff" style="background: #9900ff;" title="Roxo Neon"></button>
+          <button class="color-dot" data-color="#0066ff" style="background: #0066ff;" title="Azul Elétrico"></button>
+          <button class="color-dot" data-color="#ffffff" style="background: #ffffff;" title="Branco Pérola"></button>
+          <button class="color-dot" data-color="#15171e" style="background: #15171e; border: 1px solid #444;" title="Preto Carbono"></button>
+        </div>
+      </div>
+
+      <div class="garage-actions">
+        <button id="btn-close-garage" class="btn-primary-action">
+          <span>SALVAR E VOLTAR PARA A PISTA</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="game-over-screen" class="menu-overlay hidden">
+    <div class="menu-card glass-panel game-over-card">
+      <div class="crash-badge">💥 BATIDA! 💥</div>
+      <h2 class="game-over-title">FIM DE CORRIDA</h2>
+
+      <div class="stats-summary">
+        <div class="stat-row">
+          <span>Pontuação Final:</span>
+          <strong id="final-score" class="highlight-stat">0</strong>
+        </div>
+        <div class="stat-row">
+          <span>Distância Percorrida:</span>
+          <strong id="final-distance">0.0 KM</strong>
+        </div>
+        <div class="stat-row">
+          <span>Velocidade Máxima:</span>
+          <strong id="final-top-speed">0 KM/H</strong>
+        </div>
+        <div class="stat-row">
+          <span>Ultrapassagens Finas (Near Miss):</span>
+          <strong id="final-near-misses">0</strong>
+        </div>
+        <div class="stat-row">
+          <span>Tempo no Grau:</span>
+          <strong id="final-wheelie-time">0 s</strong>
+        </div>
+        <div class="stat-row new-record-row hidden" id="record-banner">
+          🏆 NOVO RECORDE ALCANÇADO! 🏆
+        </div>
+      </div>
+
+      <div class="game-over-actions">
+        <button id="btn-restart" class="btn-primary-action">
+          <span>JOGAR NOVAMENTE</span>
+        </button>
+        <button id="btn-back-menu" class="btn-secondary-action">
+          <span>MENU PRINCIPAL</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Screen -->
+  <div id="pause-screen" class="menu-overlay hidden">
+    <div class="menu-card glass-panel pause-card">
+      <h2 class="pause-title">JOGO PAUSADO</h2>
+      <p class="pause-subtitle">Respire fundo antes de voltar aos 300 km/h!</p>
+      <div class="pause-actions">
+        <button id="btn-resume" class="btn-primary-action">CONTINUAR</button>
+        <button id="btn-pause-garage" class="btn-secondary-action">🏍️ GARAGEM & TROCAR MOTO</button>
+        <button id="btn-pause-menu" class="btn-secondary-action">SAIR PARA O MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Game Script -->
+  <script src="game.js"></script>
+</body>
+</html>

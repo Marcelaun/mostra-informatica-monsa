@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minicraft 3D do Paulo — Jogo 3D Realista Online Grátis</title>
+  <meta name="description" content="Jogue o Minicraft 3D do Paulo online grátis! Mundo 3D realista com Shaders, 5 vilas, casas próprias, Ender Dragon, Neymar Jr, Vingadores e mais 5 games!">
+  <meta name="keywords" content="Minicraft do Paulo, Jogo do Paulo, Minecraft 3D online, jogos gratis 3D, Central de Games do Paulo">
+  <meta name="robots" content="index, follow">
+  <meta property="og:title" content="Minicraft 3D do Paulo — Jogo 3D Realista">
+  <meta property="og:description" content="Explore 5 vilas, casas próprias, Ender Dragon, TNT realista, Shaders HD e mais 5 jogos arcade grátis!">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 3D WebGL Canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Start Menu / Title Screen -->
+  <div id="start-screen" class="menu-overlay">
+    <div class="menu-container">
+      <div class="logo-box">
+        <h1 class="game-title">MINICRAFT <span>MARVEL 3D</span></h1>
+        <div id="splash-text" class="splash-text">Vingadores... Avante!</div>
+      </div>
+
+      <div class="menu-buttons">
+        <button id="btn-start" class="mc-btn primary">JOGAR NO MUNDO</button>
+        <button id="btn-record-gif-start" class="mc-btn" style="background:linear-gradient(135deg,#d50000,#ff5252);color:#fff;border-color:#ffeb3b;font-weight:bold;">🔴 GRAVAR GIF DA APRESENTAÇÃO</button>
+        <a href="games.html" class="mc-btn" style="text-decoration:none;text-align:center;background:linear-gradient(135deg,#ff6d00,#ffd600);color:#000;border-color:#fff;font-weight:bold;">🎮 OUTROS GAMES DO PAULO (5 JOGOS!)</a>
+        <button id="btn-open-heroes-menu" class="mc-btn marvel-btn">HERÓIS MARVEL (M)</button>
+        <div class="seed-group">
+          <input type="text" id="seed-input" placeholder="Semente (ex: 1337)" value="1337">
+          <button id="btn-new-world" class="mc-btn">GERAR</button>
+        </div>
+        <button id="btn-open-controls" class="mc-btn">CONTROLES & AJUDA</button>
+      </div>
+
+      <div class="menu-footer">
+        <p>Desenvolvido com <strong>Three.js</strong> • Personagens Marvel • 60+ FPS</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hud-overlay hidden">
+    <!-- Crosshair in center -->
+    <div id="crosshair" class="crosshair">+</div>
+
+    <!-- Emerald Currency Badge (Top Left) -->
+    <div id="emerald-badge" class="emerald-badge">
+      <span class="emerald-icon">💎</span>
+      <span id="emerald-count">15</span>
+      <span class="emerald-label">ESMERALDAS</span>
+    </div>
+
+    <!-- Active Weapon Badge (Top Left, beside emeralds) -->
+    <div id="weapon-badge" class="weapon-badge">
+      <div id="weapon-badge-icon" class="weapon-badge-icon">⚔️</div>
+      <div class="weapon-badge-info">
+        <span id="weapon-badge-name" class="weapon-badge-name">Espada de Diamante</span>
+        <span id="weapon-badge-desc" class="weapon-badge-desc">Dano: 26 • [Q] Trocar</span>
+      </div>
+    </div>
+
+    <!-- Voice Chat Radio Indicator (Top Center) -->
+    <div id="voice-indicator" class="voice-indicator">
+      <span class="voice-mic-icon">🎙️</span>
+      <div class="voice-wave">
+        <span class="bar bar1"></span>
+        <span class="bar bar2"></span>
+        <span class="bar bar3"></span>
+        <span class="bar bar4"></span>
+      </div>
+      <span id="voice-status-text" class="voice-status-text">Rádio em espera [Y]</span>
+    </div>
+
+    <!-- World Population Badge: 12.334.556.667.788.899.900 Pessoas -->
+    <div id="population-badge" class="population-badge" title="População Oficial do Mundo do Paulo! Clique para convocar a multidão!">
+      <span class="pop-icon">👥</span>
+      <div class="pop-info">
+        <span class="pop-title">POPULAÇÃO MUNDIAL</span>
+        <span id="pop-counter" class="pop-counter">12.334.556.667.788.899.900</span>
+      </div>
+    </div>
+
+    <!-- Active Marvel Hero Badge (Top Right) -->
+    <div id="hero-badge" class="hero-badge">
+      <img id="hero-badge-icon" src="" alt="Hero Icon">
+      <div class="hero-badge-info">
+        <span id="hero-badge-name" class="hero-badge-name">Homem de Ferro</span>
+        <span id="hero-badge-power" class="hero-badge-power">Poder: Raio Repulsor</span>
+      </div>
+    </div>
+
+    <!-- Special Power Trigger Button & Cooldown Bar (Bottom Center Right) -->
+    <div id="power-widget" class="power-widget">
+      <button id="btn-trigger-power" class="power-btn">
+        <span class="power-key">[R]</span>
+        <span id="power-name-label">PODER ESPECIAL</span>
+      </button>
+      <div class="power-cooldown-bar">
+        <div id="power-cooldown-fill" class="power-cooldown-fill"></div>
+      </div>
+    </div>
+
+    <!-- Block Name Toast -->
+    <div id="block-toast" class="block-toast">Bloco de Grama</div>
+
+    <!-- Gamemode Toggle Badge (Survival vs Creative!) -->
+    <button id="gamemode-badge" style="position:absolute;top:64px;left:14px;background:rgba(12,18,30,0.88);border:2px solid #69f0ae;color:#69f0ae;font-family:'Press Start 2P',monospace;font-size:8px;padding:7px 10px;border-radius:6px;cursor:pointer;pointer-events:auto;z-index:12;" title="Clique para alternar entre Sobrevivência e Criativo!">⚔️ SOBREVIVÊNCIA</button>
+
+    <!-- In-Game GIF Recorder Button (Keys F2 / F9) -->
+    <button id="btn-record-gif-hud" style="position:absolute;top:64px;left:185px;background:rgba(180,20,40,0.9);border:2px solid #ff5252;color:#ffffff;font-family:'Press Start 2P',monospace;font-size:8px;padding:7px 10px;border-radius:6px;cursor:pointer;pointer-events:auto;z-index:12;" title="Gravar GIF do jogo (Tecla F2 ou F9)">🔴 GIF [F2/F9]</button>
+
+    <!-- Ender Dragon Boss HP Bar (Top Center when in The End!) -->
+    <div id="dragon-boss-bar" class="hidden" style="position:absolute;top:56px;left:50%;transform:translateX(-50%);width:380px;max-width:90vw;background:rgba(15,5,25,0.9);border:2px solid #d500f9;border-radius:8px;padding:6px 10px;z-index:14;text-align:center;">
+      <div style="font-family:'Press Start 2P',monospace;font-size:9px;color:#ea80fc;margin-bottom:4px;">🐉 ENDER DRAGON (THE END)</div>
+      <div style="width:100%;height:10px;background:#1a0a24;border-radius:5px;overflow:hidden;">
+        <div id="dragon-hp-fill" style="width:100%;height:100%;background:linear-gradient(90deg,#aa00ff,#ff4081);transition:width 0.15s;"></div>
+      </div>
+    </div>
+
+    <!-- Health, Armor, Oxygen & Hunger Bars -->
+    <div class="status-bars" style="flex-direction:column;gap:4px;">
+      <div style="display:flex;justify-content:space-between;width:100%;gap:18px;font-size:13px;">
+        <div id="armor-bar" style="display:flex;gap:1px;"></div>
+        <div id="oxygen-bar" style="display:none;gap:1px;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;width:100%;gap:18px;">
+        <div id="health-bar" class="health-bar"></div>
+        <div id="hunger-bar" class="hunger-bar">
+          <span class="hunger">🍗</span><span class="hunger">🍗</span><span class="hunger">🍗</span><span class="hunger">🍗</span><span class="hunger">🍗</span>
+          <span class="hunger">🍗</span><span class="hunger">🍗</span><span class="hunger">🍗</span><span class="hunger">🍗</span><span class="hunger">🍗</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MCU Experience & Level Bar -->
+    <div class="xp-container">
+      <div class="xp-level-badge">
+        <span id="player-level-number" class="level-number">1</span>
+        <span id="player-rank-title" class="rank-title">Recruta dos Vingadores</span>
+      </div>
+      <div class="xp-bar-outer">
+        <div id="xp-bar-fill" class="xp-bar-fill"></div>
+      </div>
+      <div id="xp-text-label" class="xp-text-label">0 / 100 XP</div>
+    </div>
+
+    <!-- 9-Slot Hotbar -->
+    <div id="hotbar" class="hotbar"></div>
+
+    <!-- Level Up Banner Modal -->
+    <div id="level-up-banner" class="level-up-banner hidden">
+      <div class="level-up-box">
+        <div class="level-up-header">⚡ NÍVEL ELEVADO! ⚡</div>
+        <h2 id="banner-level-num">NÍVEL 2</h2>
+        <p id="banner-rank-title">Agente Especial da S.H.I.E.L.D.</p>
+        <div class="level-up-perks">
+          <span>❤️ Vida Máxima Aumentada & Restaurada</span>
+          <span>⚡ Dano de Poder Marvel (+15%)</span>
+          <span>⏱️ Tempo de Recarga Reduzido (-8%)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen Hurt Red Flash Overlay -->
+    <div id="hurt-overlay" class="hurt-overlay"></div>
+
+    <!-- Minecraft Style In-Game Text & Voice Chat Overlay (Bottom Left) -->
+    <div id="chat-container" class="chat-container">
+      <div id="chat-messages" class="chat-messages"></div>
+      <div id="chat-quick-actions" class="chat-quick-actions hidden">
+        <button class="chat-chip pop-chip" data-cmd="/gif" style="background:linear-gradient(135deg,#d50000,#ff5252);color:#fff;">🔴 Gravar GIF</button>
+        <button class="chat-chip pop-chip" data-cmd="/neymars" style="background:linear-gradient(135deg,#ffd600,#00c853);color:#000;">⚽ 6 Épocas Neymar</button>
+        <button class="chat-chip pop-chip" data-cmd="/lara" style="background:linear-gradient(135deg,#ff4081,#ff80ab);color:#fff;">💖 Chamar Lara</button>
+        <button class="chat-chip pop-chip" data-cmd="/end">🐉 Ender Dragon</button>
+        <button class="chat-chip" data-cmd="/gamemode">✨ Criativo/Sobrev.</button>
+        <button class="chat-chip" data-cmd="/pescar">🎣 Pescar</button>
+        <button class="chat-chip" data-cmd="/salvar">💾 Salvar</button>
+        <button class="chat-chip" data-cmd="/crafting">🔨 Crafting</button>
+        <button class="chat-chip" data-cmd="/chuva">🌧️ Chuva</button>
+        <button class="chat-chip" data-cmd="/nether">🌌 Nether</button>
+        <button class="chat-chip" data-cmd="/arvore">🌳 Árvore</button>
+        <button class="chat-chip" data-cmd="/fazenda">🌾 Fazenda</button>
+        <button class="chat-chip" data-cmd="/paulo">👦 Paulo (Você!)</button>
+        <button class="chat-chip" data-cmd="/pessoas">👥 Pessoas Normais</button>
+        <button class="chat-chip" data-cmd="/lotar">🎉 Lotar de Amigos</button>
+        <button class="chat-chip" data-cmd="/heroi neymar">⚽ Neymar Jr</button>
+        <button class="chat-chip" data-cmd="O pai tá on! 🔥">🔥 O Pai Tá On</button>
+        <button class="chat-chip" data-cmd="/tnt boom">💣 TNT Boom</button>
+        <button class="chat-chip" data-cmd="/voar">🕊️ Voar</button>
+        <button class="chat-chip" data-cmd="/curar">❤️ Curar</button>
+        <button class="chat-chip" data-cmd="/arma">⚔️ Armas</button>
+        <button class="chat-chip" data-cmd="/casa">🏡 Casa</button>
+      </div>
+      <div id="chat-input-bar" class="chat-input-bar hidden">
+        <button id="btn-chat-mic" class="chat-btn mic-btn" title="Falar no Microfone (ou segure [Y])">🎙️</button>
+        <input type="text" id="chat-input" class="chat-input" placeholder="Digite sua mensagem ou comando (ex: /heroi neymar, /tnt)..." maxlength="200" autocomplete="off" />
+        <button id="btn-chat-tts-toggle" class="chat-btn tts-btn" title="Ativar/Desativar Voz Sintetizada">🔊</button>
+        <button id="btn-chat-send" class="chat-btn send-btn">ENVIAR</button>
+      </div>
+    </div>
+
+    <!-- Floating HUD Chat Trigger Button -->
+    <button id="btn-hud-open-chat" class="hud-chat-btn" title="Abrir Chat de Texto (Tecla T ou /)">
+      <span class="hud-chat-icon">💬</span>
+      <span class="hud-chat-text">CHAT [T]</span>
+    </button>
+
+    <!-- Bottom hints -->
+    <div class="hud-hints">
+      <span>[H] Casas</span>
+      <span>[TAB] Vilas</span>
+      <span>[B] Fazer Casa</span>
+      <span>[C] Crafting</span>
+      <span>[G] Comer (<strong id="food-badge-count">10</strong>)</span>
+      <span>[K] TNT</span>
+      <span>[Z] Zoom</span>
+      <span>[F1] Todas Teclas A-Z</span>
+    </div>
+  </div>
+
+  <!-- F3 Debug Screen Overlay -->
+  <div id="debug-screen" class="debug-screen hidden"></div>
+
+  <!-- Marvel Heroes Selection Modal (Key 'M') -->
+  <div id="heroes-modal" class="modal-overlay hidden">
+    <div class="modal-card marvel-card">
+      <div class="modal-header marvel-header">
+        <h2>⚡ ESCOLHA SEU PERSONAGEM MARVEL ⚡</h2>
+        <button id="btn-close-heroes" class="mc-close-btn">&times;</button>
+      </div>
+      <p class="modal-tip">Selecione seu herói favorito para jogar com sua skin 3D e usar seus superpoderes únicos:</p>
+      <div id="heroes-grid" class="heroes-grid"></div>
+    </div>
+  </div>
+
+  <!-- Minecraft Crafting Table & Furnace Modal (Key 'C' or Right-Click Table/Furnace) -->
+  <div id="crafting-modal" class="modal-overlay hidden">
+    <div class="modal-card trade-card-modal">
+      <div class="modal-header trade-header">
+        <div class="trade-title-box">
+          <h2>🔨 BANCADA DE CRAFTING DO MINECRAFT</h2>
+          <p class="trade-subtitle">Fabrique comida, tochas realistas, TNT, ferramentas de diamante e abra o Portal do Nether!</p>
+        </div>
+        <button id="btn-close-crafting" class="mc-close-btn">&times;</button>
+      </div>
+      <div id="crafting-bag-summary" class="trade-wallet" style="flex-wrap:wrap;gap:10px;font-size:13px;"></div>
+      <div id="crafting-recipes-list" class="trade-items-list"></div>
+    </div>
+  </div>
+
+  <!-- Minecraft Villager Trading Modal -->
+  <div id="trade-modal" class="modal-overlay hidden">
+    <div class="modal-card trade-card-modal">
+      <div class="modal-header trade-header">
+        <div class="trade-title-box">
+          <h2 id="trade-villager-title">🏪 NEGOCIAR COM ALDEÃO</h2>
+          <p id="trade-villager-subtitle" class="trade-subtitle">Mestre da Aldeia</p>
+        </div>
+        <button id="btn-close-trade" class="mc-close-btn">&times;</button>
+      </div>
+
+      <div class="trade-wallet">
+        <span>Seu Saldo:</span>
+        <div class="trade-wallet-item">💎 <strong id="trade-player-emeralds">15</strong> Esmeraldas</div>
+        <div class="trade-wallet-item">🌾 <strong id="trade-player-wheat">0</strong> Trigos</div>
+      </div>
+
+      <p class="modal-tip">Clique em "NEGOCIAR" para comprar melhorias e trocar itens:</p>
+      <div id="trade-items-list" class="trade-items-list"></div>
+    </div>
+  </div>
+
+  <!-- Inventory Modal Screen (Key 'E') -->
+  <div id="inventory-modal" class="modal-overlay hidden">
+    <div class="modal-card inv-card">
+      <div class="modal-header">
+        <h2>INVENTÁRIO DE BLOCOS</h2>
+        <button id="btn-close-inventory" class="mc-close-btn">&times;</button>
+      </div>
+      <p class="modal-tip">Clique em qualquer bloco para colocá-lo no slot ativo da barra rápida:</p>
+      <div id="inventory-grid" class="inventory-grid"></div>
+    </div>
+  </div>
+
+  <!-- Pause Menu (ESC) -->
+  <div id="pause-menu" class="modal-overlay hidden">
+    <div class="modal-card pause-card">
+      <h2>JOGO PAUSADO</h2>
+      <div class="pause-options">
+        <button id="btn-resume" class="mc-btn primary">RETOMAR JOGO</button>
+        <button class="mc-btn" style="background:linear-gradient(135deg,#d50000,#ff5252);color:#fff;border-color:#ffeb3b;" onclick="window.game?.ui?.togglePause(false); setTimeout(()=>window.game?.gifRecorder?.start(), 150);">🔴 GRAVAR GIF DO JOGO (4.5s)</button>
+        <button class="mc-btn" onclick="window.game?.mcReal?.saveWorld()">💾 SALVAR MEU MUNDO & CONSTRUÇÕES</button>
+        <button class="mc-btn" onclick="window.game?.mcReal?.toggleGamemode()">✨ TROCAR MODO (CRIATIVO / SOBREVIVÊNCIA)</button>
+        <button class="mc-btn" onclick="window.game?.mcReal?.toggleEndDimension(); window.game?.ui?.togglePause(false)">🐉 IR PARA O THE END (ENDER DRAGON)</button>
+        <button id="btn-pause-heroes" class="mc-btn marvel-btn">TROCAR HERÓI MARVEL (M)</button>
+        <button id="btn-toggle-villain" class="mc-btn danger">Vilão Ativo: Ultron (Clique p/ Trocar)</button>
+        <button id="btn-toggle-camera" class="mc-btn">Câmera (V): 1ª PESSOA</button>
+        <button id="btn-toggle-fly" class="mc-btn">Modo Voo (F): DESLIGADO</button>
+        <button id="btn-toggle-music" class="mc-btn">Música Ambiente: PAUSADA</button>
+        
+        <div class="slider-row">
+          <label for="slider-time-of-day">Horário:</label>
+          <input type="range" id="slider-time-of-day" min="0" max="1" step="0.02" value="0.25">
+        </div>
+
+        <div class="slider-row">
+          <label for="slider-volume">Volume de Som:</label>
+          <input type="range" id="slider-volume" min="0" max="1" step="0.05" value="0.5">
+        </div>
+
+        <button id="btn-pause-new-world" class="mc-btn danger">GERAR NOVO MUNDO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controls Cheat Sheet Modal (ALL KEYS A-Z!) -->
+  <div id="controls-modal" class="modal-overlay hidden">
+    <div class="modal-card controls-card" style="max-height:86vh;overflow-y:auto;width:620px;max-width:95vw;">
+      <div class="modal-header">
+        <h2>⌨️ TODAS AS TECLAS DO TECLADO (A até Z!)</h2>
+        <button id="btn-close-controls" class="mc-close-btn">&times;</button>
+      </div>
+      <table class="controls-table">
+        <tr><th>Tecla</th><th>Função no Jogo</th></tr>
+        <tr><td><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></td><td>Andar pelo mundo (Frente, Esquerda, Trás, Direita)</td></tr>
+        <tr><td><kbd>B</kbd></td><td>🏡 <strong>Construir Casa Instantânea</strong> na sua frente</td></tr>
+        <tr><td><kbd>C</kbd></td><td>🔨 <strong>Bancada de Crafting & Fornalha</strong></td></tr>
+        <tr><td><kbd>E</kbd></td><td>📦 Abrir Inventário de Blocos</td></tr>
+        <tr><td><kbd>F</kbd></td><td>🕊️ Ligar / Desligar Modo Voo</td></tr>
+        <tr><td><kbd>G</kbd></td><td>🍗 Comer Comida (Pão, Bife, Maçã Dourada)</td></tr>
+        <tr><td><kbd>H</kbd></td><td>🏡 <strong>Visitar a Casa de cada Personagem!</strong> (Paulo, Neymar, Sofia, Pedro...)</td></tr>
+        <tr><td><kbd>I</kbd></td><td>🔦 Ligar / Desligar Lanterna Portátil</td></tr>
+        <tr><td><kbd>J</kbd></td><td>🚀 Super Pulo / Impulso Aéreo</td></tr>
+        <tr><td><kbd>K</kbd></td><td>💣 Lançar Dinamite TNT Acesa!</td></tr>
+        <tr><td><kbd>L</kbd></td><td>☀️🌙 Alternar Dia, Pôr do Sol e Noite</td></tr>
+        <tr><td><kbd>M</kbd></td><td>⚡ Menu de Personagens & Heróis</td></tr>
+        <tr><td><kbd>N</kbd></td><td>🌌 Entrar / Sair da Dimensão NETHER (XP x2)</td></tr>
+        <tr><td><kbd>O</kbd></td><td>🎵 Ligar / Desligar Música Ambiente</td></tr>
+        <tr><td><kbd>P</kbd></td><td>🌧️ Ligar / Desligar Chuva Realista & Raios</td></tr>
+        <tr><td><kbd>Q</kbd></td><td>⚔️ Trocar Arma (Espada, Arco, Blaster, Míssil)</td></tr>
+        <tr><td><kbd>R</kbd></td><td>🔥 Usar Superpoder Especial</td></tr>
+        <tr><td><kbd>T</kbd> ou <kbd>/</kbd></td><td>💬 Abrir Chat de Texto</td></tr>
+        <tr><td><kbd>U</kbd></td><td>👦 Virar o <strong>Paulo (11 Anos • Cabelos Cacheados)</strong></td></tr>
+        <tr><td><kbd>V</kbd> ou <kbd>F5</kbd></td><td>🎥 Trocar Câmera (1ª / 3ª Pessoa)</td></tr>
+        <tr><td><kbd>X</kbd></td><td>👥 Chamar Amigos & Multidão de Fãs!</td></tr>
+        <tr><td><kbd>Y</kbd></td><td>🎙️ Chat de Voz (Microfone)</td></tr>
+        <tr><td><kbd>Z</kbd></td><td>🔍 Segurar para Zoom Luneta Realista!</td></tr>
+        <tr><td><kbd>TAB</kbd></td><td>🏘️ <strong>Viajar entre as 5 Vilas + Nova York!</strong></td></tr>
+        <tr><td><kbd>ENTER</kbd></td><td>⚽ Virar Neymar Jr & Chutar Bola de Ouro!</td></tr>
+        <tr><td><kbd>1</kbd> - <kbd>9</kbd></td><td>Selecionar Bloco na Barra Rápida</td></tr>
+        <tr><td><kbd>0</kbd></td><td>💎 Bônus +10 Esmeraldas & Curar 100%!</td></tr>
+        <tr><td><kbd>Espaço</kbd> / <kbd>Shift</kbd></td><td>Pular / Nadar / Correr Turbo / Subir e Descer no Voo</td></tr>
+        <tr><td><kbd>Setas ↑↓←→</kbd></td><td>Girar a Câmera pelo Teclado</td></tr>
+        <tr><td><kbd>F1</kbd> / <kbd>F3</kbd> / <kbd>ESC</kbd></td><td>Abrir Esta Lista / Depuração / Pausar Jogo</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Main Game Script via ES Modules -->
+  <script type="module" src="js/main.js?v=20261117_weapons_voice_chat"></script>
+</body>
+</html>

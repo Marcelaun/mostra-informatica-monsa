@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/projeto-esther-emanuelle-plataforma/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Sky Hopper 3D - Jogo de Salto em Plataforma</title>
+  <meta name="description" content="Jogo de salto 3D em plataforma feito com Three.js. Segure o mouse para carregar e solte para saltar!">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Container do Three.js Canvas -->
+  <div id="game-container"></div>
+
+  <!-- HUD Superior -->
+  <div id="hud" class="ui-layer">
+    <div class="hud-top">
+      <div class="score-container">
+        <span class="score-label">PONTUAÇÃO</span>
+        <span id="score-display" class="score-number">0</span>
+      </div>
+
+      <div class="hud-actions">
+        <button id="char-btn" class="hud-btn" title="Trocar Personagem" aria-label="Trocar Personagem">
+          <span class="btn-icon">🎭</span>
+        </button>
+        <button id="theme-btn" class="hud-btn" title="Alternar Tema (Dia / Neon)" aria-label="Alternar Tema">
+          <span class="btn-icon">🌙</span>
+        </button>
+        <button id="sound-btn" class="hud-btn" title="Ligar/Desligar Som" aria-label="Som">
+          <span class="btn-icon">🔊</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Indicador de combo / perfeito -->
+    <div id="combo-display" class="combo-banner">PERFEITO! +2</div>
+  </div>
+
+  <!-- Indicador de Força do Salto -->
+  <div id="charge-meter-container" class="ui-layer">
+    <div class="charge-bar-bg">
+      <div id="charge-bar-fill" class="charge-bar-fill"></div>
+    </div>
+    <span class="charge-text">CARREGANDO...</span>
+  </div>
+
+  <!-- Tela Inicial (Start Screen) -->
+  <div id="start-screen" class="overlay-screen active">
+    <div class="card-modal">
+      <div class="badge-tag">JOGO 3D EM THREE.JS</div>
+      <h1 class="game-title">SKY HOPPER <span class="highlight">3D</span></h1>
+      <p class="game-subtitle">Plataforma Esther &amp; Emanuelle</p>
+      
+      <div class="instruction-box">
+        <div class="instruction-item">
+          <div class="icon-circle">🖱️</div>
+          <div class="instruction-desc">
+            <strong>Clique e Segure:</strong> acumula força para saltar
+          </div>
+        </div>
+        <div class="instruction-item">
+          <div class="icon-circle">🚀</div>
+          <div class="instruction-desc">
+            <strong>Solte o Clique:</strong> o mascote salta em parábola 3D
+          </div>
+        </div>
+        <div class="instruction-item">
+          <div class="icon-circle">🎯</div>
+          <div class="instruction-desc">
+            <strong>Pouse no Centro:</strong> ganhe bônus de combo e pontos em dobro!
+          </div>
+        </div>
+      </div>
+
+      <div class="highscore-badge">
+        <span>🏆 Melhor Recorde:</span>
+        <strong id="start-highscore">0</strong>
+      </div>
+
+      <div class="char-preview-row">
+        <span class="char-preview-label">Personagem:</span>
+        <button id="open-char-modal-start" class="btn-select-char" title="Mudar Personagem">
+          <span id="start-char-icon">🤖</span>
+          <strong id="start-char-name">Robô Hopper</strong>
+          <span class="change-tag">Trocar ➔</span>
+        </button>
+      </div>
+
+      <button id="start-btn" class="btn-primary">
+        <span>COMEÇAR A JOGAR</span>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+      </button>
+
+      <p class="quick-tip">Dica: você também pode usar a <strong>Barra de Espaço</strong> ou <strong>Toque na Tela</strong></p>
+    </div>
+  </div>
+
+  <!-- Tela de Game Over -->
+  <div id="game-over-screen" class="overlay-screen">
+    <div class="card-modal game-over-card">
+      <div class="game-over-icon">💥</div>
+      <h2 class="game-over-title">FIM DE JOGO!</h2>
+      <p class="game-over-msg" id="game-over-reason">Você perdeu o equilíbrio e caiu da plataforma!</p>
+
+      <div class="results-grid">
+        <div class="result-box">
+          <span class="result-label">Pontos Desta Partida</span>
+          <span id="final-score" class="result-value">0</span>
+        </div>
+        <div class="result-box highlight-box">
+          <span class="result-label">Melhor Pontuação</span>
+          <span id="best-score" class="result-value">0</span>
+        </div>
+      </div>
+
+      <div id="new-record-alert" class="new-record-banner">🎉 NOVO RECORDE PESSOAL! 🎉</div>
+
+      <div class="game-over-buttons">
+        <button id="restart-btn" class="btn-primary">
+          <span>JOGAR NOVAMENTE</span>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+        </button>
+        <button id="open-char-modal-gameover" class="btn-secondary">
+          <span>Mudar Personagem 🎭</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Seleção de Personagens -->
+  <div id="character-modal" class="overlay-screen">
+    <div class="card-modal char-modal-card">
+      <div class="modal-header">
+        <div>
+          <div class="badge-tag">GALERIA DE SKINS</div>
+          <h2 class="modal-title">ESCOLHA SEU PERSONAGEM</h2>
+        </div>
+        <button id="close-char-modal-btn" class="close-btn" aria-label="Fechar">&times;</button>
+      </div>
+      <p class="modal-subtitle">Escolha entre 8 personagens exclusivos com estilos, cores e acessórios únicos!</p>
+
+      <div id="characters-grid" class="characters-grid">
+        <!-- Inserido dinamicamente via JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Biblioteca Three.js via CDN UMD (compatível nativamente com visualização direta e sem dependências) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Módulos do Jogo -->
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

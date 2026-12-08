@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/ytallo-game/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Rancho Esperança - Jogo de Cavalo 3D (Cuidado & Montaria)</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐎</text></svg>">
+</head>
+<body class="mode-care">
+    <!-- Container 3D do Three.js -->
+    <div id="canvas-container"></div>
+
+    <!-- Interface do Jogo -->
+    <div class="game-ui">
+        <!-- Topo: Marca e Ações Rápidas -->
+        <header class="top-nav interactive">
+            <div class="game-brand">
+                <span class="brand-icon">🐎</span>
+                <div class="brand-titles">
+                    <h1>Rancho Esperança</h1>
+                    <p>Simulador Equestre 3D</p>
+                </div>
+            </div>
+
+            <div class="top-actions">
+                <button class="btn-icon-circle" id="btn-camera" title="Trocar Modo de Câmera (Tecla C)">🎥</button>
+                <button class="btn-icon-circle" id="btn-neigh" title="Relinchar (Tecla H)">🐎</button>
+                <button class="btn-icon-circle" id="btn-custom" title="Personalizar Cavalo e Selim">🎨</button>
+                <button class="btn-icon-circle" id="btn-mute" title="Ligar/Desligar Som (Tecla M)"><span id="mute-icon">🔊</span></button>
+            </div>
+        </header>
+
+        <!-- Meio: Painéis de Status e Radar -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%; pointer-events: none;">
+            <!-- Coluna Esquerda: Status & HUD de Montaria -->
+            <div class="interactive" style="display: flex; flex-direction: column; gap: 14px;">
+                <!-- Painel de Bem-Estar do Cavalo -->
+                <div class="horse-status-panel">
+                    <div class="status-header">
+                        <span class="horse-name-title" id="hud-horse-name">Estrela do Pampa</span>
+                        <span class="horse-badge">Puro Sangue</span>
+                    </div>
+
+                    <!-- Fome -->
+                    <div class="stat-item">
+                        <div class="stat-label-row">
+                            <span>🥕 Nutrição / Fome</span>
+                            <span id="val-hunger">70%</span>
+                        </div>
+                        <div class="stat-track">
+                            <div class="stat-fill fill-hunger" id="meter-hunger" style="width: 70%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Higiene -->
+                    <div class="stat-item">
+                        <div class="stat-label-row">
+                            <span>✨ Higiene / Pelagem</span>
+                            <span id="val-clean">45%</span>
+                        </div>
+                        <div class="stat-track">
+                            <div class="stat-fill fill-clean" id="meter-clean" style="width: 45%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Energia -->
+                    <div class="stat-item">
+                        <div class="stat-label-row">
+                            <span>⚡ Energia & Fôlego</span>
+                            <span id="val-energy">85%</span>
+                        </div>
+                        <div class="stat-track">
+                            <div class="stat-fill fill-energy" id="meter-energy" style="width: 85%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Afeição -->
+                    <div class="stat-item">
+                        <div class="stat-label-row">
+                            <span>❤️ Confiança & Vínculo</span>
+                            <span id="val-affection">60%</span>
+                        </div>
+                        <div class="stat-track">
+                            <div class="stat-fill fill-affection" id="meter-affection" style="width: 60%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HUD de Montaria (Ativo ao Cavalgar) -->
+                <div class="riding-hud-panel">
+                    <div class="speedometer-card">
+                        <div class="speed-dial">
+                            <span class="speed-value" id="hud-speed">0 km/h</span>
+                            <span class="speed-unit">Velocidade</span>
+                        </div>
+                        <div class="gait-badge" id="hud-gait">Parado</div>
+                    </div>
+
+                    <div class="score-card">
+                        <div class="score-item">
+                            <span>🏆 Hipismo:</span>
+                            <span id="hud-score" style="color: var(--gold-light);">0 pts</span>
+                        </div>
+                        <div class="score-item">
+                            <span>🏁 Saltos Limpos:</span>
+                            <span id="hud-jumps">0 / 6</span>
+                        </div>
+                        <div class="score-item">
+                            <span>🍎 Itens Coletados:</span>
+                            <span id="hud-items">0 / 10</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna Direita: Minimapa / Radar do Rancho -->
+            <div class="interactive minimap-wrapper">
+                <div class="minimap-bg"></div>
+                <div class="map-paddock" title="Paddock de Treinamento"></div>
+                <div class="map-horse-marker" id="map-horse-marker"></div>
+            </div>
+        </div>
+
+        <!-- Rodapé: Docks de Ação e Guia de Teclas -->
+        <footer class="bottom-dock interactive">
+            <!-- Barra de Ferramentas de Cuidado (Modo Cuidado) -->
+            <div class="care-dock">
+                <button class="care-tool-btn active" data-tool="brush" title="Escova Macia: Passe sobre o cavalo para remover poeira e lama">
+                    <span class="tool-icon">🧹</span>
+                    <span class="tool-label">Escovar</span>
+                </button>
+                <button class="care-tool-btn" data-tool="sponge" title="Esponja & Sabão: Dá um banho refrescante no cavalo">
+                    <span class="tool-icon">🧽</span>
+                    <span class="tool-label">Banho</span>
+                </button>
+                <button class="care-tool-btn" data-tool="carrot" title="Cenoura Crocante: Alimenta e recupera energia">
+                    <span class="tool-icon">🥕</span>
+                    <span class="tool-label">Cenoura</span>
+                </button>
+                <button class="care-tool-btn" data-tool="apple" title="Maçã Vermelha: Petisco doce que aumenta muito a afeição">
+                    <span class="tool-icon">🍎</span>
+                    <span class="tool-label">Maçã</span>
+                </button>
+                <button class="care-tool-btn" data-tool="water" title="Balde d'Água: Mata a sede e restaura a estamina">
+                    <span class="tool-icon">💧</span>
+                    <span class="tool-label">Água</span>
+                </button>
+                <button class="care-tool-btn" data-tool="pet" title="Acariciar: Faça carinho na cabeça e pescoço">
+                    <span class="tool-icon">🖐️</span>
+                    <span class="tool-label">Carinho</span>
+                </button>
+            </div>
+
+            <!-- Botão Hero de Montaria -->
+            <div class="hero-action-bar">
+                <button class="btn-mount-hero" id="btn-mount">
+                    <span>🐎</span>
+                    <span id="mount-btn-text">MONTAR NO CAVALO</span>
+                </button>
+            </div>
+
+            <!-- Guia Rápido de Teclas -->
+            <div class="controls-guide-bar">
+                <span class="key-hint"><span class="kbd">W</span> / <span class="kbd">S</span> Acelerar / Frear</span>
+                <span class="key-hint"><span class="kbd">A</span> / <span class="kbd">D</span> Virar</span>
+                <span class="key-hint"><span class="kbd">Espaço</span> Saltar</span>
+                <span class="key-hint"><span class="kbd">Shift</span> Galope Rápido</span>
+                <span class="key-hint"><span class="kbd">E</span> Montar / Desmontar</span>
+                <span class="key-hint"><span class="kbd">C</span> Câmera</span>
+                <span class="key-hint"><span class="kbd">H</span> Relinchar</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Controles Touch para Telas Sensíveis ao Toque -->
+    <div class="touch-controls">
+        <div class="touch-dpad">
+            <div></div>
+            <button class="touch-btn" id="touch-forward">▲</button>
+            <div></div>
+            <button class="touch-btn" id="touch-left">◄</button>
+            <button class="touch-btn" id="touch-backward">▼</button>
+            <button class="touch-btn" id="touch-right">►</button>
+        </div>
+
+        <div class="touch-actions">
+            <button class="touch-action-btn" id="touch-sprint">SPRINT</button>
+            <button class="touch-action-btn" id="touch-jump" style="background: linear-gradient(135deg, #10b981, #059669); border-color: #34d399;">SALTO</button>
+        </div>
+    </div>
+
+    <!-- Toast de Notificações do Jogo -->
+    <div class="game-toast" id="game-toast"></div>
+
+    <!-- Modal de Customização -->
+    <div class="modal-overlay hidden" id="custom-modal">
+        <div class="custom-card">
+            <div class="custom-header">
+                <h2>Customizar Cavalo & Arreios</h2>
+                <button class="btn-close" id="btn-close-custom">&times;</button>
+            </div>
+
+            <!-- Nome do Cavalo -->
+            <div class="custom-section">
+                <h3>Nome do seu Companheiro</h3>
+                <input type="text" class="input-name" id="horse-name-input" value="Estrela do Pampa" maxlength="24">
+            </div>
+
+            <!-- Pelagens -->
+            <div class="custom-section">
+                <h3>Pelagem do Cavalo</h3>
+                <div class="options-grid">
+                    <div class="coat-option active" data-coat="alazao">
+                        <div class="color-swatch" style="background: #8a3816;"></div>
+                        <span>Alazão Nobre</span>
+                    </div>
+                    <div class="coat-option" data-coat="baio">
+                        <div class="color-swatch" style="background: #d4a04d;"></div>
+                        <span>Baio Dourado</span>
+                    </div>
+                    <div class="coat-option" data-coat="negro">
+                        <div class="color-swatch" style="background: #18181a;"></div>
+                        <span>Negro Carvão</span>
+                    </div>
+                    <div class="coat-option" data-coat="tordilho">
+                        <div class="color-swatch" style="background: #dcdfe3;"></div>
+                        <span>Tordilho Prata</span>
+                    </div>
+                    <div class="coat-option" data-coat="malhado">
+                        <div class="color-swatch" style="background: repeating-linear-gradient(45deg, #7c3f1d, #7c3f1d 10px, #ffffff 10px, #ffffff 20px);"></div>
+                        <span>Pampa Malhado</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sela & Manta -->
+            <div class="custom-section">
+                <h3>Sela & Manta de Montaria</h3>
+                <div class="options-grid">
+                    <div class="saddle-option active" data-saddle="couro">
+                        <div class="color-swatch" style="background: #8b2500;"></div>
+                        <span>Couro Clássico</span>
+                    </div>
+                    <div class="saddle-option" data-saddle="nobre">
+                        <div class="color-swatch" style="background: #19456b;"></div>
+                        <span>Nobreza Azul</span>
+                    </div>
+                    <div class="saddle-option" data-saddle="esmeralda">
+                        <div class="color-swatch" style="background: #2d6a4f;"></div>
+                        <span>Pampa Esmeralda</span>
+                    </div>
+                    <div class="saddle-option" data-saddle="ouro">
+                        <div class="color-swatch" style="background: #c69214;"></div>
+                        <span>Cavaleiro Real</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts do Three.js e Motor do Jogo -->
+    <script src="vendor/three.min.js"></script>
+    <script src="vendor/OrbitControls.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/horse.js"></script>
+    <script src="js/rider.js"></script>
+    <script src="js/world.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

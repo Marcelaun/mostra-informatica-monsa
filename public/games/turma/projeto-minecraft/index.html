@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/projeto-minecraft/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minecraft 3D - Three.js Web Edition</title>
+  <meta name="description" content="Um clone 3D completo e autêntico de Minecraft construído no navegador usando Three.js com geração procedural, física, mineração e ciclo dia/noite.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='%235b8c32'/><rect y='6' width='16' height='10' fill='%23866043'/></svg>">
+</head>
+<body>
+  <!-- Container da cena 3D WebGL -->
+  <div id="canvas-container"></div>
+
+  <!-- Mira Central (Crosshair) -->
+  <div id="crosshair"></div>
+
+  <!-- Efeito Visual de Visão Subaquática -->
+  <div id="water-overlay"></div>
+
+  <!-- Vinheta Vermelha de Dano -->
+  <div id="damage-vignette"></div>
+
+  <!-- Barra de Ações Rápidas no Topo -->
+  <header id="top-bar">
+    <button id="btn-gamemode" class="action-btn" title="Alternar Modo de Jogo">⚔️ Sobrevivência</button>
+    <button id="btn-inventory" class="action-btn" title="Abrir Inventário (E)">🎒 Inventário (E)</button>
+    <button id="btn-sound" class="action-btn" title="Alternar Efeitos Sonoros">🔊 Som: ON</button>
+    <button id="btn-time" class="action-btn" title="Alternar Dia e Noite">☀️ Dia/Noite</button>
+    <button id="btn-reset" class="action-btn" title="Gerar Novo Mundo">🔄 Novo Mundo</button>
+    <button id="btn-fullscreen" class="action-btn" title="Tela Cheia">⛶ Tela Cheia</button>
+  </header>
+
+  <!-- Overlay de Depuração F3 -->
+  <aside id="debug-overlay"></aside>
+
+  <!-- HUD de Sobrevivência: Corações de Vida, Fome e Bolhas de Oxigênio -->
+  <div id="survival-hud">
+    <div class="hud-left-stats">
+      <div id="hearts-bar" class="stat-bar" title="Vida (20 HP)"></div>
+    </div>
+    <div class="hud-right-stats">
+      <div id="bubbles-bar" class="stat-bar" title="Oxigênio Subaquático"></div>
+      <div id="hunger-bar" class="stat-bar" title="Nível de Fome"></div>
+    </div>
+  </div>
+
+  <!-- Hotbar de Seleção de Blocos (9 Slots) -->
+  <main id="hotbar-container">
+    <div id="item-tooltip">Bloco de Grama</div>
+    <div id="hotbar"></div>
+  </main>
+
+  <!-- Tela de Morte (Você Morreu!) -->
+  <div id="death-screen">
+    <div class="death-card">
+      <h1 class="death-title">VOCÊ MORREU!</h1>
+      <p class="death-subtitle">Sua jornada foi interrompida.</p>
+      <button id="btn-respawn" class="play-prompt respawn-btn">RENASCER</button>
+    </div>
+  </div>
+
+  <!-- Modal do Inventário Criativo (Pressione E) -->
+  <section id="inventory-modal">
+    <div class="inventory-window">
+      <div class="inventory-header">
+        <h2>INVENTÁRIO CRIATIVO</h2>
+        <button id="close-inventory" class="close-btn" title="Fechar (ESC)">✕</button>
+      </div>
+
+      <!-- Filtros e Barra de Pesquisa -->
+      <div class="inventory-toolbar">
+        <div class="category-tabs">
+          <button class="tab-btn active" data-cat="all">Todos</button>
+          <button class="tab-btn" data-cat="build">Construção</button>
+          <button class="tab-btn" data-cat="nature">Natureza</button>
+          <button class="tab-cat-btn tab-btn" data-cat="ores">Minérios & TNT</button>
+        </div>
+        <input type="text" id="inv-search" placeholder="🔍 Pesquisar bloco..." />
+      </div>
+
+      <!-- Grade de Blocos Disponíveis -->
+      <div id="inventory-grid" class="inventory-grid"></div>
+
+      <!-- Hotbar Interativa de 9 Slots Integrada no Inventário -->
+      <div class="inventory-hotbar-section">
+        <div class="hotbar-select-title">
+          <span>Slot de destino:</span>
+          <b id="active-slot-name">Slot 1 [Bloco de Grama]</b>
+        </div>
+        <div id="inventory-hotbar-preview" class="inv-hotbar-row"></div>
+      </div>
+      <p class="inventory-hint">Clique em um slot da barra acima para selecioná-lo e depois escolha qualquer bloco para equipar.</p>
+    </div>
+  </section>
+
+  <!-- Tela de Início / Bloqueador de Ponteiro (Menu Inicial) -->
+  <div id="blocker">
+    <div class="menu-card">
+      <h1 class="game-title">MINECRAFT 3D</h1>
+      <p class="game-subtitle">Three.js Voxel Edition</p>
+
+      <div class="play-prompt">
+        CLIQUE PARA JOGAR
+      </div>
+
+      <div class="controls-grid">
+        <div class="ctrl-item">
+          <span class="key-badge">W A S D</span>
+          <span>Mover-se</span>
+        </div>
+        <div class="ctrl-item">
+          <span class="key-badge">ESPAÇO</span>
+          <span>Pular / Voar para cima</span>
+        </div>
+        <div class="ctrl-item">
+          <span class="key-badge">SHIFT</span>
+          <span>Agachar / Descer</span>
+        </div>
+        <div class="ctrl-item">
+          <span class="key-badge">F</span>
+          <span>Alternar Modo de Voo</span>
+        </div>
+        <div class="ctrl-item">
+          <span class="key-badge">E</span>
+          <span>Inventário Criativo</span>
+        </div>
+        <div class="ctrl-item">
+          <span class="key-badge">F3</span>
+          <span>Coordenadas & FPS</span>
+        </div>
+        <div class="ctrl-item">
+          <span class="key-badge">M1</span>
+          <span>Atacar com Espada / Minerar com Picareta 3D</span>
+        </div>
+        <div class="ctrl-item">
+          <span class="key-badge">Pulo + M1</span>
+          <span>Golpe Crítico (+50% de Dano!)</span>
+        </div>
+        <div class="ctrl-item">
+          <span class="key-badge">M2</span>
+          <span>Colocar Bloco / Acender TNT</span>
+        </div>
+        <div class="ctrl-item">
+          <span class="key-badge">1 - 9</span>
+          <span>Escolher Bloco na Hotbar</span>
+        </div>
+        <div class="ctrl-item">
+          <span class="key-badge">R</span>
+          <span>Renascer no Ponto Inicial</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Biblioteca Three.js e GLTFLoader via CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+
+  <!-- Módulos do Jogo -->
+  <script src="js/noise.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/blocks.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/mobs.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

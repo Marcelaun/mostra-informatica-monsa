@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/kauan-game-futebol/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Copa das Estrelas - Futebol Arcade 2026</title>
+  <meta name="description" content="Jogo de futebol arcade clássico com seleções lendárias da Copa do Mundo, física realista, passes cirúrgicos, chutes fortes e torneio mata-mata.">
+  
+  <!-- Fontes Modernas -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Container Principal do App -->
+  <div id="app-container">
+
+    <!-- Topbar Global -->
+    <header id="main-header">
+      <div class="brand">
+        <span class="brand-icon">⚽</span>
+        <div class="brand-text">
+          <span class="brand-title">COPA DAS ESTRELAS</span>
+          <span class="brand-subtitle">FUTEBOL ARCADE 2026</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-sound-toggle" class="icon-btn" title="Alternar Som" aria-label="Som">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button id="btn-fullscreen" class="icon-btn" title="Tela Cheia" aria-label="Tela Cheia">
+          <span>⛶</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- TELA 1: MENU PRINCIPAL -->
+    <section id="screen-main-menu" class="screen active">
+      <div class="menu-hero">
+        <div class="hero-badge">CAMPEONATO MUNDIAL</div>
+        <h1 class="hero-title">ENTRE EM CAMPO E FAÇA HISTÓRIA</h1>
+        <p class="hero-desc">Comande as maiores seleções do planeta, drible zagueiros, acerte o ângulo e levante a cobiçada Taça do Mundo!</p>
+
+        <div class="menu-buttons">
+          <button id="btn-mode-quick" class="btn btn-primary btn-glow">
+            <span class="btn-icon">⚡</span>
+            <span class="btn-text">
+              <strong>Partida Rápida</strong>
+              <small>Amistoso 5v5 com seu rival favorito</small>
+            </span>
+          </button>
+
+          <button id="btn-mode-tournament" class="btn btn-gold btn-glow">
+            <span class="btn-icon">🏆</span>
+            <span class="btn-text">
+              <strong>Copa do Mundo</strong>
+              <small>Torneio mata-mata de 8 seleções</small>
+            </span>
+          </button>
+
+          <button id="btn-mode-practice" class="btn btn-secondary">
+            <span class="btn-icon">🎯</span>
+            <span class="btn-text">
+              <strong>Treino Livre</strong>
+              <small>Pratique chutes, curvas e passes</small>
+            </span>
+          </button>
+
+          <button id="btn-open-controls" class="btn btn-outline">
+            <span class="btn-icon">🎮</span>
+            <span class="btn-text">Como Jogar & Controles</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="featured-strip">
+        <div class="feature-item"><span>🇧🇷</span> Brasil</div>
+        <div class="feature-item"><span>🇦🇷</span> Argentina</div>
+        <div class="feature-item"><span>🇫🇷</span> França</div>
+        <div class="feature-item"><span>🇩🇪</span> Alemanha</div>
+        <div class="feature-item"><span>🇪🇸</span> Espanha</div>
+        <div class="feature-item"><span>🏴󠁧󠁢󠁥󠁮󠁧󠁿</span> Inglaterra</div>
+        <div class="feature-item"><span>🇵🇹</span> Portugal</div>
+        <div class="feature-item"><span>🇳🇱</span> Holanda</div>
+      </div>
+    </section>
+
+    <!-- TELA 2: SELEÇÃO DE TIMES -->
+    <section id="screen-team-select" class="screen">
+      <div class="screen-header">
+        <button id="btn-back-to-menu" class="btn btn-outline btn-sm">⬅ Voltar</button>
+        <h2 id="team-select-title">ESCOLHA SUA SELEÇÃO</h2>
+        <span class="header-badge" id="team-select-badge">Selecione o Time</span>
+      </div>
+
+      <div class="team-selection-grid" id="teams-grid">
+        <!-- Renderizado dinamicamente via JS -->
+      </div>
+
+      <div class="team-preview-panel" id="team-preview">
+        <!-- Detalhes do time selecionado -->
+      </div>
+
+      <div class="screen-footer">
+        <button id="btn-confirm-team" class="btn btn-primary btn-lg" disabled>
+          Avançar para o Jogo ➡
+        </button>
+      </div>
+    </section>
+
+    <!-- TELA 3: CONFIGURAÇÃO DE AMISTOSO (Dificuldade & Duração) -->
+    <section id="screen-match-settings" class="screen">
+      <div class="screen-header">
+        <button id="btn-back-to-teams" class="btn btn-outline btn-sm">⬅ Voltar</button>
+        <h2>CONFIGURAÇÕES DA PARTIDA</h2>
+      </div>
+
+      <div class="settings-card glass-panel">
+        <div class="setting-group">
+          <label>Dificuldade da CPU:</label>
+          <div class="option-pill-group" id="difficulty-options">
+            <button class="pill-btn" data-diff="easy">Amador (Fácil)</button>
+            <button class="pill-btn active" data-diff="normal">Profissional (Médio)</button>
+            <button class="pill-btn" data-diff="hard">Lenda Mundial (Difícil)</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label>Duração da Partida:</label>
+          <div class="option-pill-group" id="duration-options">
+            <button class="pill-btn active" data-duration="180">3 Minutos (Rápida)</button>
+            <button class="pill-btn" data-duration="300">5 Minutos (Padrão)</button>
+            <button class="pill-btn" data-duration="420">7 Minutos (Completa)</button>
+          </div>
+        </div>
+
+        <div class="matchup-versus">
+          <div class="versus-card" id="vs-player-team">
+            <!-- Time Jogador -->
+          </div>
+          <div class="versus-divider">VS</div>
+          <div class="versus-card" id="vs-cpu-team">
+            <!-- Time Adversário -->
+          </div>
+        </div>
+
+        <button id="btn-start-quick-match" class="btn btn-primary btn-xl btn-glow">
+          ⚽ ENTRAR NO GRAMADO!
+        </button>
+      </div>
+    </section>
+
+    <!-- TELA 4: CHAVEAMENTO DA COPA DO MUNDO -->
+    <section id="screen-tournament" class="screen">
+      <div class="screen-header">
+        <button id="btn-tournament-exit" class="btn btn-outline btn-sm">⬅ Sair do Torneio</button>
+        <h2>COPA DO MUNDO - MATA-MATA</h2>
+        <div class="header-badge gold-badge" id="tournament-round-badge">Quartas de Final</div>
+      </div>
+
+      <div class="tournament-bracket-container">
+        <!-- Quartas de Final -->
+        <div class="bracket-column" id="bracket-quarters">
+          <h3 class="column-title">Quartas de Final</h3>
+          <div class="bracket-matches" id="bracket-matches-quarters"></div>
+        </div>
+
+        <!-- Semifinais -->
+        <div class="bracket-column" id="bracket-semis">
+          <h3 class="column-title">Semifinais</h3>
+          <div class="bracket-matches" id="bracket-matches-semis"></div>
+        </div>
+
+        <!-- Grande Final -->
+        <div class="bracket-column bracket-column-final" id="bracket-final">
+          <h3 class="column-title">Grande Final 🏆</h3>
+          <div class="bracket-matches" id="bracket-matches-final"></div>
+        </div>
+      </div>
+
+      <div class="tournament-actions">
+        <button id="btn-play-tournament-match" class="btn btn-gold btn-xl btn-glow">
+          ⚽ DISPUTAR PRÓXIMA PARTIDA!
+        </button>
+      </div>
+    </section>
+
+    <!-- TELA 5: TELA DE PARTIDA NO CAMPO -->
+    <section id="screen-gameplay" class="screen">
+      <!-- HUD Superior da Partida -->
+      <div id="game-hud">
+        <div class="hud-team hud-team-left">
+          <span class="hud-flag" id="hud-flag-left">🇧🇷</span>
+          <span class="hud-name" id="hud-name-left">BRA</span>
+          <span class="hud-score" id="hud-score-left">0</span>
+        </div>
+
+        <div class="hud-center">
+          <div class="hud-clock" id="hud-clock">00:00</div>
+          <div class="hud-half" id="hud-half">1º TEMPO</div>
+        </div>
+
+        <div class="hud-team hud-team-right">
+          <span class="hud-score" id="hud-score-right">0</span>
+          <span class="hud-name" id="hud-name-right">ARG</span>
+          <span class="hud-flag" id="hud-flag-right">🇦🇷</span>
+        </div>
+
+        <button id="btn-pause-game" class="hud-pause-btn" title="Pausar" aria-label="Pausar">
+          ⏸
+        </button>
+      </div>
+
+      <!-- Canvas do Jogo de Futebol -->
+      <div id="canvas-container">
+        <canvas id="game-canvas"></canvas>
+      </div>
+
+      <!-- Controles Virtuais Touch (Mobile e Tablet) -->
+      <div id="touch-controls" class="touch-overlay">
+        <!-- Joystick Virtual Analógico à Esquerda -->
+        <div id="virtual-joystick-zone">
+          <div id="joystick-base">
+            <div id="joystick-thumb"></div>
+          </div>
+        </div>
+
+        <!-- Botões de Ação à Direita -->
+        <div class="touch-buttons-zone">
+          <button id="btn-touch-sprint" class="touch-btn sprint-btn">
+            <span>ARRANQUE</span>
+          </button>
+          <div class="touch-action-row">
+            <button id="btn-touch-pass" class="touch-btn pass-btn">
+              <span>PASSE</span>
+              <small>Desarme</small>
+            </button>
+            <button id="btn-touch-lob" class="touch-btn lob-btn">
+              <span>LANÇAR</span>
+            </button>
+            <button id="btn-touch-shoot" class="touch-btn shoot-btn">
+              <span>CHUTE</span>
+              <small>Carrinho</small>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODAL: PAUSE -->
+    <div id="modal-pause" class="modal-backdrop">
+      <div class="modal-box glass-panel">
+        <h2 class="modal-title">JOGO PAUSADO</h2>
+        <div class="modal-buttons">
+          <button id="btn-resume-game" class="btn btn-primary btn-lg">Continuar Jogo ▶</button>
+          <button id="btn-restart-game" class="btn btn-secondary">Reiniciar Partida 🔄</button>
+          <button id="btn-pause-controls" class="btn btn-outline">Ver Controles 🎮</button>
+          <button id="btn-quit-to-menu" class="btn btn-danger">Sair para o Menu ✖</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: INTERVALO (HALFTIME) -->
+    <div id="modal-halftime" class="modal-backdrop">
+      <div class="modal-box glass-panel">
+        <div class="modal-badge">FIM DO 1º TEMPO</div>
+        <h2 class="modal-title">INTERVALO DE JOGO</h2>
+        
+        <div class="halftime-score" id="halftime-score-display">
+          <!-- 1 - 0 -->
+        </div>
+
+        <button id="btn-start-2nd-half" class="btn btn-primary btn-xl btn-glow">
+          INICIAR 2º TEMPO ⚽
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL: FIM DE PARTIDA COM ESTATÍSTICAS COMPLETAS -->
+    <div id="modal-match-end" class="modal-backdrop">
+      <div class="modal-box glass-panel modal-box-lg">
+        <div class="modal-badge" id="end-match-status-badge">FIM DE PARTIDA</div>
+        <h2 class="modal-title" id="end-match-title">VITÓRIA!</h2>
+
+        <div class="final-score-board" id="end-match-scoreboard">
+          <!-- Placar e bandeiras -->
+        </div>
+
+        <!-- Tabela de Estatísticas Comparativas -->
+        <div class="stats-table" id="end-match-stats-table">
+          <!-- Posse de Bola, Chutes, Chutes no Alvo, Passes, Desarmes -->
+        </div>
+
+        <div class="modal-buttons">
+          <button id="btn-end-match-continue" class="btn btn-primary btn-lg btn-glow">
+            Continuar ➡
+          </button>
+          <button id="btn-end-match-menu" class="btn btn-outline">
+            Menu Principal
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: CAMPEÃO DO MUNDO (TROFÉU DE OURO) -->
+    <div id="modal-champion" class="modal-backdrop">
+      <div class="modal-box glass-panel modal-box-champion">
+        <div class="trophy-glow">🏆</div>
+        <h1 class="champion-title">É CAMPEÃO DO MUNDO!</h1>
+        <p class="champion-desc" id="champion-desc">
+          Você guiou sua seleção à glória eterna e conquistou a Taça Mundial!
+        </p>
+
+        <button id="btn-champion-menu" class="btn btn-gold btn-xl btn-glow">
+          Comemorar e Voltar ao Menu 🌟
+        </button>
+      </div>
+    </div>
+
+    <!-- MODAL: COMO JOGAR & CONTROLES -->
+    <div id="modal-controls" class="modal-backdrop">
+      <div class="modal-box glass-panel">
+        <div class="modal-header-row">
+          <h2 class="modal-title">COMANDOS & COMO JOGAR</h2>
+          <button id="btn-close-controls" class="modal-close-btn">✖</button>
+        </div>
+
+        <div class="controls-guide-grid">
+          <div class="control-card">
+            <span class="control-key">W A S D</span> ou <span class="control-key">Setas</span>
+            <span class="control-label">Mover Jogador / Conduzir a Bola</span>
+          </div>
+          <div class="control-card">
+            <span class="control-key">J</span> ou <span class="control-key">Z</span>
+            <span class="control-label">Passe Curto / Trocar Jogador na Defesa</span>
+          </div>
+          <div class="control-card">
+            <span class="control-key">K</span> ou <span class="control-key">Espaço</span>
+            <span class="control-label">Chute Carregado (Ataque) / Carrinho (Defesa)</span>
+          </div>
+          <div class="control-card">
+            <span class="control-key">L</span> ou <span class="control-key">C</span>
+            <span class="control-label">Lançamento / Passe Alto por Cobertura</span>
+          </div>
+          <div class="control-card">
+            <span class="control-key">Shift</span> ou <span class="control-key">E</span>
+            <span class="control-label">Arrancada / Sprint (Gasta barra de Fôlego)</span>
+          </div>
+          <div class="control-card">
+            <span class="control-key">P</span> ou <span class="control-key">Esc</span>
+            <span class="control-label">Pausar a Partida</span>
+          </div>
+        </div>
+
+        <div class="tips-box">
+          <strong>💡 Dicas de Craque:</strong>
+          <ul>
+            <li>Segure o botão de chute para encher a barra de força e solte para disparar no ângulo.</li>
+            <li>Quando sem a bola, pressione <strong>J</strong> para selecionar rapidamente o companheiro mais perto do adversário.</li>
+            <li>No celular ou tablet, use o joystick digital na esquerda e os botões na direita!</li>
+          </ul>
+        </div>
+
+        <button id="btn-dismiss-controls" class="btn btn-primary btn-block">Entendi, Vamos Jogar!</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scripts do Jogo -->
+  <script src="js/audio.js"></script>
+  <script src="js/teams.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/tournament.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

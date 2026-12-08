@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/projeto-alvaro/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Motoboy 3D: Grau & Delivery - Simulador de Moto Brasileiro</title>
+    <meta name="description" content="Simulador 3D de moto e entregas urbanas. Pilote pela cidade, desvie do trânsito, mande o grau, entregue pedidos a tempo e compre motos novas!">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Canvas do Jogo 3D -->
+    <div id="game-container"></div>
+
+    <!-- Interface Superior e HUD -->
+    <div id="hud-overlay">
+        <!-- Barra do Topo -->
+        <header class="top-bar">
+            <div class="top-left-stats">
+                <div class="stat-pill cash" id="hud-cash" title="Seu Dinheiro">R$ 150</div>
+                <div class="stat-pill reputation" id="hud-reputation" title="Avaliação dos Clientes">⭐ 4.9</div>
+            </div>
+
+            <!-- Banner do Aplicativo de Entrega -->
+            <div class="mission-banner pickup" id="mission-banner">
+                <h3>App Rapidão Delivery</h3>
+                <p id="mission-info">Iniciando sistema de entregas...</p>
+            </div>
+
+            <div class="top-right-actions">
+                <button class="hud-btn" id="btn-dismount" title="Sair ou Subir na Moto (Tecla F)">🚶 Sair da Moto</button>
+                <button class="hud-btn primary" id="btn-garage">🏍️ Garagem</button>
+                <button class="hud-btn" id="btn-weather" title="Alterar Horário do Dia">☀️ Clima</button>
+                <button class="hud-btn" id="btn-sound" title="Ligar / Desligar Som">🔊 Som: Ligado</button>
+                <button class="hud-btn" id="btn-help" title="Controles e Dicas">❓ Ajuda</button>
+            </div>
+        </header>
+
+        <!-- Pop-up Central de Manobras e Status -->
+        <div class="stunt-popup" id="stunt-popup">MANDOU O GRAU! +R$ 25</div>
+
+        <!-- Indicador de Subir na Moto -->
+        <div id="mount-prompt" class="mount-prompt" style="display: none;">🏍️ Pressione [F] ou [E] para SUBIR NA MOTO</div>
+
+        <!-- Painel Inferior de Instrumentos -->
+        <footer class="bottom-cluster">
+            <!-- GPS e Bússola de Navegação -->
+            <div class="gps-cluster">
+                <div class="gps-compass">
+                    <div class="gps-arrow" id="hud-gps-arrow"></div>
+                </div>
+                <div class="gps-info">
+                    <span class="gps-label">Distância Alvo</span>
+                    <span class="gps-distance" id="hud-distance">0m</span>
+                </div>
+            </div>
+
+            <!-- Painel Digital do Piloto -->
+            <div class="dashboard-cluster">
+                <div class="speed-unit-row">
+                    <div class="digital-speed" id="hud-speed">0</div>
+                    <div class="speed-sub">
+                        <span class="speed-unit">KM/H</span>
+                        <span class="gear-badge" id="hud-gear">1ª</span>
+                    </div>
+                </div>
+                
+                <div class="gauges-bars">
+                    <!-- RPM -->
+                    <div class="bar-container" title="RPM do Motor">
+                        <div class="bar-fill rpm" id="hud-rpm-bar"></div>
+                    </div>
+                    <!-- Nitro -->
+                    <div class="bar-container" title="Nitro Boost">
+                        <div class="bar-fill nitro" id="hud-nitro-bar"></div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Controles Touch na Tela para Celular / Mouse -->
+        <div class="mobile-controls">
+            <div class="touch-group">
+                <button class="touch-btn" id="btn-left">◀</button>
+                <button class="touch-btn" id="btn-right">▶</button>
+                <button class="touch-btn" id="btn-horn" title="Buzina">📢</button>
+                <button class="touch-btn" id="btn-touch-dismount" title="Sair / Subir na Moto">🚶</button>
+            </div>
+            <div class="touch-group">
+                <button class="touch-btn btn-grau" id="btn-wheelie" title="Empinar">GRAU</button>
+                <button class="touch-btn btn-nitro-touch" id="btn-nitro" title="Nitro">NITRO</button>
+                <button class="touch-btn" id="btn-brake">⛔</button>
+                <button class="touch-btn" id="btn-accel">▲</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal da Garagem de Motos -->
+    <div class="modal-backdrop" id="garage-modal">
+        <div class="modal-window">
+            <div class="modal-header">
+                <h2>Garagem & Concessionária de Motos</h2>
+                <button class="modal-close-btn" id="close-garage">&times;</button>
+            </div>
+            <div class="garage-grid" id="garage-bikes-list">
+                <!-- Inserido dinamicamente pelo JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Ajuda & Controles -->
+    <div class="modal-backdrop" id="help-modal">
+        <div class="modal-window">
+            <div class="modal-header">
+                <h2>Manual do Motoboy: Controles & Dicas</h2>
+                <button class="modal-close-btn" id="close-help">&times;</button>
+            </div>
+            <div class="keys-guide">
+                <div class="key-item">
+                    <span class="key-badge">F ou E</span>
+                    <span>Sair da moto / Entrar na porta das casas / Subir na moto</span>
+                </div>
+                <div class="key-item">
+                    <span class="key-badge">W ou ↑</span>
+                    <span>Acelerar moto / Caminhar para frente</span>
+                </div>
+                <div class="key-item">
+                    <span class="key-badge">S ou ↓</span>
+                    <span>Frear moto / Caminhar para trás</span>
+                </div>
+                <div class="key-item">
+                    <span class="key-badge">A / D ou ← / →</span>
+                    <span>Virar guidão / Virar personagem</span>
+                </div>
+                <div class="key-item">
+                    <span class="key-badge">ESPAÇO</span>
+                    <span>Puxar o GRAU (Empinar a moto e ganhar bônus)</span>
+                </div>
+                <div class="key-item">
+                    <span class="key-badge">SHIFT</span>
+                    <span>Ativar NITRO turbo / Correr a pé</span>
+                </div>
+                <div class="key-item">
+                    <span class="key-badge">H</span>
+                    <span>Buzinar (Bi-bi!) para abrir o trânsito</span>
+                </div>
+                <div class="key-item">
+                    <span class="key-badge">C</span>
+                    <span>Mudar câmera (3ª Pessoa, 1ª Pessoa, Arcade)</span>
+                </div>
+                <div class="key-item">
+                    <span class="key-badge">R</span>
+                    <span>Reposicionar moto em caso de queda</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts do Jogo (100% Offline e compatível com protocolo file://) -->
+    <script src="three.min.js"></script>
+    <script src="audio.js"></script>
+    <script src="models.js"></script>
+    <script src="city.js"></script>
+    <script src="interior.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

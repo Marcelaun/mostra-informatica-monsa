@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/luiz-fernando-game/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Luiz Fernando Soccer Arena 2D | HaxBall Edition</title>
+  <meta name="description" content="Jogo de futebol 2D dinâmico estilo HaxBall com física realista, chutes potentes, partidas contra bot inteligente ou 2 jogadores locais.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-wrapper" id="gameWrapper">
+    <!-- Header / Placar Superior (Glassmorphism HUD) -->
+    <header class="hud-top" id="hudTop">
+      <div class="team-card red-card">
+        <div class="team-badge red-badge">🔴</div>
+        <div class="team-info">
+          <span class="team-name" id="redTeamName">LUIZ FC</span>
+          <span class="player-tag" id="redPlayerTag">Jogador 1</span>
+        </div>
+        <div class="score-box" id="redScore">0</div>
+      </div>
+
+      <div class="match-info">
+        <div class="timer-display" id="matchTimer">03:00</div>
+        <div class="match-status" id="matchStatus">PRONTO</div>
+      </div>
+
+      <div class="team-card blue-card">
+        <div class="score-box" id="blueScore">0</div>
+        <div class="team-info">
+          <span class="team-name" id="blueTeamName">BOT PRO</span>
+          <span class="player-tag" id="bluePlayerTag">Robô IA</span>
+        </div>
+        <div class="team-badge blue-badge">🔵</div>
+      </div>
+
+      <div class="hud-controls">
+        <button id="btnAudioToggle" class="icon-btn" title="Ligar/Desligar Som">🔊</button>
+        <button id="btnPause" class="icon-btn" title="Pausar / Menu">⏸️</button>
+      </div>
+    </header>
+
+    <!-- Canvas do Campo de Futebol -->
+    <main class="canvas-container" id="canvasContainer">
+      <canvas id="gameCanvas"></canvas>
+      
+      <!-- Mensagem / Banner de Gol -->
+      <div class="goal-banner" id="goalBanner">
+        <div class="goal-glow"></div>
+        <h1 class="goal-text">GOOOOOOOL!</h1>
+        <p class="goal-subtext" id="goalSubtext">LUIZ FC MARCOU UM GOLAÇO!</p>
+      </div>
+
+      <!-- Banner de Início / Reinício de Jogada -->
+      <div class="center-alert" id="centerAlert">
+        <span id="centerAlertText">TOQUE PARA COMEÇAR</span>
+      </div>
+    </main>
+
+    <!-- Barra de Controles Inferior / Dicas Rápidas -->
+    <footer class="hud-bottom" id="hudBottom">
+      <div class="controls-hint">
+        <span class="key-badge">WASD</span> ou <span class="key-badge">SETAS</span> Mover
+        &nbsp;|&nbsp;
+        <span class="key-badge">ESPAÇO</span> ou <span class="key-badge">X</span> Chutar / Bater na Bola
+        &nbsp;|&nbsp;
+        <span class="key-badge">SHIFT</span> Arrancada (Sprint)
+      </div>
+      <div class="game-quick-actions">
+        <button id="btnResetBall" class="btn-sm">🔄 Repor Bola</button>
+        <button id="btnNewMatch" class="btn-sm btn-accent">⚡ Novo Jogo</button>
+      </div>
+    </footer>
+
+    <!-- Modal de Menu Principal / Pausa -->
+    <div class="modal-overlay" id="menuModal">
+      <div class="modal-content glass-card">
+        <div class="modal-header">
+          <img src="banner.jpg" alt="Arena de Futebol" class="modal-banner-img">
+          <h2 class="game-title">⚡ LUIZ FERNANDO SOCCER 2D</h2>
+          <p class="game-subtitle">Futebol 2D de Alta Velocidade &amp; Física Dinâmica</p>
+        </div>
+
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="modeSelect">Modo de Jogo:</label>
+            <select id="modeSelect" class="styled-select">
+              <option value="pve" selected>1 Jogador vs Computador (Robô)</option>
+              <option value="pvp">2 Jogadores Locais (Teclado Dividido)</option>
+              <option value="training">Treino Livre / Prática de Chutes</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="difficultyGroup">
+            <label for="aiDifficulty">Dificuldade da IA:</label>
+            <select id="aiDifficulty" class="styled-select">
+              <option value="easy">Iniciante (Treino)</option>
+              <option value="medium" selected>Profissional (Equilibrado)</option>
+              <option value="hard">Craque / Lendário (Rápido e Preciso)</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group half">
+              <label for="matchDuration">Tempo de Jogo:</label>
+              <select id="matchDuration" class="styled-select">
+                <option value="120">2 Minutos</option>
+                <option value="180" selected>3 Minutos</option>
+                <option value="300">5 Minutos</option>
+                <option value="0">Sem Limite de Tempo</option>
+              </select>
+            </div>
+            <div class="form-group half">
+              <label for="maxGoals">Limite de Gols:</label>
+              <select id="maxGoals" class="styled-select">
+                <option value="3">Quem fizer 3 vence</option>
+                <option value="5" selected>Quem fizer 5 vence</option>
+                <option value="10">Quem fizer 10 vence</option>
+                <option value="0">Sem limite de gols</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="controls-legend">
+            <h4>Guia de Controles:</h4>
+            <div class="legend-grid">
+              <div class="legend-col">
+                <strong>Jogador 1 (Vermelho):</strong>
+                <p>• Mover: <b>W, A, S, D</b></p>
+                <p>• Chute Forte: <b>Espaço</b> ou <b>X</b></p>
+                <p>• Arrancada (Sprint): <b>Shift</b></p>
+              </div>
+              <div class="legend-col">
+                <strong>Jogador 2 (Azul - PvP):</strong>
+                <p>• Mover: <b>Setas do Teclado</b></p>
+                <p>• Chute Forte: <b>Enter</b> ou <b>L</b></p>
+                <p>• Arrancada (Sprint): <b>Shift Direito</b></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btnStartGame" class="btn-primary">▶ JOGAR AGORA</button>
+          <button id="btnResumeGame" class="btn-secondary" style="display:none;">Continuar Partida</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal de Fim de Jogo (Vitória / Derrota) -->
+    <div class="modal-overlay" id="gameOverModal" style="display: none;">
+      <div class="modal-content glass-card victory-card">
+        <div class="trophy-icon" id="trophyIcon">🏆</div>
+        <h2 id="winnerText" class="winner-title">LUIZ FC É O CAMPEÃO!</h2>
+        
+        <div class="final-score-box">
+          <div class="final-team">
+            <span id="finalRedName">LUIZ FC</span>
+            <span id="finalRedScore" class="big-score red-text">5</span>
+          </div>
+          <span class="vs-text">X</span>
+          <div class="final-team">
+            <span id="finalBlueScore" class="big-score blue-text">3</span>
+            <span id="finalBlueName">BOT PRO</span>
+          </div>
+        </div>
+
+        <div class="stats-summary" id="statsSummary">
+          <div class="stat-item">
+            <span>Posse de Bola:</span>
+            <span id="statPossession">54% - 46%</span>
+          </div>
+          <div class="stat-item">
+            <span>Finalizações / Chutes:</span>
+            <span id="statShots">12 - 9</span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btnRematch" class="btn-primary">⚡ Jogar Novamente</button>
+          <button id="btnMenuBack" class="btn-secondary">Voltar ao Menu</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Script do Jogo -->
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/gamevitohugo/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MOTO GRAU 244 - O Jogo do Vito Hugo | Simulador de Grau e Corte</title>
+  <meta name="description" content="O melhor jogo 3D de moto de grau, corte de giro e manobras do Brasil no navegador. Empine, rale a placa e tune sua moto!">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,700;0,900;1,900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- Three.js Local (Rápido e 100% offline) -->
+  <script src="three.min.js"></script>
+</head>
+<body>
+  <!-- Canvas 3D -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Sparks Canvas Overlay -->
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- UI Overlay -->
+  <div id="ui-container">
+    
+    <!-- Top Bar: Scores & Money -->
+    <header id="top-bar">
+      <div class="stat-pill" id="score-box">
+        <span class="label">PONTOS DE GRAU</span>
+        <span class="value" id="score-val">0</span>
+      </div>
+
+      <div class="stat-pill highlight" id="cash-box">
+        <span class="label">GRANA (R$)</span>
+        <span class="value" id="cash-val">R$ 1.500</span>
+      </div>
+
+      <div class="stat-pill" id="stunt-box">
+        <span class="label">MANOBRA ATUAL</span>
+        <span class="value stunt-name" id="stunt-val">ASFALTO LISO</span>
+      </div>
+
+      <div class="header-buttons">
+        <button id="btn-camera" class="action-btn-neon" title="Alternar Câmera 1ª Pessoa / 3ª Pessoa">🎥 CÂMERA: 3ª PESSOA</button>
+        <button id="btn-sound" class="icon-btn" title="Ligar/Desligar Som">🔊</button>
+        <button id="btn-garage" class="action-btn-gold">GARAGEM 🛠️</button>
+        <button id="btn-mode" class="action-btn-neon">MODO: REALISTA 🔥</button>
+      </div>
+    </header>
+
+    <!-- Center Combo & Alert Banner -->
+    <div id="combo-container">
+      <div id="combo-multiplier" class="hidden">x1</div>
+      <div id="stunt-alert" class="hidden">CHAMA NO GRAU!</div>
+      <div id="scrape-alert" class="hidden">💥 RALANDO A PLACA! 💥</div>
+      <div id="corte-alert" class="hidden">🔥 PÁ-PÁ-PÁ NO CORTE! 🔥</div>
+      <div id="police-alert" class="hidden">🚨 FUGA DOS COPA (ART. 244)! 🚨</div>
+    </div>
+
+    <!-- Fall / Bateu Alert -->
+    <div id="fall-modal" class="hidden">
+      <div class="fall-content">
+        <h2 id="fall-title">FOI DE RALO! 🤕</h2>
+        <p id="fall-desc">Empinou demais e virou pra trás!</p>
+        <div class="fall-stats">
+          <p>Pontos ganhos: <span id="fall-points">0</span></p>
+          <p>Grana ganha: <span id="fall-cash">+ R$ 0</span></p>
+        </div>
+        <button id="btn-respawn" class="btn-primary">MONTAR DE NOVO (ESPAÇO)</button>
+      </div>
+    </div>
+
+    <!-- HUD Inferior: Velocímetro, RPM, Medidor de Grau -->
+    <div id="hud-bottom">
+      
+      <!-- Indicador do Ângulo de Grau (Balance Gauge) -->
+      <div id="grau-gauge-container">
+        <div class="gauge-title">EQUILÍBRIO DO GRAU</div>
+        <div class="gauge-meter">
+          <div class="gauge-safe-zone"></div>
+          <div class="gauge-scrape-zone"></div>
+          <div id="gauge-pointer"></div>
+        </div>
+        <div class="gauge-legends">
+          <span>CHÃO</span>
+          <span class="legend-perfect">NO GRAU</span>
+          <span class="legend-scrape">RASPA</span>
+          <span class="legend-danger">QUEDA</span>
+        </div>
+      </div>
+
+      <!-- Tacômetro & Velocímetro Digital -->
+      <div id="dash-panel">
+        <div class="rpm-bar-wrap">
+          <div class="rpm-labels">
+            <span>RPM</span>
+            <span id="shift-light" class="shift-light">CORTE</span>
+          </div>
+          <div class="rpm-bar-bg">
+            <div id="rpm-bar-fill"></div>
+          </div>
+        </div>
+
+        <div class="speed-cluster">
+          <div class="speed-number" id="speed-val">0</div>
+          <div class="speed-unit">KM/H</div>
+          <div class="gear-badge" id="gear-val">N</div>
+        </div>
+      </div>
+
+      <!-- Dicas Rápidas de Teclado -->
+      <div id="controls-hint">
+        <div class="key-hint"><span>W / ⬆</span> Acelera</div>
+        <div class="key-hint"><span>S / ⬇</span> Freio Dianteiro</div>
+        <div class="key-hint"><span>SHIFT</span> Puxar Grau</div>
+        <div class="key-hint"><span>ESPAÇO</span> Freio Traseiro no Pé</div>
+        <div class="key-hint"><span>E</span> Pipoco na Embreagem</div>
+        <div class="key-hint"><span>V</span> Câmera 1ª Pessoa (Capacete)</div>
+        <div class="key-hint"><span>C</span> Cortar Giro</div>
+        <div class="key-hint"><span>1, 2</span> Manobras</div>
+      </div>
+    </div>
+
+    <!-- Controles Mobile / Touch -->
+    <div id="mobile-controls">
+      <div class="mobile-left">
+        <button id="touch-cam" class="touch-btn">🎥</button>
+        <button id="touch-left" class="touch-btn">◀</button>
+        <button id="touch-right" class="touch-btn">▶</button>
+        <button id="touch-corte" class="touch-btn touch-btn-corte">🔥 CORTE</button>
+      </div>
+      <div class="mobile-right">
+        <button id="touch-clutch" class="touch-btn touch-btn-clutch">⚡ EMBREAGEM</button>
+        <button id="touch-brake-rear" class="touch-btn touch-btn-rear">🛑 FREIO TRAS</button>
+        <button id="touch-wheelie" class="touch-btn touch-btn-wheelie">⚡ GRAU</button>
+        <button id="touch-gas" class="touch-btn touch-btn-gas">🚀 ACELERA</button>
+      </div>
+    </div>
+
+    <!-- Garagem / Oficina Modal -->
+    <div id="garage-modal" class="hidden">
+      <div class="garage-container">
+        <div class="garage-header">
+          <h2>OFICINA DO VITO HUGO 🏍️⚡</h2>
+          <button id="garage-close-btn" class="close-btn">✕</button>
+        </div>
+
+        <div class="garage-content">
+          <!-- Seleção de Moto -->
+          <div class="garage-section">
+            <h3>1. ESCOLHA SUA NAVE</h3>
+            <div class="bike-selector" id="bike-cards">
+              <!-- Cards gerados via JS -->
+            </div>
+          </div>
+
+          <!-- Customização de Cor e Acessórios -->
+          <div class="garage-section">
+            <h3>2. CUSTOMIZAÇÃO (ESTILO DE RUA)</h3>
+            
+            <div class="custom-row">
+              <label>Cor da Moto:</label>
+              <div class="color-options" id="color-picker-moto">
+                <span class="color-dot active" data-color="#dc2626" style="background:#dc2626"></span>
+                <span class="color-dot" data-color="#2563eb" style="background:#2563eb"></span>
+                <span class="color-dot" data-color="#16a34a" style="background:#16a34a"></span>
+                <span class="color-dot" data-color="#09090b" style="background:#09090b"></span>
+                <span class="color-dot" data-color="#eab308" style="background:#eab308"></span>
+                <span class="color-dot" data-color="#9333ea" style="background:#9333ea"></span>
+              </div>
+            </div>
+
+            <div class="custom-row">
+              <label>Escape / Ronco:</label>
+              <div class="btn-group" id="exhaust-selector">
+                <button class="toggle-btn active" data-exhaust="original">Original Silencioso</button>
+                <button class="toggle-btn" data-exhaust="torbal">Estralador Torbal</button>
+                <button class="toggle-btn" data-exhaust="dore">Dore Esportivo 4x1</button>
+              </div>
+            </div>
+
+            <div class="custom-row">
+              <label>Placa Traseira:</label>
+              <div class="btn-group" id="plate-selector">
+                <button class="toggle-btn active" data-plate="true">Com Placa Mercosul (Rala)</button>
+                <button class="toggle-btn" data-plate="false">Eliminador de Rabeta (Sem Placa)</button>
+              </div>
+            </div>
+
+            <div class="custom-row">
+              <label>Retrovisores:</label>
+              <div class="btn-group" id="mirror-selector">
+                <button class="toggle-btn active" data-mirror="true">Com Retrovisores</button>
+                <button class="toggle-btn" data-mirror="false">Sem Retrovisores (Chave)</button>
+              </div>
+            </div>
+
+            <div class="custom-row">
+              <label>Estilo do Piloto:</label>
+              <div class="btn-group" id="rider-selector">
+                <button class="toggle-btn active" data-rider="helmet">Com Capacete</button>
+                <button class="toggle-btn" data-rider="cap">De Boné pra Trás</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="garage-footer">
+          <div class="garage-wallet">Saldo: <span id="garage-cash-display">R$ 1.500</span></div>
+          <button id="garage-start-btn" class="btn-primary">IR PRA PISTA! 💨</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tela Inicial / Boas Vindas -->
+    <div id="intro-screen">
+      <div class="intro-box">
+        <div class="intro-badge">GAME VITO HUGO</div>
+        <h1 class="intro-title">MOTO GRAU <span class="accent-244">244</span></h1>
+        <p class="intro-subtitle">Acelere, corte giro no ponto certo e domine o grau na quebrada!</p>
+        
+        <div class="intro-rules">
+          <div class="rule-card">
+            <span class="icon">🚀</span>
+            <strong>Puxe o Grau</strong>
+            <span>Segure SHIFT para levantar a frente da moto</span>
+          </div>
+          <div class="rule-card">
+            <span class="icon">🛑</span>
+            <strong>Equilíbrio no Freio</strong>
+            <span>Toque no ESPAÇO para dosar a empinada sem cair de costas</span>
+          </div>
+          <div class="rule-card">
+            <span class="icon">💥</span>
+            <strong>Rale a Placa</strong>
+            <span>Ache o ângulo perfeito para sair faísca e multiplicar pontos!</span>
+          </div>
+          <div class="rule-card">
+            <span class="icon">🔥</span>
+            <strong>Corte de Giro</strong>
+            <span>Aperte 'C' para estalar o escape e chamar atenção</span>
+          </div>
+        </div>
+
+        <button id="btn-start-game" class="btn-start-massive">LIGAR O MOTOR E JOGAR 🔑</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Audio Engine & Scripts -->
+  <script src="js/audio.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/city.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎮 Central de Games do Paulo — 6 Jogos Incríveis!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: radial-gradient(circle at top, #131c36 0%, #070a14 75%);
+      color: #ffffff;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    header {
+      text-align: center;
+      padding: 28px 20px 14px;
+    }
+    .hub-badge {
+      display: inline-block;
+      background: linear-gradient(135deg, #00e5ff, #00b0ff);
+      color: #000;
+      font-weight: 900;
+      font-size: 12px;
+      padding: 5px 14px;
+      border-radius: 20px;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(18px, 3vw, 30px);
+      color: #ffd700;
+      text-shadow: 0 4px 0 #b26a00, 0 0 24px rgba(255, 215, 0, 0.45);
+      line-height: 1.4;
+    }
+    .subtitle {
+      color: #90caf9;
+      font-size: 15px;
+      margin-top: 8px;
+    }
+
+    /* Hub Grid */
+    #hub-view {
+      max-width: 1120px;
+      margin: 18px auto 40px;
+      padding: 0 20px;
+    }
+    .games-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .game-card {
+      background: linear-gradient(160deg, rgba(22, 32, 58, 0.95), rgba(11, 16, 30, 0.95));
+      border: 2px solid #263859;
+      border-radius: 16px;
+      padding: 22px;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.2s, box-shadow 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+    }
+    .game-card:hover {
+      transform: translateY(-6px) scale(1.015);
+      border-color: var(--accent, #00e5ff);
+      box-shadow: 0 12px 32px rgba(0, 229, 255, 0.22);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .card-emoji {
+      font-size: 44px;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.5));
+    }
+    .card-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--accent, #00e5ff);
+      border: 1px solid var(--accent, #00e5ff);
+    }
+    .card-title {
+      font-size: 21px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .card-desc {
+      font-size: 13.5px;
+      color: #b0bec5;
+      line-height: 1.45;
+      flex: 1;
+    }
+    .card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .card-best {
+      font-size: 12px;
+      font-weight: 700;
+      color: #ffd700;
+    }
+    .play-pill {
+      background: var(--accent, #00e5ff);
+      color: #000;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 7px 16px;
+      border-radius: 10px;
+    }
+
+    /* Active Game Player View */
+    #player-view {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 16px 26px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    #player-view.active { display: flex; }
+    .topbar {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+      background: rgba(16, 24, 44, 0.92);
+      border: 2px solid #263859;
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
+    .topbar-title {
+      font-size: 19px;
+      font-weight: 900;
+      color: #ffd700;
+    }
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .btn {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+    .btn-back { background: #37474f; color: #fff; border-color: #546e7a; }
+    .btn-restart { background: #00e676; color: #000; }
+    .btn-sound { background: #1e88e5; color: #fff; }
+    .best-pill {
+      background: rgba(255, 215, 0, 0.15);
+      border: 1px solid #ffd700;
+      color: #ffd700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      max-width: 860px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 3px solid #00e5ff;
+      box-shadow: 0 0 36px rgba(0, 229, 255, 0.25);
+      background: #000;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .controls-bar {
+      width: 100%;
+      max-width: 860px;
+      margin-top: 12px;
+      background: rgba(16, 24, 44, 0.85);
+      border: 1px solid #263859;
+      border-radius: 10px;
+      padding: 10px 16px;
+      text-align: center;
+      font-size: 14px;
+      color: #cfd8dc;
+    }
+    .controls-bar strong { color: #00e5ff; }
+  </style>
+</head>
+<body>
+
+  <header id="hub-header">
+    <div class="hub-badge">⚡ 100% LEVE • 60 FPS • SEM TRAVAR!</div>
+    <h1>🎮 CENTRAL DE GAMES DO PAULO</h1>
+    <p class="subtitle">Escolha qualquer jogo abaixo para jogar na hora — super rápido e com recordes salvos!</p>
+  </header>
+
+  <!-- GAME SELECTION HUB -->
+  <main id="hub-view">
+    <div class="games-grid">
+
+      <div class="game-card" style="--accent:#00e676" data-game="soccer">
+        <div class="card-top">
+          <span class="card-emoji">⚽</span>
+          <span class="card-tag">FUTEBOL 2v2</span>
+        </div>
+        <div class="card-title">Super Futebol do Paulo & Neymar</div>
+        <div class="card-desc">Jogue com o Paulo (cabelos cacheados #11) ao lado do Neymar Jr #10 contra os bots! Use Turbo e carregue o Super Chute de Ouro!</div>
+        <div class="card-footer">
+          <span class="card-best" id="best-soccer">🏆 Recorde: 0</span>
+          <span class="play-pill">JOGAR ▶</span>
+        </div>
+      </div>
+
+      <div class="game-card" style="--accent:#00e5ff" data-game="racing">
+        <div class="card-top">
+          <span class="card-emoji">🏎️</span>
+          <span class="card-tag">CORRIDA TURBO</span>
+        </div>
+        <div class="card-title">Mega Corrida Turbo Neon</div>
+        <div class="card-desc">Acelere numa rodovia neon a mais de 300 km/h! Desvie dos carros, pegue moedas e ative o NITRO para esmagar os obstáculos!</div>
+        <div class="card-footer">
+          <span class="card-best" id="best-racing">🏆 Recorde: 0</span>
+          <span class="play-pill">JOGAR ▶</span>
+        </div>
+      </div>
+
+      <div class="game-card" style="--accent:#ff4081" data-game="shooter">
+        <div class="card-top">
+          <span class="card-emoji">👾</span>
+          <span class="card-tag">NAVE ESPACIAL</span>
+        </div>
+        <div class="card-title">Invasão Galáctica</div>
+        <div class="card-desc">Pilote sua nave estelar contra ondas de alienígenas e Chefões OVNIs gigantes! Pegue Tiro Triplo e Escudo de Plasma!</div>
+        <div class="card-footer">
+          <span class="card-best" id="best-shooter">🏆 Recorde: 0</span>
+          <span class="play-pill">JOGAR ▶</span>
+        </div>
+      </div>
+
+      <div class="game-card" style="--accent:#ffd700" data-game="runner">
+        <div class="card-top">
+          <span class="card-emoji">🏃</span>
+          <span class="card-tag">PARKOUR DO PAULO</span>
+        </div>
+        <div class="card-title">Paulo Parkour Runner</div>
+        <div class="card-desc">Corra com o Paulo de 11 anos pulando blocos de TNT, Creepers e drones! Pulo duplo, deslize, esmeraldas e Jetpack voador!</div>
+        <div class="card-footer">
+          <span class="card-best" id="best-runner">🏆 Recorde: 0</span>
+          <span class="play-pill">JOGAR ▶</span>
+        </div>
+      </div>
+
+      <div class="game-card" style="--accent:#b388ff" data-game="snake">
+        <div class="card-top">
+          <span class="card-emoji">🐍</span>
+          <span class="card-tag">ARCADE CLÁSSICO</span>
+        </div>
+        <div class="card-title">Cobra Neon Turbo</div>
+        <div class="card-desc">A cobrinha neon mais rápida de todas! Segure Espaço para ativar o Turbo, coma Maçãs Douradas e faça combos gigantes x8!</div>
+        <div class="card-footer">
+          <span class="card-best" id="best-snake">🏆 Recorde: 0</span>
+          <span class="play-pill">JOGAR ▶</span>
+        </div>
+      </div>
+
+      <a class="game-card" style="--accent:#ff9100" href="index.html">
+        <div class="card-top">
+          <span class="card-emoji">🧱</span>
+          <span class="card-tag">3D OTIMIZADO</span>
+        </div>
+        <div class="card-title">Minicraft Marvel 3D (Leve!)</div>
+        <div class="card-desc">Volte ao seu mundo 3D com Paulo, Neymar, Vingadores, armas e TNT — agora super otimizado para não travar!</div>
+        <div class="card-footer">
+          <span class="card-best">⚡ Versão sem lag</span>
+          <span class="play-pill">ABRIR 3D ▶</span>
+        </div>
+      </a>
+
+    </div>
+  </main>
+
+  <!-- ACTIVE ARCADE GAME PLAYER -->
+  <section id="player-view">
+    <div class="topbar">
+      <div class="topbar-title" id="active-game-title">Jogo</div>
+      <div class="topbar-actions">
+        <span class="best-pill" id="active-best">🏆 Recorde: 0</span>
+        <button class="btn" id="btn-arcade-gif" style="background:#d50000;color:#fff;border-color:#ffeb3b;">🔴 Gravar GIF</button>
+        <button class="btn btn-sound" id="btn-sound">🔊 Som: ON</button>
+        <button class="btn btn-restart" id="btn-restart">🔄 Reiniciar</button>
+        <button class="btn btn-back" id="btn-back">⬅ Outros Jogos</button>
+      </div>
+    </div>
+
+    <div class="canvas-wrap">
+      <canvas id="arcade-canvas" width="860" height="540"></canvas>
+    </div>
+
+    <div class="controls-bar" id="controls-bar"></div>
+  </section>
+
+  <script type="module">
+    import { arcadeAudio } from './js/arcade/sound.js';
+    import { SoccerGame } from './js/arcade/soccer.js';
+    import { RacingGame } from './js/arcade/racing.js';
+    import { ShooterGame } from './js/arcade/shooter.js';
+    import { RunnerGame } from './js/arcade/runner.js';
+    import { SnakeGame } from './js/arcade/snake.js';
+    import { GifRecorder } from './js/gif_recorder.js';
+
+    const GAME_META = {
+      soccer: {
+        title: '⚽ Super Futebol do Paulo & Neymar',
+        cls: SoccerGame,
+        controls: '<strong>WASD / Setas:</strong> Correr • <strong>ESPAÇO:</strong> Chutar / Super Chute de Ouro • <strong>SHIFT:</strong> Turbo Drible'
+      },
+      racing: {
+        title: '🏎️ Mega Corrida Turbo Neon',
+        cls: RacingGame,
+        controls: '<strong>Setas / WASD:</strong> Dirigir • <strong>ESPAÇO:</strong> Ativar NITRO (esmaga carros!)'
+      },
+      shooter: {
+        title: '👾 Invasão Galáctica',
+        cls: ShooterGame,
+        controls: '<strong>Setas / WASD:</strong> Pilotar Nave • <strong>Tiro Automático!</strong> Pegue ⚡ Tiro Triplo e 🛡️ Escudo'
+      },
+      runner: {
+        title: '🏃 Paulo Parkour Runner',
+        cls: RunnerGame,
+        controls: '<strong>ESPAÇO / W / Seta Cima:</strong> Pular e Pulo Duplo • <strong>S / Seta Baixo:</strong> Abaixar sob Drones'
+      },
+      snake: {
+        title: '🐍 Cobra Neon Turbo',
+        cls: SnakeGame,
+        controls: '<strong>Setas / WASD:</strong> Virar • <strong>Segure ESPAÇO:</strong> Turbo Velocidade • Pegue Maçãs Douradas!'
+      }
+    };
+
+    const canvas = document.getElementById('arcade-canvas');
+    const ctx = canvas.getContext('2d');
+    const hubView = document.getElementById('hub-view');
+    const hubHeader = document.getElementById('hub-header');
+    const playerView = document.getElementById('player-view');
+    const activeTitle = document.getElementById('active-game-title');
+    const activeBest = document.getElementById('active-best');
+    const controlsBar = document.getElementById('controls-bar');
+    const btnSound = document.getElementById('btn-sound');
+    const btnRestart = document.getElementById('btn-restart');
+    const btnBack = document.getElementById('btn-back');
+    const btnArcadeGif = document.getElementById('btn-arcade-gif');
+
+    const arcadeGif = new GifRecorder(canvas, {
+      width: 480,
+      height: 300,
+      fps: 10,
+      maxSeconds: 6,
+      fileName: 'arcade_do_paulo.gif',
+      onStatusChange: (recording, elapsed, maxSec, encoding) => {
+        if (!btnArcadeGif) return;
+        if (encoding) btnArcadeGif.textContent = '⏳ Gerando GIF...';
+        else if (recording) btnArcadeGif.textContent = `⏹️ Parar (${Math.max(0, maxSec - elapsed).toFixed(1)}s)`;
+        else btnArcadeGif.textContent = '🔴 Gravar GIF';
+      }
+    });
+    btnArcadeGif?.addEventListener('click', () => arcadeGif.toggle());
+
+    let currentGame = null;
+    let currentGameId = null;
+    let rafId = null;
+    let lastTime = 0;
+
+    function getBest(id) {
+      return parseInt(localStorage.getItem('paulo_arcade_best_' + id) || '0', 10);
+    }
+
+    function setBest(id, score) {
+      const prev = getBest(id);
+      if (score > prev) {
+        localStorage.setItem('paulo_arcade_best_' + id, String(score));
+        refreshBestLabels();
+        if (currentGameId === id) activeBest.textContent = `🏆 Recorde: ${score}`;
+      }
+    }
+
+    function refreshBestLabels() {
+      for (const id of Object.keys(GAME_META)) {
+        const el = document.getElementById('best-' + id);
+        if (el) el.textContent = `🏆 Recorde: ${getBest(id)}`;
+      }
+    }
+
+    function startGame(id) {
+      const meta = GAME_META[id];
+      if (!meta) return;
+      arcadeAudio.init();
+      arcadeAudio.playClick();
+
+      currentGameId = id;
+      currentGame = new meta.cls(canvas, ctx, (score) => setBest(id, score));
+      activeTitle.textContent = meta.title;
+      activeBest.textContent = `🏆 Recorde: ${getBest(id)}`;
+      controlsBar.innerHTML = meta.controls;
+
+      hubView.style.display = 'none';
+      hubHeader.style.display = 'none';
+      playerView.classList.add('active');
+
+      lastTime = performance.now();
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    function stopGame() {
+      arcadeAudio.playClick();
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      currentGame = null;
+      currentGameId = null;
+      playerView.classList.remove('active');
+      hubView.style.display = 'block';
+      hubHeader.style.display = 'block';
+      refreshBestLabels();
+    }
+
+    function loop(now) {
+      if (!currentGame) return;
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      currentGame.update(dt);
+      currentGame.render();
+      arcadeGif.captureIfNeeded(dt);
+      rafId = requestAnimationFrame(loop);
+    }
+
+    // Bind cards
+    document.querySelectorAll('.game-card[data-game]').forEach((card) => {
+      card.addEventListener('click', () => startGame(card.dataset.game));
+    });
+
+    btnBack.addEventListener('click', stopGame);
+    btnRestart.addEventListener('click', () => {
+      arcadeAudio.playClick();
+      if (currentGame) currentGame.reset();
+    });
+    btnSound.addEventListener('click', () => {
+      const on = arcadeAudio.toggle();
+      btnSound.textContent = on ? '🔊 Som: ON' : '🔇 Som: OFF';
+    });
+
+    // Global keyboard controls (prevent page scroll during gameplay)
+    window.addEventListener('keydown', (e) => {
+      if (!currentGame) return;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+        e.preventDefault();
+      }
+      if (e.code === 'Escape') {
+        stopGame();
+        return;
+      }
+      currentGame.onKeyDown(e.code);
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (!currentGame) return;
+      currentGame.onKeyUp(e.code);
+    });
+
+    refreshBestLabels();
+  </script>
+</body>
+</html>

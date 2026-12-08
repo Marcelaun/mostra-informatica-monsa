@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/projeto-ayslan-sousa-vieira/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CyberDrive 3D: Neon Horizon</title>
+  <meta name="description" content="Jogo de corrida e drift 3D futurista desenvolvido com Three.js. Pilote supercarros em alta velocidade por uma metrópole neon!">
+  
+  <!-- Google Fonts para estética futurista premium -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Contêiner 3D do Three.js -->
+  <div id="game-container"></div>
+
+  <!-- HUD Principal (Heads-Up Display) -->
+  <div id="hud">
+    <!-- Barra Superior: Informações de Corrida & Controles Rápidos -->
+    <header id="top-bar">
+      <div class="hud-card race-info">
+        <div class="info-group">
+          <span class="info-label">VOLTA</span>
+          <span class="info-val" id="hud-lap">1 <span class="sub">/ 3</span></span>
+        </div>
+        <div class="info-divider"></div>
+        <div class="info-group">
+          <span class="info-label">TEMPO</span>
+          <span class="info-val mono" id="hud-time">00:00.00</span>
+        </div>
+        <div class="info-divider"></div>
+        <div class="info-group">
+          <span class="info-label">MELHOR VOLTA</span>
+          <span class="info-val mono gold" id="hud-best-time">--:--.--</span>
+        </div>
+        <div class="info-divider"></div>
+        <div class="info-group">
+          <span class="info-label">CHECKPOINT</span>
+          <span class="info-val cyan" id="hud-checkpoint">1 <span class="sub">/ 6</span></span>
+        </div>
+      </div>
+
+      <!-- Botões de Utilidade Superior Direito -->
+      <div class="top-actions">
+        <button id="btn-camera" class="hud-btn" title="Mudar Câmera (Tecla C)">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/>
+            <path d="M9 2L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2h-3.17L15 2H9zm3 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/>
+          </svg>
+          <span id="cam-name">3ª PESSOA</span>
+        </button>
+
+        <button id="btn-garage" class="hud-btn" title="Garagem & Customização">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+          </svg>
+          <span>GARAGEM</span>
+        </button>
+
+        <button id="btn-sound" class="hud-btn" title="Ligar/Desligar Som (Tecla M)">
+          <svg id="sound-icon-on" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+          </svg>
+          <svg id="sound-icon-off" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27l4.73 4.73H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+          </svg>
+        </button>
+
+        <button id="btn-help" class="hud-btn circle" title="Controles">?</button>
+      </div>
+    </header>
+
+    <!-- Mini-Mapa Superior Direito -->
+    <div id="minimap-container" class="hud-card">
+      <div class="minimap-header">RADAR</div>
+      <canvas id="minimap-canvas" width="180" height="180"></canvas>
+    </div>
+
+    <!-- Notificações Centrais (Drift, Checkpoints, Contagem) -->
+    <div id="center-display">
+      <div id="countdown-banner" class="hidden">3</div>
+      <div id="checkpoint-notification" class="hidden">CHECKPOINT!</div>
+      <div id="drift-notification" class="hidden">
+        <span class="drift-title">DRIFT</span>
+        <span class="drift-score" id="drift-score-val">+250 PTS</span>
+        <span class="drift-combo" id="drift-combo-val">x1.5</span>
+      </div>
+    </div>
+
+    <!-- Barra Inferior: Painel do Piloto -->
+    <footer id="bottom-bar">
+      <!-- Indicador de Teclas & Nitro (Lado Esquerdo) -->
+      <div class="bottom-left">
+        <!-- Barra de Nitro -->
+        <div class="hud-card nitro-card">
+          <div class="card-label">
+            <span>NITRO BOOST</span>
+            <span class="key-hint">[SHIFT]</span>
+          </div>
+          <div class="nitro-bar-wrap">
+            <div id="nitro-bar" class="nitro-bar-fill" style="width: 100%;"></div>
+            <div class="nitro-glow"></div>
+          </div>
+        </div>
+
+        <!-- Atalhos rápidos na tela -->
+        <div class="hud-shortcuts">
+          <span class="shortcut-tag"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Dirigir</span>
+          <span class="shortcut-tag"><kbd>S</kbd> ou <kbd>R</kbd> Freio / Ré</span>
+          <span class="shortcut-tag"><kbd>ESPAÇO</kbd> Drift</span>
+          <span class="shortcut-tag"><kbd>BACKSPACE</kbd> Reposicionar</span>
+        </div>
+      </div>
+
+      <!-- Cluster do Velocímetro & Marchas (Lado Direito) -->
+      <div class="bottom-right">
+        <div class="speedometer-cluster">
+          <!-- Arco do Velocímetro SVG -->
+          <svg class="gauge-svg" viewBox="0 0 200 200">
+            <circle class="gauge-bg" cx="100" cy="100" r="80"></circle>
+            <circle id="gauge-fill" class="gauge-fill" cx="100" cy="100" r="80"></circle>
+          </svg>
+
+          <!-- Leituras Centrais -->
+          <div class="gauge-center">
+            <div class="gear-display" id="hud-gear">1</div>
+            <div class="speed-number" id="hud-speed">0</div>
+            <div class="speed-unit">KM/H</div>
+            <div class="handbrake-indicator hidden" id="hud-handbrake">DRIFT</div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Controles Touch na Tela (Ativos em Dispositivos Móveis) -->
+  <div id="touch-controls">
+    <div class="touch-group touch-left">
+      <button id="touch-steer-left" class="touch-btn" aria-label="Virar à Esquerda">◀</button>
+      <button id="touch-steer-right" class="touch-btn" aria-label="Virar à Direita">▶</button>
+    </div>
+    <div class="touch-group touch-right">
+      <button id="touch-handbrake" class="touch-btn touch-action drift-btn" aria-label="Freio de Mão">DRIFT</button>
+      <button id="touch-nitro" class="touch-btn touch-action nitro-btn" aria-label="Nitro">NITRO</button>
+      <button id="touch-brake" class="touch-btn touch-pedal brake-pedal" aria-label="Freio / Ré">▼</button>
+      <button id="touch-gas" class="touch-btn touch-pedal gas-pedal" aria-label="Acelerar">▲</button>
+    </div>
+  </div>
+
+  <!-- Modal da Garagem & Customização -->
+  <div id="garage-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>GARAGEM CYBER</h2>
+        <button id="btn-close-garage" class="close-btn">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="customizer-section">
+          <label class="section-title">COR DA PINTURA</label>
+          <div class="color-options" id="paint-options">
+            <button class="color-chip active" data-color="#00ffcc" style="background: linear-gradient(135deg, #00ffcc, #008899);" title="Ciano Neon"></button>
+            <button class="color-chip" data-color="#ff0055" style="background: linear-gradient(135deg, #ff0055, #990033);" title="Rubi Venom"></button>
+            <button class="color-chip" data-color="#ffaa00" style="background: linear-gradient(135deg, #ffaa00, #995500);" title="Ouro Hiperion"></button>
+            <button class="color-chip" data-color="#9900ff" style="background: linear-gradient(135deg, #9900ff, #550099);" title="Violeta Quântico"></button>
+            <button class="color-chip" data-color="#00ff66" style="background: linear-gradient(135deg, #00ff66, #008833);" title="Verde Tóxico"></button>
+            <button class="color-chip" data-color="#11151c" style="background: linear-gradient(135deg, #2a2e38, #0e1116);" title="Preto Carbono"></button>
+          </div>
+        </div>
+
+        <div class="customizer-section">
+          <label class="section-title">NEON UNDERGLOW (CHASSI)</label>
+          <div class="color-options" id="neon-options">
+            <button class="color-chip active" data-neon="#00ffff" style="background: #00ffff; box-shadow: 0 0 10px #00ffff;" title="Ciano"></button>
+            <button class="color-chip" data-neon="#ff007f" style="background: #ff007f; box-shadow: 0 0 10px #ff007f;" title="Rosa"></button>
+            <button class="color-chip" data-neon="#00ff88" style="background: #00ff88; box-shadow: 0 0 10px #00ff88;" title="Verde"></button>
+            <button class="color-chip" data-neon="#aa00ff" style="background: #aa00ff; box-shadow: 0 0 10px #aa00ff;" title="Roxo"></button>
+            <button class="color-chip" data-neon="#ffdd00" style="background: #ffdd00; box-shadow: 0 0 10px #ffdd00;" title="Dourado"></button>
+            <button class="color-chip" data-neon="off" style="background: #333;" title="Desligado">OFF</button>
+          </div>
+        </div>
+
+        <div class="customizer-section">
+          <label class="section-title">HORÁRIO / AMBIENTAÇÃO</label>
+          <div class="env-options" id="env-options">
+            <button class="env-btn active" data-env="neon">Noite Cyber Neon</button>
+            <button class="env-btn" data-env="sunset">Pôr do Sol Synthwave</button>
+            <button class="env-btn" data-env="storm">Tempestade Elétrica</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-apply-garage" class="action-btn primary-btn">VOLTAR PARA A PISTA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Ajuda / Controles -->
+  <div id="help-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>COMO JOGAR</h2>
+        <button id="btn-close-help" class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body help-grid">
+        <div class="help-item">
+          <div class="keys"><kbd>W</kbd> ou <kbd>▲</kbd></div>
+          <div class="desc">Acelerar o carro</div>
+        </div>
+        <div class="help-item">
+          <div class="keys"><kbd>S</kbd>, <kbd>R</kbd> ou <kbd>▼</kbd></div>
+          <div class="desc">Frear / Engatar Marcha à Ré</div>
+        </div>
+        <div class="help-item">
+          <div class="keys"><kbd>A</kbd> <kbd>D</kbd> ou <kbd>◀</kbd> <kbd>▶</kbd></div>
+          <div class="desc">Esterçar / Direção</div>
+        </div>
+        <div class="help-item">
+          <div class="keys"><kbd>ESPAÇO</kbd></div>
+          <div class="desc">Freio de Mão & Iniciar Drift</div>
+        </div>
+        <div class="help-item">
+          <div class="keys"><kbd>SHIFT</kbd></div>
+          <div class="desc">Ativar Turbo Nitro</div>
+        </div>
+        <div class="help-item">
+          <div class="keys"><kbd>C</kbd></div>
+          <div class="desc">Alternar Câmeras (3ª Pessoa, Capô, Aérea)</div>
+        </div>
+        <div class="help-item">
+          <div class="keys"><kbd>BACKSPACE</kbd></div>
+          <div class="desc">Reposicionar o carro na pista</div>
+        </div>
+        <div class="help-item">
+          <div class="keys"><kbd>M</kbd></div>
+          <div class="desc">Ligar / Desligar Efeitos Sonoros</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-close-help-confirm" class="action-btn primary-btn">ENTENDIDO!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Fim de Corrida / Vitória -->
+  <div id="victory-modal" class="modal-overlay hidden">
+    <div class="modal-card victory-card">
+      <div class="victory-header">
+        <div class="trophy-icon">🏆</div>
+        <h2>CORRIDA CONCLUÍDA!</h2>
+        <p class="subtitle">Você dominou o circuito CyberDrive!</p>
+      </div>
+      <div class="victory-stats">
+        <div class="v-stat">
+          <span class="v-label">TEMPO TOTAL</span>
+          <span class="v-value cyan mono" id="v-total-time">02:45.32</span>
+        </div>
+        <div class="v-stat">
+          <span class="v-label">MELHOR VOLTA</span>
+          <span class="v-value gold mono" id="v-best-lap">00:52.14</span>
+        </div>
+        <div class="v-stat">
+          <span class="v-label">VELOCIDADE MÁXIMA</span>
+          <span class="v-value green mono" id="v-max-speed">242 KM/H</span>
+        </div>
+        <div class="v-stat">
+          <span class="v-label">PONTUAÇÃO DE DRIFT</span>
+          <span class="v-value purple mono" id="v-drift-points">3.450 PTS</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-restart-race" class="action-btn primary-btn">CORRER NOVAMENTE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tela Inicial / Clique para Iniciar Áudio -->
+  <div id="start-screen" class="start-screen">
+    <div class="start-content">
+      <div class="logo-box">
+        <h1 class="game-title">CYBERDRIVE <span class="accent">3D</span></h1>
+        <p class="game-tagline">NEON HORIZON RACING</p>
+      </div>
+      <div class="start-info">
+        <p>Acelere, derrape nas curvas e sinta a velocidade em uma metrópole futurista!</p>
+      </div>
+      <button id="btn-start-game" class="btn-play">
+        <span>INICIAR MOTOR</span>
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+          <path d="M8 5v14l11-7z"/>
+        </svg>
+      </button>
+      <div class="quick-instructions">
+        <span>🎮 Teclado: W, A, S, D ou Setas + [S] ou [R] para Ré + Espaço Drift + Shift Nitro</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Biblioteca Three.js via CDN de alta confiabilidade -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Lógica Principal do Jogo -->
+  <script src="game.js"></script>
+</body>
+</html>

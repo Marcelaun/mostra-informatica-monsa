@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/game-isa/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Colheita Feliz 3D - Fazendinha Three.js</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+      "canvas-confetti": "https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.module.mjs"
+    }
+  }
+  </script>
+  <script type="module" crossorigin src="/assets/index-DRlirYuT.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CSZdhl--.css">
+</head>
+<body>
+  <!-- Canvas 3D Three.js -->
+  <div id="canvas-container"></div>
+
+  <!-- UI Overlay -->
+  <div id="ui-overlay">
+    <!-- Top Header -->
+    <header class="top-header">
+      <!-- Card do Fazendeiro / Nível & XP -->
+      <div class="profile-card">
+        <div class="avatar-circle">🧑‍🌾</div>
+        <div class="profile-info">
+          <div class="farm-title">
+            <span id="farm-name-text">Fazenda da Isa</span>
+            <span style="font-size: 14px;">🌻</span>
+          </div>
+          <div class="level-row">
+            <span class="level-badge" id="player-level-badge">Nível 1</span>
+            <div class="xp-bar-container" title="Progresso para o próximo nível">
+              <div class="xp-bar-fill" id="xp-bar-fill"></div>
+            </div>
+            <span class="xp-text" id="xp-text">0 / 90 XP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recursos e Moedas -->
+      <div class="stats-group">
+        <div class="stat-pill" id="coins-pill" title="Suas Moedas de Ouro">
+          <span class="stat-icon">💰</span>
+          <span id="coins-display">120</span>
+        </div>
+        <div class="stat-pill" id="fert-pill" title="Fertilizantes Mágicos">
+          <span class="stat-icon">🧪</span>
+          <span id="fert-display">3</span>
+        </div>
+      </div>
+
+      <!-- Ações Rápidas (Clima, Áudio, Câmera, Guia) -->
+      <div class="header-actions">
+        <button class="circle-btn" id="btn-weather" title="Mudar Clima (Sol / Pôr do Sol / Chuva)">☀️</button>
+        <button class="circle-btn" id="btn-audio" title="Ligar/Desligar Som">🔊</button>
+        <button class="circle-btn" id="btn-music" title="Música Relaxante Bucólica">🎵</button>
+        <button class="circle-btn" id="btn-cam-reset" title="Centralizar Câmera">🎥</button>
+        <button class="circle-btn" id="btn-help" title="Como Jogar">❓</button>
+      </div>
+    </header>
+
+    <!-- Menu Lateral (Mercado, Celeiro, Pedidos) -->
+    <aside class="side-buttons">
+      <button class="side-btn" id="btn-open-shop">
+        <span style="font-size: 20px;">🛒</span>
+        <span>Mercado</span>
+      </button>
+      <button class="side-btn" id="btn-open-barn">
+        <span style="font-size: 20px;">🏠</span>
+        <span>Celeiro</span>
+        <span class="badge-count" id="barn-badge-count">0</span>
+      </button>
+      <button class="side-btn" id="btn-open-orders">
+        <span style="font-size: 20px;">📜</span>
+        <span>Pedidos</span>
+        <span class="badge-count" id="orders-badge-count">3</span>
+      </button>
+    </aside>
+
+    <!-- Card Flutuante de Status do Canteiro Selecionado -->
+    <div id="crop-status-card">
+      <h4 id="status-card-title">🌱 Canteiro #1</h4>
+      <div id="status-card-crop-name" style="font-weight: 800; font-size: 13px; color: #4a5568;">Vazio</div>
+      <div class="plot-progress-bar">
+        <div class="plot-progress-fill" id="status-card-progress"></div>
+      </div>
+      <div id="status-card-time" style="font-size: 11px; color: #718096; font-weight: 700;">Pronto para arar</div>
+      <div class="plot-status-tags" id="status-card-tags">
+        <span class="tag-badge tag-dry">Seco</span>
+      </div>
+    </div>
+
+    <!-- Bandeja Rápida de Sementes (Aparece ao ativar a ferramenta de Plantio) -->
+    <div id="seeds-tray">
+      <!-- Inserido dinamicamente via JS -->
+    </div>
+
+    <!-- Barra Inferior de Ferramentas (Toolbar) -->
+    <footer class="bottom-bar">
+      <nav class="tools-container">
+        <button class="tool-btn active" data-tool="inspect" title="Inspecionar Canteiro e Plantas">
+          <span class="tool-icon">👆</span>
+          <span class="tool-label">Olhar</span>
+        </button>
+        <button class="tool-btn" data-tool="hoe" title="Arar a Terra">
+          <span class="tool-icon">🕳️</span>
+          <span class="tool-label">Arar</span>
+        </button>
+        <button class="tool-btn" data-tool="plant" title="Plantar Sementes">
+          <span class="tool-icon">🌱</span>
+          <span class="tool-label">Plantar</span>
+          <span class="tool-badge" id="tool-seed-count">10</span>
+        </button>
+        <button class="tool-btn" data-tool="water" title="Regar Plantas (Acelera Crescimento)">
+          <span class="tool-icon">💧</span>
+          <span class="tool-label">Regar</span>
+        </button>
+        <button class="tool-btn" data-tool="spray" title="Eliminar Pragas e Lagartas">
+          <span class="tool-icon">🐛</span>
+          <span class="tool-label">Dedetizar</span>
+        </button>
+        <button class="tool-btn" data-tool="fertilizer" title="Fertilizante Mágico (Acelera 50% do tempo)">
+          <span class="tool-icon">🧪</span>
+          <span class="tool-label">Adubo</span>
+        </button>
+        <button class="tool-btn" data-tool="harvest" title="Colher Vegetais Maduros">
+          <span class="tool-icon">🧺</span>
+          <span class="tool-label">Colher</span>
+        </button>
+      </nav>
+    </footer>
+  </div>
+
+  <!-- Container de Toasts / Mensagens Flutuantes -->
+  <div id="toast-container"></div>
+
+  <!-- ==========================================
+       MODAL 1: MERCADO DA VILA (LOJA DE SEMENTES E EXPANSÕES)
+       ========================================== -->
+  <div class="modal-overlay" id="modal-shop">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>🛒 Mercado da Vila</h2>
+        <button class="close-modal-btn" data-close="modal-shop">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-tabs">
+          <button class="tab-btn active" data-tab="seeds">🌱 Sementes</button>
+          <button class="tab-btn" data-tab="supplies">🧪 Suprimentos & Lotes</button>
+        </div>
+
+        <div id="shop-tab-seeds" class="shop-grid">
+          <!-- Inserido dinamicamente via JS -->
+        </div>
+
+        <div id="shop-tab-supplies" class="shop-grid" style="display: none;">
+          <div class="shop-card">
+            <div class="shop-card-icon">🧪</div>
+            <div class="shop-card-title">Fertilizante Mágico</div>
+            <div class="shop-card-meta">Acelera instantaneamente o tempo de crescimento em 50%!</div>
+            <button class="buy-btn" id="btn-buy-fert">💰 40 Moedas</button>
+          </div>
+          <div class="shop-card" id="card-expand-plots">
+            <div class="shop-card-icon">🚜</div>
+            <div class="shop-card-title">Expandir Canteiros (+4 Lotes)</div>
+            <div class="shop-card-meta" id="expand-meta">Aumente sua área de plantio para ter mais colheitas.</div>
+            <button class="buy-btn" id="btn-buy-expansion">💰 250 Moedas</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 2: CELEIRO / ARMAZÉM DE COLHEITAS
+       ========================================== -->
+  <div class="modal-overlay" id="modal-barn">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>🏠 Celeiro da Fazenda</h2>
+        <button class="close-modal-btn" data-close="modal-barn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 14px; color: #4a5568;">Aqui estão guardados todos os vegetais colhidos na sua horta. Venda para faturar moedas ou use para cumprir pedidos dos vizinhos!</p>
+        
+        <div class="barn-inventory-grid" id="barn-grid">
+          <!-- Inserido dinamicamente via JS -->
+        </div>
+
+        <button class="barn-sell-all-btn" id="btn-sell-all-barn">
+          <span>💰</span>
+          <span id="sell-all-text">Vender Toda a Colheita</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 3: QUADRO DE PEDIDOS DOS VIZINHOS
+       ========================================== -->
+  <div class="modal-overlay" id="modal-orders">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>📜 Pedidos da Vizinhança</h2>
+        <button class="close-modal-btn" data-close="modal-orders">&times;</button>
+      </div>
+      <div class="modal-body" id="orders-list">
+        <!-- Inserido dinamicamente via JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 4: COMO JOGAR / GUIA DA FAZENDA
+       ========================================== -->
+  <div class="modal-overlay" id="modal-help">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>📖 Como Jogar Colheita Feliz 3D</h2>
+        <button class="close-modal-btn" data-close="modal-help">&times;</button>
+      </div>
+      <div class="modal-body" style="font-size: 14px; color: #4a5568; line-height: 1.6;">
+        <p><strong>Bem-vindo(a) à sua Fazendinha em 3D!</strong></p>
+        <p>🌻 <strong>1. Arar a Terra:</strong> Selecione a ferramenta <strong>🕳️ Arar</strong> e clique no canteiro vazio para prepará-lo.</p>
+        <p>🥕 <strong>2. Plantar Sementes:</strong> Escolha a ferramenta <strong>🌱 Plantar</strong>, escolha a semente na bandeja (Cenoura, Milho, Tomate, etc.) e clique no canteiro arado.</p>
+        <p>💧 <strong>3. Regar:</strong> Use o <strong>💧 Regador</strong> para molhar a terra. Plantas regadas crescem <strong>40% mais rápido</strong>!</p>
+        <p>🐛 <strong>4. Cuidado com Pragas:</strong> De vez em quando uma lagartinha pode atacar sua horta. Use o <strong>🐛 Dedetizador</strong> para eliminá-la e ganhar moedas e XP bônus!</p>
+        <p>🧺 <strong>5. Colheita:</strong> Quando a planta estiver madura e brilhando, clique nela com a <strong>🧺 Cesta</strong> para colher, faturar moedas e subir de nível!</p>
+        <p>📜 <strong>6. Pedidos & Mercado:</strong> Entregue encomendas para a Dona Benta e Seu Zé para ganhar grandes recompensas de XP!</p>
+        <p>🌧️ <strong>Dica Especial:</strong> Ative o botão do <strong>🌧️ Clima</strong> para fazer chover e molhar todos os canteiros da fazenda de uma só vez!</p>
+        <p>🐶 <strong>Interações:</strong> Clique no cãozinho Bobi para fazê-lo latir e abanar o rabo, e nas galinhas para fazê-las bater as asas!</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       MODAL 5: SUBIU DE NÍVEL (LEVEL UP!)
+       ========================================== -->
+  <div class="modal-overlay" id="modal-levelup">
+    <div class="modal-content levelup-modal-content">
+      <div class="levelup-trophy">🏆</div>
+      <h2 style="font-size: 28px; color: #744210; margin-top: 10px;">PARABÉNS!</h2>
+      <h3 style="font-size: 20px; color: #dd6b20;" id="levelup-title">Você alcançou o Nível 2!</h3>
+      <p style="font-size: 15px; color: #4a5568; margin: 16px 0;" id="levelup-desc">Novas sementes e melhorias foram desbloqueadas no Mercado!</p>
+      <button class="buy-btn" id="btn-close-levelup" style="max-width: 200px; margin: 0 auto; padding: 12px 24px; font-size: 16px;">Continuar Cultivando!</button>
+    </div>
+  </div>
+
+  <!-- Script Principal do Jogo -->
+</body>
+</html>

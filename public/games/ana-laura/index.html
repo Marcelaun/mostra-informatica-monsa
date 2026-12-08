@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/ana-laura/" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STRIDE // Parkour 3D em Three.js</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- Speed Lines Overlay -->
+  <div id="speed-lines"></div>
+  <!-- Damage / Fall Flash -->
+  <div id="screen-flash"></div>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hidden">
+    <div id="rec-indicator" class="hidden">
+      <span class="rec-dot"></span>
+      <span id="rec-text">REC 0.0s</span>
+    </div>
+    <div class="hud-top">
+      <div class="hud-card timer-card">
+        <span class="label">TEMPO</span>
+        <span id="hud-time" class="value mono">00:00.00</span>
+      </div>
+
+      <div class="hud-card stage-card">
+        <span id="hud-stage-name" class="stage-title">FASE 1: ROOFTOP RUN</span>
+        <div class="cp-bar">
+          <span id="hud-cp">CHECKPOINT 0 / 0</span>
+        </div>
+      </div>
+
+      <div class="hud-card best-card">
+        <span class="label">RECORDE</span>
+        <span id="hud-best" class="value mono">--:--.--</span>
+      </div>
+    </div>
+
+    <!-- Center Crosshair & Action Feed -->
+    <div id="crosshair">
+      <div class="ch-dot"></div>
+      <div class="ch-ring"></div>
+    </div>
+    <div id="parkour-feed"></div>
+
+    <!-- Ledge Grab Prompt -->
+    <div id="ledge-prompt" class="hidden">
+      <span class="ledge-badge">SEGURANDO BORDA</span>
+      <span><kbd>ESPAÇO</kbd> ou <kbd>W</kbd> Subir</span>
+      <span><kbd>S</kbd> ou <kbd>C</kbd> Soltar</span>
+    </div>
+
+    <!-- Bottom HUD -->
+    <div class="hud-bottom">
+      <div class="hud-card speed-card">
+        <div class="speed-row">
+          <span id="hud-speed" class="speed-val mono">0.0</span>
+          <span class="speed-unit">m/s</span>
+        </div>
+        <div class="speed-bar-bg">
+          <div id="hud-speed-bar" class="speed-bar-fill"></div>
+        </div>
+      </div>
+
+      <div class="abilities-bar">
+        <div id="ability-dash" class="ability ready">
+          <span class="key">E / RMB</span>
+          <span class="name">AIR DASH</span>
+          <div class="cd-bar"><div id="dash-cd-fill" class="cd-fill"></div></div>
+        </div>
+        <div id="ability-wall" class="ability">
+          <span class="key">NO AR</span>
+          <span class="name">WALL RUN</span>
+        </div>
+        <div id="ability-slide" class="ability">
+          <span class="key">SHIFT / C</span>
+          <span class="name">SLIDE</span>
+        </div>
+        <div id="ability-grab" class="ability">
+          <span class="key">BORDA</span>
+          <span class="name">GRAB</span>
+        </div>
+      </div>
+
+      <div class="hud-hints">
+        <span>[G] Gravar GIF</span>
+        <span>[R] Reiniciar Fase</span>
+        <span>[Backspace] Último CP</span>
+        <span>[M] Som: <b id="hud-sound">ON</b></span>
+        <span>[ESC] Pausar</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Menu / Pause / Victory Overlay -->
+  <div id="menu-overlay">
+    <div class="menu-panel">
+      <div class="brand">
+        <span class="tag">THREE.JS PARKOUR</span>
+        <h1>STRIDE<span class="accent">//</span>3D</h1>
+        <p id="menu-subtitle">Corra, deslize, escale paredes e domine o skyline.</p>
+      </div>
+
+      <!-- Course Selection -->
+      <div id="course-select" class="course-grid"></div>
+
+      <!-- Victory Banner (shown on finish) -->
+      <div id="victory-box" class="victory-box hidden">
+        <div class="victory-badge">FASE CONCLUÍDA!</div>
+        <div class="victory-stats">
+          <div>
+            <span class="label">SEU TEMPO</span>
+            <span id="win-time" class="value mono">00:00.00</span>
+          </div>
+          <div>
+            <span class="label">RECORDE</span>
+            <span id="win-best" class="value mono">00:00.00</span>
+          </div>
+        </div>
+        <p id="win-record-msg" class="record-msg hidden">NOVO RECORDE PESSOAL!</p>
+      </div>
+
+      <div class="menu-actions">
+        <button id="btn-play" class="btn primary">JOGAR AGORA</button>
+        <button id="btn-restart" class="btn secondary hidden">REINICIAR FASE</button>
+        <button id="btn-gif" class="btn gif-btn">● GRAVAR GIF</button>
+      </div>
+
+      <!-- Settings & Controls -->
+      <div class="menu-footer">
+        <div class="controls-list">
+          <div><kbd>W A S D</kbd> Mover</div>
+          <div><kbd>ESPAÇO</kbd> Pular / Pulo Duplo / Wall Jump</div>
+          <div><kbd>SHIFT</kbd> ou <kbd>C</kbd> Deslizar (Slide)</div>
+          <div><kbd>E</kbd> ou <kbd>Botão Dir.</kbd> Air Dash</div>
+          <div><kbd>R</kbd> Reiniciar</div>
+          <div><kbd>M</kbd> Mutar Áudio</div>
+          <div><kbd>G</kbd> Gravar Tela (GIF)</div>
+        </div>
+
+        <div class="settings-row">
+          <label>
+            Sensibilidade Mouse: <span id="sens-val">1.0</span>
+            <input id="input-sens" type="range" min="0.3" max="2.5" step="0.1" value="1.0" />
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js r147 UMD build (Local) -->
+  <script defer src="src/three.min.js"></script>
+  <script defer src="src/textures.js"></script>
+  <script defer src="src/audio.js"></script>
+  <script defer src="src/particles.js"></script>
+  <script defer src="src/level.js"></script>
+  <script defer src="src/player.js"></script>
+  <script defer src="src/gif-recorder.js"></script>
+  <script defer src="src/main.js"></script>
+</body>
+</html>
+

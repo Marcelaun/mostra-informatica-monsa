@@ -1,0 +1,14 @@
+node_modules/
+dist/
+/*.zip
+/*.docx
+/*.xlsx
+/*.pptx
+/*.pptm
+/arquivos_atualizados_dos_pcs/
+/games_atualizados_dos_apresentadores/
+/arquivos_organizados_por_aluno/
+/arquivos_daiany/
+/pc_lucas_emanuel/
+__pycache__/
+.DS_Store

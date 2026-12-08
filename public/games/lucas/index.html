@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Masmorra das Sombras 3D | Three.js Dungeon Crawler</title>
+  <meta name="description" content="Um jogo 3D de masmorra medieval dark fantasy desenvolvido com Three.js, áudio sintetizado e gráficos atmosféricos.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%22%2232%22><text y=%2226%22 font-size=%2224%22>⚔️</text></svg>">
+</head>
+<body>
+  <div id="game-container">
+    <!-- WebGL Canvas for Three.js -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Hit effect vignette overlay -->
+    <div id="vignette"></div>
+
+    <!-- Crosshair in center screen -->
+    <div id="crosshair">
+      <div class="crosshair-dot"></div>
+      <div class="crosshair-brackets"></div>
+    </div>
+
+    <!-- Dynamic Interaction Prompt -->
+    <div id="interaction-prompt">
+      <span class="prompt-key">E</span>
+      <span id="prompt-text">Interagir</span>
+    </div>
+
+    <!-- Notification Banner -->
+    <div id="game-banner">Masmorra das Sombras</div>
+
+    <!-- Floating damage texts container -->
+    <div id="damage-container"></div>
+
+    <!-- In-Game HUD -->
+    <div id="hud" style="display: none;">
+      <!-- Top Center: Current Dungeon Floor Badge -->
+      <div id="floor-badge" class="floor-badge">🏰 Andar 1: Criptas Esquecidas</div>
+
+      <!-- Top Left: Player Status Bars -->
+      <div class="hud-top-left">
+        <div class="player-identity">
+          <div id="player-title" class="player-title">⚔️ Cavaleiro Aprendiz</div>
+          <div id="player-level-badge" class="player-level">Nível 1</div>
+        </div>
+
+        <!-- Health -->
+        <div class="stat-bar-container">
+          <div class="stat-header hp">
+            <span>Vida (HP)</span>
+            <span id="hp-text">100 / 100</span>
+          </div>
+          <div class="bar-track">
+            <div id="hp-bar" class="bar-fill hp-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <!-- Mana -->
+        <div class="stat-bar-container">
+          <div class="stat-header mp">
+            <span>Mana (MP)</span>
+            <span id="mp-text">100 / 100</span>
+          </div>
+          <div class="bar-track">
+            <div id="mp-bar" class="bar-fill mp-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+
+        <!-- Experience (EXP) -->
+        <div class="stat-bar-container">
+          <div class="stat-header exp">
+            <span>Experiência (EXP)</span>
+            <span id="exp-text">0 / 100</span>
+          </div>
+          <div class="bar-track">
+            <div id="exp-bar" class="bar-fill exp-fill" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Stamina -->
+        <div class="stat-bar-container">
+          <div class="stat-header stamina">
+            <span>Estamina</span>
+          </div>
+          <div class="bar-track">
+            <div id="stamina-bar" class="bar-fill stamina-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top Right: Minimap and Inventory Counters -->
+      <div class="hud-top-right">
+        <div class="minimap-wrapper">
+          <div class="minimap-compass">N</div>
+          <canvas id="minimap" width="160" height="160"></canvas>
+        </div>
+
+        <div class="counters-panel">
+          <div class="counter-item">
+            <span class="counter-icon">💰</span>
+            <span id="gold-count">0</span>
+          </div>
+          <div class="counter-item">
+            <span class="counter-icon">🗝️</span>
+            <span id="iron-key-count">0</span>
+          </div>
+          <div class="counter-item">
+            <span class="counter-icon">🔑</span>
+            <span id="boss-key-count">0</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Center: Hotbar & Controls -->
+      <div class="hud-bottom">
+        <div class="hotbar">
+          <div id="slot-sword" class="hotbar-slot active weapon-slot" onclick="if(window.PlayerRef) window.PlayerRef.cycleWeapon(1)" title="Arma Equipada (Clique ou [Q/Z] para alternar)">
+            <span class="slot-number">Q/Z</span>
+            <span id="weapon-icon" class="slot-icon">⚔️</span>
+            <span id="weapon-name" class="slot-badge">Espada</span>
+          </div>
+          <div id="slot-fireball" class="hotbar-slot" title="Bola de Fogo Arcana (Tecla 1 - 25 MP)">
+            <span class="slot-number">1</span>
+            <span class="slot-icon">🔥</span>
+          </div>
+          <div id="slot-ice" class="hotbar-slot" title="Lança de Gelo Glacial (Tecla 2 - 20 MP)">
+            <span class="slot-number">2</span>
+            <span class="slot-icon">❄️</span>
+          </div>
+          <div id="slot-lightning" class="hotbar-slot" title="Raio da Tempestade (Tecla 3 - 30 MP)">
+            <span class="slot-number">3</span>
+            <span class="slot-icon">⚡</span>
+          </div>
+          <div id="slot-hp" class="hotbar-slot" title="Poção de Vida (Tecla 4 - +45 HP)">
+            <span class="slot-number">4</span>
+            <span class="slot-icon">🧪</span>
+            <span id="potion-hp-count" class="slot-count">2</span>
+          </div>
+          <div id="slot-mp" class="hotbar-slot" title="Poção de Mana (Tecla 5 - +50 MP)">
+            <span class="slot-number">5</span>
+            <span class="slot-icon">🔮</span>
+            <span id="potion-mp-count" class="slot-count">2</span>
+          </div>
+        </div>
+
+        <div class="controls-hint">
+          <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Mover</span>
+          <span><kbd>Shift</kbd> Correr</span>
+          <span><kbd>Clique</kbd> Rajadas</span>
+          <span><kbd>I</kbd> Inventário</span>
+          <span><kbd>T</kbd> Mundos</span>
+          <span><kbd>Y</kbd> Chaves</span>
+          <span><kbd>Q</kbd><kbd>Z</kbd><kbd>6-9</kbd> Armas</span>
+          <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> Magias</span>
+          <span><kbd>4</kbd><kbd>5</kbd> Poções</span>
+          <span><kbd>E</kbd> Interagir</span>
+          <span><kbd>U</kbd> Destravar</span>
+          <span><kbd>V</kbd> Câmera</span>
+          <span><kbd>G</kbd> Gravar GIF</span>
+        </div>
+      </div>
+
+      <!-- Bottom Left: Audio Toggle, Graphics Settings, Unstuck, Inventory & Worlds -->
+      <button id="audio-toggle-btn" class="audio-toggle-btn">🔊 Som: Ligado</button>
+      <button class="settings-toggle-btn btn-open-settings" onclick="GraphicsSettings.openModal()">⚙️ Gráficos</button>
+      <button class="unstuck-toggle-btn" onclick="window.PlayerUnstuck()" title="Destravar Personagem (Tecla U)">🆘 Destravar</button>
+      <button id="inventory-toggle-btn" class="inventory-toggle-btn btn-open-inventory" onclick="if(window.InventorySys) window.InventorySys.toggle()" title="Abrir Inventário (Tecla I ou Tab)">🎒 Inventário [I]</button>
+      <button id="worlds-toggle-btn" class="worlds-toggle-btn" onclick="window.ToggleWorldSelectModal()" title="Explorar Mundos e Andares (Tecla T)">🗺️ Mundos [T]</button>
+
+      <!-- Bottom Right: GIF Recorder & View Mode Toggle -->
+      <button id="gif-record-btn" class="gif-record-btn" title="Gravar GIF do Gameplay (Tecla G ou F9)">🎬 Gravar GIF [G]</button>
+      <button id="view-toggle-btn" class="view-toggle-btn">👁️ Visão: 1ª Pessoa</button>
+
+      <!-- Live GIF Recording Indicator -->
+      <div id="gif-rec-indicator" class="gif-rec-indicator"></div>
+
+      <!-- Real-time FPS Counter -->
+      <div id="fps-counter">60 FPS</div>
+    </div>
+
+    <!-- Start / Title Screen Overlay -->
+    <div id="screen-start" class="screen-overlay active">
+      <div class="modal-content">
+        <h1 class="game-title">Masmorra das Sombras</h1>
+        <p class="game-subtitle">3D Dungeon Crawler em Three.js</p>
+
+        <div class="feature-pills">
+          <span class="pill">🕯️ Iluminação Realista</span>
+          <span class="pill">⚔️ 12 Armas & Espadas Elementais</span>
+          <span class="pill">⚡ Rajadas de Fogo, Gelo & Raio</span>
+          <span class="pill">🏰 7 Mundos & Andares (Céu ☁️ e Oceano 🌊)</span>
+          <span class="pill">🌟 Níveis & RPG</span>
+          <span class="pill">🧟 Gárgulas, Kraken, Dragões, Zumbis & Orcs</span>
+          <span class="pill">🗺️ Minimapa em Tempo Real</span>
+        </div>
+
+        <div class="instructions-card">
+          <h4>Guia de Aventureiro</h4>
+          <div class="control-grid">
+            <div class="control-row">
+              <kbd>W, A, S, D</kbd>
+              <span>Andar pelo labirinto</span>
+            </div>
+            <div class="control-row">
+              <kbd>Shift</kbd>
+              <span>Correr com estamina</span>
+            </div>
+            <div class="control-row">
+              <kbd>Mouse</kbd>
+              <span>Olhar em 360°</span>
+            </div>
+            <div class="control-row">
+              <kbd>I ou Tab</kbd>
+              <span>Abrir Inventário e Arsenal</span>
+            </div>
+            <div class="control-row">
+              <kbd>T</kbd>
+              <span>Teleporte para os 7 Mundos (Céu & Oceano)</span>
+            </div>
+            <div class="control-row">
+              <kbd>Y</kbd>
+              <span>Saco Cheio de Chaves de Ferro & Ouro</span>
+            </div>
+            <div class="control-row">
+              <kbd>Clique Esq. / Espaço</kbd>
+              <span>Atacar & Disparar Rajadas Elementais</span>
+            </div>
+            <div class="control-row">
+              <kbd>6, 7, 8, 9 ou X</kbd>
+              <span>Atalhos Rápidos de Espadas Elementais</span>
+            </div>
+            <div class="control-row">
+              <kbd>Q, Z ou Scroll</kbd>
+              <span>Alternar entre todas as 12 Armas</span>
+            </div>
+            <div class="control-row">
+              <kbd>1, 2, 3</kbd>
+              <span>Lançar Feitiços (Fogo/Gelo/Raio)</span>
+            </div>
+            <div class="control-row">
+              <kbd>4, 5</kbd>
+              <span>Poções de Vida e Mana</span>
+            </div>
+            <div class="control-row">
+              <kbd>E</kbd>
+              <span>Abrir Baús, Portas e Portais</span>
+            </div>
+            <div class="control-row">
+              <kbd>U</kbd>
+              <span>Destravar Personagem (Unstuck)</span>
+            </div>
+            <div class="control-row">
+              <kbd>V</kbd>
+              <span>Alternar 1ª e 3ª Pessoa</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick 1-Click Graphics Selector directly on Start Screen -->
+        <div class="start-preset-bar">
+          <span style="font-size: 11px; color: #ffd700; font-weight: 700;">⚡ Gráficos:</span>
+          <button type="button" class="btn-preset-quick" data-preset="low" onclick="GraphicsSettings.applyPreset('low')">⚡ Desempenho (Leve)</button>
+          <button type="button" class="btn-preset-quick active" data-preset="medium" onclick="GraphicsSettings.applyPreset('medium')">⚖️ Equilibrado</button>
+          <button type="button" class="btn-preset-quick" data-preset="high" onclick="GraphicsSettings.applyPreset('high')">✨ Alto</button>
+        </div>
+        <div id="start-preset-feedback">⚖️ Modo Equilibrado Selecionado</div>
+
+        <div style="display: flex; gap: 14px; justify-content: center; align-items: center;">
+          <button id="btn-start-game" class="btn-fantasy">
+            <span>⚔️ Entrar na Masmorra</span>
+          </button>
+          <button type="button" class="btn-secondary btn-open-settings" onclick="GraphicsSettings.openModal()" style="margin-top: 0; padding: 14px 20px;">
+            ⚙️ Opções Detalhadas
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pause Screen Overlay -->
+    <div id="screen-pause" class="screen-overlay">
+      <div class="modal-content">
+        <h2 class="game-title">Jogo Pausado</h2>
+        <p class="game-subtitle">A escuridão aguarda seu retorno...</p>
+        <div style="display: flex; flex-direction: column; gap: 10px; align-items: center;">
+          <button id="btn-resume-game" class="btn-fantasy" style="width: 100%; max-width: 320px;">Continuar Jornada</button>
+          <button type="button" class="btn-secondary" onclick="if(window.GifRecorder) window.GifRecorder.toggle()" style="width: 100%; max-width: 320px; margin-top: 0; border-color: #ff4757; color: #ff6b81; font-weight: 700;">🎬 Gravar GIF do Jogo [G]</button>
+          <button type="button" class="btn-secondary" onclick="window.ToggleWorldSelectModal()" style="width: 100%; max-width: 320px; margin-top: 0; border-color: #38bdf8; color: #38bdf8; font-weight: 700;">🗺️ Escolher Mundo / Andar [T]</button>
+          <button type="button" class="btn-secondary" onclick="window.GiveFullKeyBag()" style="width: 100%; max-width: 320px; margin-top: 0; border-color: #f59e0b; color: #f59e0b; font-weight: 700;">🎒 Pegar Saco de Chaves [Y]</button>
+          <button type="button" class="btn-secondary" onclick="window.PlayerUnstuck()" style="width: 100%; max-width: 320px; margin-top: 0; border-color: #00f2fe; color: #00f2fe; font-weight: 700;">🆘 Destravar Personagem (Unstuck)</button>
+          <button type="button" class="btn-secondary btn-open-settings" onclick="GraphicsSettings.openModal()" style="width: 100%; max-width: 320px; margin-top: 0;">⚙️ Configurações Gráficas</button>
+          <button class="btn-secondary btn-restart" style="width: 100%; max-width: 320px; margin-top: 0;">Reiniciar Masmorra</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Graphics Settings Modal Overlay -->
+    <div id="screen-settings" class="screen-overlay" style="display: none;">
+      <div class="modal-content">
+        <h2 class="game-title" style="font-size: 26px;">Configurações Gráficas</h2>
+        <p class="game-subtitle" style="margin-bottom: 12px;">Ajuste para maximizar seu FPS e fluidez</p>
+
+        <!-- Live Status Feedback Badge -->
+        <div id="settings-status-badge">⚖️ Modo Equilibrado Ativo</div>
+
+        <!-- Presets -->
+        <div class="settings-section-title">Predefinições Rápidas</div>
+        <div class="presets-grid">
+          <button type="button" class="btn-preset" data-preset="low" onclick="GraphicsSettings.applyPreset('low')">
+            <span class="preset-icon">⚡</span>
+            <span>Desempenho</span>
+            <small style="color: #94a3b8; font-size: 10px;">FPS Máximo</small>
+          </button>
+          <button type="button" class="btn-preset active" data-preset="medium" onclick="GraphicsSettings.applyPreset('medium')">
+            <span class="preset-icon">⚖️</span>
+            <span>Equilibrado</span>
+            <small style="color: #94a3b8; font-size: 10px;">Recomendado</small>
+          </button>
+          <button type="button" class="btn-preset" data-preset="high" onclick="GraphicsSettings.applyPreset('high')">
+            <span class="preset-icon">✨</span>
+            <span>Qualidade</span>
+            <small style="color: #94a3b8; font-size: 10px;">Visual Pleno</small>
+          </button>
+        </div>
+
+        <!-- Custom Options -->
+        <div class="settings-section-title">Opções Avançadas</div>
+        <div class="settings-options-list">
+          <!-- Resolution Scale -->
+          <div class="setting-row">
+            <div class="setting-label-group">
+              <div class="setting-title">Escala de Resolução (Render Scale)</div>
+              <div class="setting-desc">Valores menores (50%-75%) aumentam muito o FPS em PCs modestos</div>
+            </div>
+            <div class="setting-control">
+              <input type="range" id="opt-resolution" class="setting-slider" min="0.5" max="1.0" step="0.05" value="0.85">
+              <span id="lbl-resolution" class="slider-val-badge">85%</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Shadows -->
+          <div class="setting-row">
+            <div class="setting-label-group">
+              <div class="setting-title">Sombras Dinâmicas</div>
+              <div class="setting-desc">Desative para ganho instantâneo de 30-50% de desempenho</div>
+            </div>
+            <div class="setting-control">
+              <label class="switch">
+                <input type="checkbox" id="opt-shadows">
+                <span class="slider-switch"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Torch Lights Quality -->
+          <div class="setting-row">
+            <div class="setting-label-group">
+              <div class="setting-title">Luzes Dinâmicas de Tochas</div>
+              <div class="setting-desc">Limita o cálculo de luzes ativas simultâneas</div>
+            </div>
+            <div class="setting-control">
+              <select id="opt-lights" class="setting-select">
+                <option value="0">Desativadas (Mais Rápido)</option>
+                <option value="2">2 Próximas</option>
+                <option value="4" selected>4 Próximas (Recomendado)</option>
+                <option value="8">8 Próximas</option>
+                <option value="99">Todas</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Particle Effects -->
+          <div class="setting-row">
+            <div class="setting-label-group">
+              <div class="setting-title">Partículas e Poeira</div>
+              <div class="setting-desc">Fagulhas de tochas e poeira suspensa na atmosfera</div>
+            </div>
+            <div class="setting-control">
+              <select id="opt-particles" class="setting-select">
+                <option value="off">Desativadas</option>
+                <option value="low" selected>Baixo (Otimizado)</option>
+                <option value="high">Alto (Completo)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Draw Distance -->
+          <div class="setting-row">
+            <div class="setting-label-group">
+              <div class="setting-title">Distância de Visão & Névoa</div>
+              <div class="setting-desc">Alcance de renderização do labirinto</div>
+            </div>
+            <div class="setting-control">
+              <select id="opt-distance" class="setting-select">
+                <option value="32">Curta (Névoa Densa)</option>
+                <option value="48" selected>Média (Normal)</option>
+                <option value="70">Longa (Ampla)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Show FPS -->
+          <div class="setting-row">
+            <div class="setting-label-group">
+              <div class="setting-title">Exibir Contador de FPS</div>
+              <div class="setting-desc">Mostra quadros por segundo em tempo real no topo da tela</div>
+            </div>
+            <div class="setting-control">
+              <label class="switch">
+                <input type="checkbox" id="opt-fps" checked>
+                <span class="slider-switch"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-close-settings" class="btn-fantasy" onclick="GraphicsSettings.closeModal()" style="width: 100%; padding: 12px 0;">
+          <span>✓ Aplicar e Fechar</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Inventory Screen Overlay -->
+    <div id="screen-inventory" class="screen-overlay" style="display: none;">
+      <div class="modal-content inventory-modal-content">
+        <!-- Header -->
+        <div class="inv-modal-header">
+          <div>
+            <h2 class="game-title" style="font-size: 26px; margin-bottom: 4px;">🎒 Inventário & Arsenal</h2>
+            <p class="game-subtitle" style="margin-bottom: 0;">Gerencie suas chaves, elixires, atributos e armas</p>
+          </div>
+          <button id="btn-close-inventory" class="inv-close-btn" title="Fechar (Esc ou I)">✕</button>
+        </div>
+
+        <!-- Hero Stats Banner -->
+        <div class="inv-hero-card">
+          <div class="inv-hero-identity">
+            <div id="inv-title" class="inv-hero-title">⚔️ Cavaleiro Aprendiz</div>
+            <div id="inv-level" class="inv-hero-level">Nível 1</div>
+          </div>
+          <div class="inv-hero-stats-row">
+            <div class="inv-stat-pill">
+              <span class="pill-lbl">Vida (HP)</span>
+              <span id="inv-hp" class="pill-val hp-val">100 / 100</span>
+            </div>
+            <div class="inv-stat-pill">
+              <span class="pill-lbl">Mana (MP)</span>
+              <span id="inv-mp" class="pill-val mp-val">100 / 100</span>
+            </div>
+            <div class="inv-stat-pill">
+              <span class="pill-lbl">Experiência</span>
+              <span id="inv-exp" class="pill-val exp-val">0 / 100 EXP</span>
+            </div>
+            <div class="inv-stat-pill">
+              <span class="pill-lbl">Bônus Dano</span>
+              <span id="inv-dmg" class="pill-val dmg-val">+0% (x1.00)</span>
+            </div>
+            <div class="inv-stat-pill wide">
+              <span class="pill-lbl">Localização</span>
+              <span id="inv-floor" class="pill-val loc-val">Andar 1: Criptas Esquecidas</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Columns: Keys & Potions (Left), Weapons Arsenal (Right) -->
+        <div class="inv-body-grid">
+          <!-- Left Column: Items, Keys & Consumables -->
+          <div class="inv-column">
+            <!-- Keys & Relics -->
+            <div class="inv-group-title">🗝️ Chaves & Tesouros</div>
+            <div class="inv-items-list">
+              <!-- Iron Key Card -->
+              <div class="inv-item-card">
+                <div class="inv-item-icon">🗝️</div>
+                <div class="inv-item-info">
+                  <div class="inv-item-name">Chave de Ferro</div>
+                  <div class="inv-item-desc">Abre portas de grades trancadas pela masmorra</div>
+                </div>
+                <div id="inv-iron-keys" class="inv-item-qty">0x</div>
+              </div>
+
+              <!-- Boss Key Card -->
+              <div class="inv-item-card boss-card">
+                <div class="inv-item-icon">🔑</div>
+                <div class="inv-item-info">
+                  <div class="inv-item-name">Chave do Chefe</div>
+                  <div class="inv-item-desc">Destranca a Câmara do Guardião e o Portal</div>
+                </div>
+                <div id="inv-boss-keys" class="inv-item-qty boss-qty">0x</div>
+              </div>
+
+              <!-- Gold Coins Card -->
+              <div class="inv-item-card gold-card">
+                <div class="inv-item-icon">💰</div>
+                <div class="inv-item-info">
+                  <div class="inv-item-name">Ouro Antigo</div>
+                  <div class="inv-item-desc">Tesouro saqueado de monstros e baús</div>
+                </div>
+                <div id="inv-gold" class="inv-item-qty gold-qty">0</div>
+              </div>
+            </div>
+
+            <!-- Potions & Consumables -->
+            <div class="inv-group-title" style="margin-top: 14px;">🧪 Elixires & Consumíveis</div>
+            <div class="inv-items-list">
+              <!-- HP Potion -->
+              <div class="inv-item-card">
+                <div class="inv-item-icon">🧪</div>
+                <div class="inv-item-info">
+                  <div class="inv-item-name">Poção de Vida (+45 HP)</div>
+                  <div class="inv-item-desc">Restaura ferimentos em combate</div>
+                </div>
+                <div class="inv-item-action-group">
+                  <div id="inv-hp-count" class="inv-item-qty">2x</div>
+                  <button id="inv-btn-use-hp" class="inv-btn-action" title="Beber (Tecla 4)">Beber</button>
+                </div>
+              </div>
+
+              <!-- MP Potion -->
+              <div class="inv-item-card">
+                <div class="inv-item-icon">🔮</div>
+                <div class="inv-item-info">
+                  <div class="inv-item-name">Poção de Mana (+50 MP)</div>
+                  <div class="inv-item-desc">Restaura energia arcana mística</div>
+                </div>
+                <div class="inv-item-action-group">
+                  <div id="inv-mp-count" class="inv-item-qty">2x</div>
+                  <button id="inv-btn-use-mp" class="inv-btn-action mp" title="Beber (Tecla 5)">Beber</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Weapons Arsenal -->
+          <div class="inv-column">
+            <div class="inv-group-title">⚔️ Arsenal de Armas (Clique para Equipar)</div>
+            <div id="inv-weapons-grid" class="inv-weapons-grid">
+              <!-- Dynamically populated by InventorySys.renderWeaponsGrid() -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer Bar -->
+        <div class="inv-footer-bar">
+          <span class="inv-footer-hint">Dica: Você também pode alternar armas com <kbd>Q</kbd> ou <kbd>Z</kbd> durante a caminhada.</span>
+          <button class="btn-fantasy" onclick="window.InventorySys.close()" style="margin: 0; padding: 10px 24px;">
+            <span>✓ Retornar ao Jogo [Esc]</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- World & Floor Teleport Modal Overlay -->
+    <div id="screen-world-select" class="screen-overlay" style="display: none;">
+      <div class="modal-content" style="max-width: 880px; max-height: 90vh; overflow-y: auto;">
+        <div class="inv-modal-header">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <span style="font-size: 28px;">🗺️</span>
+            <div>
+              <h2 style="font-size: 22px; margin: 0; color: #f8fafc; font-family: 'Cinzel', serif;">Portal dos Reinos & Mundos</h2>
+              <p style="margin: 0; font-size: 11px; color: #94a3b8;">Escolha qualquer um dos 7 mundos para explorar instantaneamente:</p>
+            </div>
+          </div>
+          <button class="inv-close-btn" onclick="window.ToggleWorldSelectModal()" title="Fechar (Esc)">✕</button>
+        </div>
+
+        <div class="worlds-grid">
+          <!-- Floor 1 -->
+          <div class="world-card" onclick="window.WarpToFloor(1)">
+            <div class="world-card-badge">Andar 1</div>
+            <div class="world-card-icon">🪦</div>
+            <div class="world-card-name">Cripta Ancestral</div>
+            <div class="world-card-theme">Tema: Pedra Clássica</div>
+            <div class="world-card-desc">Corredores frios de pedra com tochas e portões. Inimigos: Esqueletos Guardiões.</div>
+            <button class="btn-warp">Entrar no Mundo 1 ➔</button>
+          </div>
+
+          <!-- Floor 2 -->
+          <div class="world-card" onclick="window.WarpToFloor(2)">
+            <div class="world-card-badge">Andar 2</div>
+            <div class="world-card-icon">💀</div>
+            <div class="world-card-name">Catacumbas Esquecidas</div>
+            <div class="world-card-theme">Tema: Cripta de Tijolo</div>
+            <div class="world-card-desc">Câmaras labirínticas com tumbas profanadas. Inimigos: Esqueletos de Elite.</div>
+            <button class="btn-warp">Entrar no Mundo 2 ➔</button>
+          </div>
+
+          <!-- Floor 3 -->
+          <div class="world-card" onclick="window.WarpToFloor(3)">
+            <div class="world-card-badge">Andar 3</div>
+            <div class="world-card-icon">⛏️</div>
+            <div class="world-card-name">Cavernas dos Trolls</div>
+            <div class="world-card-theme">Tema: Caverna Musgosa</div>
+            <div class="world-card-desc">Grutas rochosas com estalactites e musgo. Inimigos: Orcs Guerreiros brutais com machados.</div>
+            <button class="btn-warp">Entrar no Mundo 3 ➔</button>
+          </div>
+
+          <!-- Floor 4 -->
+          <div class="world-card" onclick="window.WarpToFloor(4)">
+            <div class="world-card-badge">Andar 4</div>
+            <div class="world-card-icon">🔥</div>
+            <div class="world-card-name">Fosso de Lava Infernal</div>
+            <div class="world-card-theme">Tema: Obsidiana & Magma</div>
+            <div class="world-card-desc">Paredes vulcânicas escuras e brasas quentes. Inimigos: Zumbis Pútridos e Orcs de Fogo.</div>
+            <button class="btn-warp">Entrar no Mundo 4 ➔</button>
+          </div>
+
+          <!-- Floor 5 -->
+          <div class="world-card" onclick="window.WarpToFloor(5)">
+            <div class="world-card-badge">Andar 5 (Boss)</div>
+            <div class="world-card-icon">🐉</div>
+            <div class="world-card-name">Salão do Dragão Ancião</div>
+            <div class="world-card-theme">Tema: Fortaleza de Fogo</div>
+            <div class="world-card-desc">Câmara imperial de pilares ardentes. Inimigo: Grande Dragão Cuspidor de Bolas de Fogo.</div>
+            <button class="btn-warp">Entrar no Mundo 5 ➔</button>
+          </div>
+
+          <!-- Floor 6 (Sky World) -->
+          <div class="world-card sky-highlight" onclick="window.WarpToFloor(6)">
+            <div class="world-card-badge sky">NOVO • Andar 6</div>
+            <div class="world-card-icon">☁️</div>
+            <div class="world-card-name">Reino Celestial das Nuvens</div>
+            <div class="world-card-theme" style="color: #67e8f9;">Tema: Mundo do Céu (Mármore & Céu Aberto)</div>
+            <div class="world-card-desc">Pilares de mármore dourado sob nuvens solares. Inimigos: Gárgulas Aladas (disparam feixes sagrados) e Golens de Nuvem e Tempestade.</div>
+            <button class="btn-warp sky">Entrar no Mundo do Céu ☁️ ➔</button>
+          </div>
+
+          <!-- Floor 7 (Ocean World) -->
+          <div class="world-card ocean-highlight" onclick="window.WarpToFloor(7)">
+            <div class="world-card-badge ocean">NOVO • Andar 7</div>
+            <div class="world-card-icon">🌊</div>
+            <div class="world-card-name">Abismo Submarino dos Oceanos</div>
+            <div class="world-card-theme" style="color: #22d3ee;">Tema: Mundo do Oceano (Ruínas Submersas)</div>
+            <div class="world-card-desc">Paredes de água-marinha com corais bioluminescentes e ondulações do mar. Inimigos: Tritões com Tridentes e o Kraken Abissal com tentáculos gigantes.</div>
+            <button class="btn-warp ocean">Entrar no Mundo do Oceano 🌊 ➔</button>
+          </div>
+        </div>
+
+        <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.1); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <div style="font-size: 12px; color: #94a3b8;">
+            Precisa de chaves para abrir portas? <button type="button" class="btn-secondary" onclick="window.GiveFullKeyBag()" style="display: inline-block; padding: 5px 12px; font-size: 11px; margin: 0 4px; border-color: #f59e0b; color: #f59e0b; font-weight: 700;">🎒 Pegar Saco de Chaves (Tecla Y)</button>
+          </div>
+          <button type="button" class="btn-fantasy" onclick="window.ToggleWorldSelectModal()" style="margin: 0; padding: 8px 22px;">Fechar [Esc]</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Screen Overlay -->
+    <div id="screen-gameover" class="screen-overlay">
+      <div class="modal-content">
+        <span class="status-icon">💀</span>
+        <h2 class="game-over-title">Você Foi Derrotado</h2>
+        <p class="game-subtitle">Sua alma agora vaga pelos corredores sombrios da cripta...</p>
+        <div id="death-stats" class="stats-summary"></div>
+        <button class="btn-fantasy btn-restart">
+          <span>🔄 Renascer na Entrada</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- GIF Preview & Download Modal Overlay -->
+    <div id="screen-gif-preview" class="screen-overlay" style="display: none;">
+      <div class="modal-content gif-preview-modal">
+        <div class="inv-modal-header">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <span style="font-size: 28px;">🎬</span>
+            <div>
+              <h2 style="font-size: 22px; margin: 0; color: #f8fafc; font-family: 'Cinzel', serif;">GIF Gravado com Sucesso!</h2>
+              <p id="gif-preview-meta" style="margin: 2px 0 0 0; font-size: 12px; color: #94a3b8;">Pronto para salvar e compartilhar</p>
+            </div>
+          </div>
+          <button id="btn-close-gif-modal" class="inv-close-btn" title="Fechar (Esc)">✕</button>
+        </div>
+
+        <div class="gif-preview-frame">
+          <img id="gif-preview-img" src="" alt="Prévia do GIF gravado" />
+        </div>
+
+        <div class="gif-preview-actions">
+          <button id="btn-download-gif" type="button" class="btn-fantasy" style="margin: 0; padding: 12px 24px;">
+            <span>💾 Baixar GIF (.gif)</span>
+          </button>
+          <button id="btn-record-again-gif" type="button" class="btn-secondary" style="margin: 0; padding: 12px 20px; border-color: #ff4757; color: #ff6b81; font-weight: 700;">
+            🔴 Gravar Novo GIF
+          </button>
+          <button type="button" class="btn-secondary" onclick="if(window.GifRecorder) window.GifRecorder.closePreview()" style="margin: 0; padding: 12px 20px;">
+            Voltar ao Jogo [Esc]
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory Screen Overlay -->
+    <div id="screen-victory" class="screen-overlay">
+      <div class="modal-content">
+        <span class="status-icon">🏆</span>
+        <h2 class="victory-title">Masmorra Conquistada!</h2>
+        <p class="game-subtitle">Você derrotou as criaturas profanas e escapou pelo Portal Ancestral!</p>
+        <div id="victory-stats" class="stats-summary"></div>
+        <button class="btn-fantasy btn-restart">
+          <span>👑 Jogar Novamente</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js Engine (Local bundle with fallback) -->
+  <script src="js/three.min.js"></script>
+  <script>
+    if (typeof THREE === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+    }
+  </script>
+
+  <!-- Game Scripts in dependency order -->
+  <script src="js/textures.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/dungeon.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/inventory.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/gif_recorder.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

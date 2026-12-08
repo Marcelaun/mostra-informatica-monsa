@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/thalita-game/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Vampire Diaries: Shadows of Mystic Falls 3D</title>
+    <meta name="description" content="Um jogo 3D imersivo ambientado em Mystic Falls de The Vampire Diaries com Three.js. Jogue como Damon, Stefan ou Katherine, use super velocidade e explore a Torre do Relógio.">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 3D Canvas Container -->
+    <div id="canvas-container">
+        <canvas id="three-canvas"></canvas>
+    </div>
+
+    <!-- Screen Post-Processing & Damage Overlays -->
+    <div id="screen-effects">
+        <div id="vampire-vision-overlay"></div>
+        <div id="damage-flash"></div>
+        <div id="vervain-flash"></div>
+        <div id="speed-lines"></div>
+    </div>
+
+    <!-- In-Game HUD -->
+    <div id="hud-overlay">
+        <!-- Top Bar -->
+        <div class="hud-top">
+            <!-- Player Status Card -->
+            <div class="player-card">
+                <div class="avatar-wrapper">
+                    <img id="hud-avatar" src="assets/damon.jpg" alt="Vampiro" class="avatar-img">
+                    <div class="daylight-ring-badge" title="Anel da Luz do Dia (Lápis-lazúli)">💍</div>
+                </div>
+                <div class="player-info">
+                    <div class="player-name-row">
+                        <span id="hud-player-name" class="player-name">Damon Salvatore</span>
+                        <span id="hud-player-class" class="player-class">Vampiro • 1864</span>
+                    </div>
+                    <!-- Health Bar -->
+                    <div class="bar-container">
+                        <div class="bar-label-row">
+                            <span style="color: #f87171;">Vitalidade</span>
+                            <span id="health-val" style="color: #f87171;">100%</span>
+                        </div>
+                        <div class="bar-track">
+                            <div id="health-bar-fill" class="bar-fill health-fill"></div>
+                        </div>
+                    </div>
+                    <!-- Blood Bar -->
+                    <div class="bar-container">
+                        <div class="bar-label-row">
+                            <span style="color: #ef4444;">Sede de Sangue</span>
+                            <span id="blood-val" style="color: #ef4444;">100%</span>
+                        </div>
+                        <div class="bar-track">
+                            <div id="blood-bar-fill" class="bar-fill blood-fill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Compass -->
+            <div class="hud-compass-container">
+                <div class="compass-center-marker"></div>
+                <div id="compass-tape" class="compass-tape">N • 0°</div>
+                <div class="location-tag">Mystic Falls • Praça Central</div>
+            </div>
+
+            <!-- Minimap -->
+            <div class="minimap-wrapper">
+                <canvas id="minimap-canvas" width="130" height="130"></canvas>
+                <div class="minimap-center-vampire"></div>
+            </div>
+        </div>
+
+        <!-- Quest Card (Left Center) -->
+        <div class="quest-panel">
+            <div class="quest-header">
+                <span>🩸 MISSÃO ATUAL:</span>
+                <span id="quest-act-label">ATO 1</span>
+            </div>
+            <div id="quest-title" class="quest-title">Despertar em Mystic Falls</div>
+            <div id="quest-desc" class="quest-desc">Teste seus poderes sobrenaturais. Use o Vampire Speed [SHIFT] e os Sentidos de Vampiro [V].</div>
+            <div id="quest-progress" class="quest-progress-tag">0 / 2</div>
+        </div>
+
+        <!-- Center Crosshair & Interact Prompt -->
+        <div class="hud-center">
+            <div id="crosshair" class="crosshair"></div>
+            <div id="interact-prompt" class="interact-prompt">Pressione [E] para Interagir</div>
+        </div>
+
+        <!-- Bottom Ability Bar & Controls Hints -->
+        <div class="hud-bottom">
+            <div class="ability-hotbar">
+                <div id="slot-dash" class="ability-slot" title="Vampire Speed Dash">
+                    <span class="ability-icon">⚡</span>
+                    <span class="ability-key">SHIFT</span>
+                    <span class="ability-label">Dash</span>
+                    <div id="dash-cd-overlay" class="cooldown-overlay"></div>
+                </div>
+                <div id="slot-vision" class="ability-slot" title="Sentidos de Vampiro (Visão de Sangue)">
+                    <span class="ability-icon">👁️</span>
+                    <span class="ability-key">V</span>
+                    <span class="ability-label">Visão</span>
+                </div>
+                <div id="slot-interact" class="ability-slot" title="Alimentar / Interagir">
+                    <span class="ability-icon">🩸</span>
+                    <span class="ability-key">E</span>
+                    <span class="ability-label">Alimentar</span>
+                </div>
+                <div id="slot-attack" class="ability-slot" title="Golpe Sobrenatural">
+                    <span class="ability-icon">⚔️</span>
+                    <span class="ability-key">CLICK</span>
+                    <span class="ability-label">Atacar</span>
+                </div>
+                <div id="slot-jump" class="ability-slot" title="Super Salto Vampírico">
+                    <span class="ability-icon">🦅</span>
+                    <span class="ability-key">ESPAÇO</span>
+                    <span class="ability-label">Salto</span>
+                </div>
+                <div id="slot-cam" class="ability-slot" title="Alternar Câmera 1ª / 3ª Pessoa">
+                    <span class="ability-icon">🎥</span>
+                    <span class="ability-key">C</span>
+                    <span class="ability-label">Câmera</span>
+                </div>
+            </div>
+
+            <div class="controls-hint-bar">
+                <div class="hint-chip"><span class="hint-key">WASD</span> Mover</div>
+                <div class="hint-chip"><span class="hint-key">MOUSE</span> Olhar ao redor</div>
+                <div class="hint-chip"><span class="hint-key">SHIFT</span> Super Velocidade</div>
+                <div class="hint-chip"><span class="hint-key">ESPAÇO</span> Super Salto</div>
+                <div class="hint-chip"><span class="hint-key">V</span> Visão Vampírica</div>
+                <div class="hint-chip"><span class="hint-key">CLICK</span> Combate</div>
+                <div class="hint-chip"><span class="hint-key">M</span> Áudio On/Off</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cinematic Start Screen & Character Selection Modal -->
+    <div id="start-screen">
+        <div class="start-backdrop-filter"></div>
+        <div class="start-content-card">
+            <div class="game-title-header">
+                <div class="sub-title">Mystic Falls • Virgínia</div>
+                <h1 class="main-title">THE VAMPIRE DIARIES</h1>
+                <p class="tagline">"Por mais de um século eu vivi em segredo... até agora."</p>
+            </div>
+
+            <!-- Character Select Grid -->
+            <div class="character-selection-grid">
+                <!-- Damon Salvatore -->
+                <div id="card-damon" class="character-card selected" onclick="chooseChar('damon')">
+                    <div class="char-img-container">
+                        <img src="assets/damon.jpg" alt="Damon Salvatore" class="char-img">
+                    </div>
+                    <div class="char-details">
+                        <div class="char-name">Damon Salvatore</div>
+                        <div class="char-trait">Impulsivo & Letal</div>
+                        <div class="char-stats">
+                            <div class="stat-row">
+                                <span>Velocidade de Dash</span>
+                                <div class="stat-bar"><div class="stat-value" style="width: 90%;"></div></div>
+                            </div>
+                            <div class="stat-row">
+                                <span>Poder de Ataque</span>
+                                <div class="stat-bar"><div class="stat-value" style="width: 95%;"></div></div>
+                            </div>
+                            <div class="stat-row">
+                                <span>Sede de Sangue</span>
+                                <div class="stat-bar"><div class="stat-value" style="width: 85%;"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stefan Salvatore -->
+                <div id="card-stefan" class="character-card" onclick="chooseChar('stefan')">
+                    <div class="char-img-container">
+                        <img src="assets/stefan.jpg" alt="Stefan Salvatore" class="char-img">
+                    </div>
+                    <div class="char-details">
+                        <div class="char-name">Stefan Salvatore</div>
+                        <div class="char-trait">O Irmão Protetor</div>
+                        <div class="char-stats">
+                            <div class="stat-row">
+                                <span>Vitalidade Máxima</span>
+                                <div class="stat-bar"><div class="stat-value" style="width: 95%;"></div></div>
+                            </div>
+                            <div class="stat-row">
+                                <span>Autocontrole</span>
+                                <div class="stat-bar"><div class="stat-value" style="width: 90%;"></div></div>
+                            </div>
+                            <div class="stat-row">
+                                <span>Velocidade</span>
+                                <div class="stat-bar"><div class="stat-value" style="width: 80%;"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Katherine Pierce -->
+                <div id="card-katherine" class="character-card" onclick="chooseChar('katherine')">
+                    <div class="char-img-container">
+                        <img src="assets/katherine.jpg" alt="Katherine Pierce" class="char-img">
+                    </div>
+                    <div class="char-details">
+                        <div class="char-name">Katherine Pierce</div>
+                        <div class="char-trait">A Sobrevivente de 1864</div>
+                        <div class="char-stats">
+                            <div class="stat-row">
+                                <span>Velocidade Pura</span>
+                                <div class="stat-bar"><div class="stat-value" style="width: 100%;"></div></div>
+                            </div>
+                            <div class="stat-row">
+                                <span>Agilidade & Evasão</span>
+                                <div class="stat-bar"><div class="stat-value" style="width: 95%;"></div></div>
+                            </div>
+                            <div class="stat-row">
+                                <span>Recarga do Dash</span>
+                                <div class="stat-bar"><div class="stat-value" style="width: 90%;"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Start Actions -->
+            <div class="start-actions">
+                <button id="start-game-btn" class="start-btn" onclick="initAndStart()">
+                    ENTRAR EM MYSTIC FALLS 🩸
+                </button>
+                <div class="start-footer-notes">
+                    <span>🏰 Explore a Torre do Relógio, o Mystic Grill e a Cripta Salvatore</span>
+                    <span>⚡ Trilha sonora e efeitos sintetizados via Web Audio</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="lib/three.min.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/textures.js"></script>
+    <script src="js/world.js"></script>
+    <script src="js/characters.js"></script>
+    <script src="js/game.js"></script>
+
+    <script>
+        let selectedCharacter = 'damon';
+        let gameInstance = null;
+
+        function chooseChar(type) {
+            selectedCharacter = type;
+            document.querySelectorAll('.character-card').forEach(c => c.classList.remove('selected'));
+            const card = document.getElementById(`card-${type}`);
+            if (card) card.classList.add('selected');
+
+            // Update HUD preview
+            const hudAvatar = document.getElementById('hud-avatar');
+            const hudName = document.getElementById('hud-player-name');
+            const hudClass = document.getElementById('hud-player-class');
+
+            if (type === 'damon') {
+                hudAvatar.src = 'assets/damon.jpg';
+                hudName.textContent = 'Damon Salvatore';
+                hudClass.textContent = 'Vampiro • Impulsivo';
+            } else if (type === 'stefan') {
+                hudAvatar.src = 'assets/stefan.jpg';
+                hudName.textContent = 'Stefan Salvatore';
+                hudClass.textContent = 'Vampiro • Protetor';
+            } else {
+                hudAvatar.src = 'assets/katherine.jpg';
+                hudName.textContent = 'Katherine Pierce';
+                hudClass.textContent = 'Vampira • Sobrevivente';
+            }
+
+            if (gameInstance) {
+                gameInstance.selectCharacter(type);
+            }
+        }
+
+        function initAndStart() {
+            if (!gameInstance) {
+                gameInstance = new TVDGameEngine();
+                gameInstance.init();
+            }
+            gameInstance.selectCharacter(selectedCharacter);
+            gameInstance.startGame();
+        }
+
+        // Preload Three.js check
+        window.addEventListener('DOMContentLoaded', () => {
+            if (typeof THREE === 'undefined') {
+                console.warn('Three.js local not found, attempting CDN fallback...');
+                const cdnScript = document.createElement('script');
+                cdnScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+                cdnScript.onload = () => {
+                    console.log('Three.js loaded from CDN fallback.');
+                };
+                document.head.appendChild(cdnScript);
+            }
+        });
+    </script>
+</body>
+</html>

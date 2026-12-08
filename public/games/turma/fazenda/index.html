@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/fazenda/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Fazenda Vale Verde 3D - Jogo Aconchegante de Fazendinha</title>
+  <meta name="description" content="Um jogo 3D de fazenda relaxante e acolhedor estilo Harvest Moon e Animal Crossing. Cultive vegetais, cuide de animais fofos, ganhe moedas e explore a natureza!">
+
+  <!-- Google Fonts: Fredoka & Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Three.js Import Map -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- 3D Canvas Canvas Container -->
+  <div id="game-canvas-container"></div>
+
+  <!-- Ambient Sky / Day-Night Vignette FX -->
+  <div id="ambient-overlay"></div>
+
+  <!-- In-Game Notifications Banner -->
+  <div id="toast-container"></div>
+
+  <!-- HUD Overlay -->
+  <div id="hud">
+    <!-- Top Left Status Card -->
+    <div class="hud-card farm-status-card">
+      <div class="farm-avatar">🌾</div>
+      <div class="farm-details">
+        <div class="farm-name">Vale Verde</div>
+        <div class="farm-season-row">
+          <span class="day-badge" id="hud-day">Dia 1</span>
+          <span class="season-badge" id="hud-season">Primavera</span>
+        </div>
+      </div>
+      <div class="gold-box" title="Suas Moedas de Ouro">
+        <span class="coin-icon">🪙</span>
+        <span class="gold-amount" id="hud-gold">100</span>
+      </div>
+    </div>
+
+    <!-- Top Center Clock & Weather -->
+    <div class="hud-card clock-card">
+      <div class="clock-icon" id="clock-icon">☀️</div>
+      <div class="clock-time" id="hud-time">08:00</div>
+      <div class="clock-period" id="hud-period">Manhã</div>
+    </div>
+
+    <!-- Cozy Quest / Objective Banner -->
+    <div class="hud-card quest-banner" id="quest-banner">
+      <span class="quest-star">⭐</span>
+      <div class="quest-info">
+        <span class="quest-label">OBJETIVO:</span>
+        <span class="quest-text" id="quest-text">Colha as 2 cenouras maduras na horta com a Cesta [5] ou clique nelas!</span>
+      </div>
+    </div>
+
+    <!-- Top Right Quick Actions -->
+    <div class="hud-top-right">
+      <button class="icon-btn" id="btn-sleep" title="Dormir e passar a noite (Acelera o crescimento das plantas)">
+        <span>🛏️</span>
+        <label>Dormir</label>
+      </button>
+      <button class="icon-btn" id="btn-shop" title="Loja da Fazenda (Comprar sementes e melhorias)">
+        <span>🏪</span>
+        <label>Loja</label>
+      </button>
+      <button class="icon-btn" id="btn-inventory" title="Inventário & Silo (Ver e vender colheita)">
+        <span>🎒</span>
+        <label>Mochila</label>
+      </button>
+      <button class="icon-btn" id="btn-audio" title="Música e Sons (Ligar/Desligar)">
+        <span id="audio-icon">🎵</span>
+      </button>
+      <button class="icon-btn" id="btn-camera" title="Alternar Câmera (Isométrica / Terceira Pessoa)">
+        <span id="camera-icon">🎥</span>
+      </button>
+      <button class="icon-btn" id="btn-help" title="Instruções e Controles">
+        <span>❓</span>
+      </button>
+      <a href="../index.html" class="icon-btn switch-game-btn" title="Voltar ao jogo Mystic Falls">
+        <span>🦇</span>
+        <label>Mystic Falls</label>
+      </a>
+    </div>
+
+    <!-- Center Contextual Interaction Banner -->
+    <div id="action-prompt" class="action-prompt hidden">
+      <div class="prompt-key-badge" id="prompt-key">E</div>
+      <div class="prompt-content">
+        <span class="prompt-action" id="prompt-action">Interagir</span>
+        <span class="prompt-hint" id="prompt-hint">Clique ou aperte E</span>
+      </div>
+    </div>
+
+    <!-- Bottom Center Tools Hotbar -->
+    <div class="hotbar-container">
+      <div class="hotbar" id="hotbar">
+        <div class="hotbar-slot active" data-tool="hand" data-index="1">
+          <span class="slot-num">1</span>
+          <span class="slot-icon">🖐️</span>
+          <span class="slot-name">Mão</span>
+        </div>
+        <div class="hotbar-slot" data-tool="hoe" data-index="2">
+          <span class="slot-num">2</span>
+          <span class="slot-icon">⛏️</span>
+          <span class="slot-name">Enxada</span>
+        </div>
+        <div class="hotbar-slot" data-tool="seeds" data-index="3">
+          <span class="slot-num">3</span>
+          <span class="slot-icon">🌱</span>
+          <span class="slot-name">Sementes</span>
+          <span class="slot-badge" id="seed-badge">Cenoura (10)</span>
+        </div>
+        <div class="hotbar-slot" data-tool="watering-can" data-index="4">
+          <span class="slot-num">4</span>
+          <span class="slot-icon">🚿</span>
+          <span class="slot-name">Regador</span>
+          <div class="water-level-bar" title="Nível de Água">
+            <div class="water-level-fill" id="water-fill" style="width: 100%;"></div>
+          </div>
+        </div>
+        <div class="hotbar-slot" data-tool="basket" data-index="5">
+          <span class="slot-num">5</span>
+          <span class="slot-icon">🧺</span>
+          <span class="slot-name">Colheita</span>
+        </div>
+      </div>
+      <div class="seed-selector" id="seed-selector">
+        <div class="seed-pill active" data-crop="carrot">🥕 Cenoura (<span id="count-carrot">10</span>)</div>
+        <div class="seed-pill" data-crop="strawberry">🍓 Morango (<span id="count-strawberry">5</span>)</div>
+        <div class="seed-pill" data-crop="corn">🌽 Milho (<span id="count-corn">4</span>)</div>
+        <div class="seed-pill" data-crop="pumpkin">🎃 Abóbora (<span id="count-pumpkin">3</span>)</div>
+        <div class="seed-pill" data-crop="sunflower">🌻 Girassol (<span id="count-sunflower">2</span>)</div>
+      </div>
+    </div>
+
+    <!-- On-Screen Movement D-Pad (Para jogar clicando com mouse ou tocando) -->
+    <div class="onscreen-dpad" id="onscreen-dpad">
+      <button class="dpad-btn dpad-up" id="dpad-up" title="Andar para Frente (W)">▲</button>
+      <div class="dpad-row">
+        <button class="dpad-btn dpad-left" id="dpad-left" title="Andar para a Esquerda (A)">◀</button>
+        <button class="dpad-btn dpad-center" id="dpad-action" title="Interagir / Usar Ferramenta (E)">E</button>
+        <button class="dpad-btn dpad-right" id="dpad-right" title="Andar para a Direita (D)">▶</button>
+      </div>
+      <button class="dpad-btn dpad-down" id="dpad-down" title="Andar para Trás (S)">▼</button>
+    </div>
+  </div>
+
+  <!-- Modal: Boas-Vindas e Início Rápido -->
+  <div id="welcome-modal" class="modal-backdrop">
+    <div class="modal-card welcome-card">
+      <div class="welcome-header">
+        <span class="welcome-badge">🌾 BEM-VINDO!</span>
+        <h2>Fazenda Vale Verde 3D</h2>
+        <p class="welcome-subtitle">Sua vida aconchegante no campo começou!</p>
+      </div>
+      <div class="welcome-body">
+        <div class="welcome-banner-box">
+          <img src="assets/banner.jpg" alt="Fazenda Vale Verde" class="welcome-banner-img">
+        </div>
+        <div class="welcome-tips-grid">
+          <div class="welcome-tip">
+            <span class="tip-icon">🖱️</span>
+            <div>
+              <strong>Como Andar:</strong>
+              <p>Basta <strong>clicar no chão</strong> para andar até lá, ou usar as teclas <strong>W, A, S, D</strong> ou os botões na tela.</p>
+            </div>
+          </div>
+          <div class="welcome-tip">
+            <span class="tip-icon">🥕</span>
+            <div>
+              <strong>Horta Inicial:</strong>
+              <p>Já deixamos <strong>2 cenouras maduras</strong> na sua horta! Use a <strong>Cesta [5]</strong> para colhê-las agora mesmo!</p>
+            </div>
+          </div>
+          <div class="welcome-tip">
+            <span class="tip-icon">🐮</span>
+            <div>
+              <strong>Animais e Vendas:</strong>
+              <p>Acaricie a Vaquinha Mimosa e as Galinhas. Depois venda tudo na <strong>Caixa de Vendas</strong> ou Mochila!</p>
+            </div>
+          </div>
+        </div>
+        <button id="btn-start-playing" class="start-playing-btn">🚜 Começar a Jogar Agora!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Loja da Fazenda -->
+  <div id="shop-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <span class="modal-icon">🏪</span>
+          <h2>Empório do Seu Zé</h2>
+        </div>
+        <button class="modal-close" data-close="shop-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc">Compre sementes férteis e insumos para expandir sua fazendinha!</p>
+        <div class="shop-grid" id="shop-items-grid">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Mochila / Inventário e Venda -->
+  <div id="inventory-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <span class="modal-icon">🎒</span>
+          <h2>Mochila & Silo</h2>
+        </div>
+        <button class="modal-close" data-close="inventory-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="inventory-summary-row">
+          <span>Itens colhidos prontos para venda ou armazenamento:</span>
+          <button id="btn-sell-all" class="sell-all-btn">💰 Vender Tudo (<span id="sell-all-total">0</span>G)</button>
+        </div>
+        <div class="inventory-grid" id="inventory-items-grid">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Guia e Instruções -->
+  <div id="help-modal" class="modal-backdrop hidden">
+    <div class="modal-card help-card">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <span class="modal-icon">📖</span>
+          <h2>Como Jogar na Fazenda Vale Verde</h2>
+        </div>
+        <button class="modal-close" data-close="help-modal">&times;</button>
+      </div>
+      <div class="modal-body help-body">
+        <div class="help-banner">
+          <img src="assets/banner.jpg" alt="Fazenda Vale Verde" class="help-banner-img">
+        </div>
+        <div class="help-columns">
+          <div class="help-col">
+            <h3>🌱 Como Cultivar</h3>
+            <ol>
+              <li><strong>Arar a terra:</strong> Selecione a <em>Enxada [2]</em> e use [E] ou Botão Esquerdo do Mouse em uma área de grama/canteiro.</li>
+              <li><strong>Plantar:</strong> Selecione <em>Sementes [3]</em>, escolha a semente na barra e plante na terra arada.</li>
+              <li><strong>Regar:</strong> Selecione o <em>Regador [4]</em> e molhe a planta diariamente. A terra ficará escura.</li>
+              <li><strong>Colher:</strong> Quando a fruta/legume estiver reluzindo, use a <em>Cesta [5]</em> para colher!</li>
+              <li><strong>Vender:</strong> Abra a <em>Mochila</em> ou clique na Caixa de Vendas do celeiro para receber Moedas de Ouro.</li>
+            </ol>
+          </div>
+          <div class="help-col">
+            <h3>🐮 Cuidar dos Animais</h3>
+            <ul>
+              <li><strong>Acariciar:</strong> Com a <em>Mão [1]</em>, chegue perto das Galinhas, Ovelhas ou Vaquinha e aperte [E] para receber corações ❤️ e carinho!</li>
+              <li><strong>Coleta:</strong> As galinhas botam ovos frescos 🥚 pelo cercado e a vaquinha produz leite 🥛!</li>
+              <li><strong>Ciclo Dia/Noite:</strong> À noite, volte para a casa e aperte <em>Dormir 🛏️</em> para renovar as energias e fazer suas plantações crescerem!</li>
+            </ul>
+            <div class="controls-list">
+              <h3>⌨️ Teclas de Atalho</h3>
+              <p><strong>WASD / Setas:</strong> Andar | <strong>Shift:</strong> Correr</p>
+              <p><strong>E ou Espaço / Clique:</strong> Usar ferramenta / Interagir</p>
+              <p><strong>1, 2, 3, 4, 5:</strong> Trocar Ferramenta</p>
+              <p><strong>Botão Direito + Mover:</strong> Girar câmera</p>
+              <p><strong>Scroll do Mouse:</strong> Zoom da Câmera</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sleep Fade Transition Screen -->
+  <div id="sleep-screen" class="sleep-screen">
+    <div class="rooster-crow">
+      <span class="rooster-icon">🐓</span>
+      <h2 id="sleep-message">Bom dia, fazendeiro!</h2>
+      <p id="sleep-submessage">Um novo dia ensolarado raiou na Fazenda Vale Verde.</p>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

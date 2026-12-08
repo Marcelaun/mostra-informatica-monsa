@@ -1,0 +1,692 @@
+/* ==========================================================================
+   Free Fire 3D - Battle Royale Bermuda Stylesheet
+   Design tático fiel ao Free Fire: amarelo ouro, preto carbono, neon cyan
+   ========================================================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    user-select: none;
+    font-family: 'Segoe UI', Impact, Arial, sans-serif;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: #000;
+}
+
+#game-container {
+    width: 100vw;
+    height: 100vh;
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+}
+
+/* Camada da Interface do Jogo (HUD) */
+#hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* Efeito de Flash de Dano e Gás */
+#damage-flash {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, transparent 40%, rgba(255, 0, 0, 0.75) 100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.1s ease;
+    z-index: 15;
+}
+
+#gas-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, transparent 45%, rgba(0, 229, 255, 0.4) 80%, rgba(138, 43, 226, 0.6) 100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 14;
+}
+
+/* Radar / Minimap Bermuda */
+#minimap-wrapper {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    border: 3px solid #ffcc00;
+    box-shadow: 0 0 15px rgba(255, 204, 0, 0.4), inset 0 0 10px rgba(0, 0, 0, 0.6);
+    background: rgba(18, 18, 20, 0.7);
+    overflow: hidden;
+}
+
+#minimap-canvas {
+    width: 100%;
+    height: 100%;
+}
+
+/* Status do Topo: VIVOS e ABATES */
+#top-status {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 15px;
+    background: linear-gradient(180deg, rgba(30, 30, 35, 0.95), rgba(15, 15, 18, 0.85));
+    padding: 8px 24px;
+    border-radius: 8px;
+    border-bottom: 3px solid #ffcc00;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+
+.status-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 900;
+    font-style: italic;
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+#alive-count {
+    color: #ffd600;
+    text-shadow: 0 0 8px rgba(255, 214, 0, 0.6);
+}
+
+#kill-count {
+    color: #ff1744;
+    text-shadow: 0 0 8px rgba(255, 23, 68, 0.6);
+}
+
+/* Feed de Eliminações (Kill Feed) */
+#kill-feed {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 320px;
+}
+
+.kill-row {
+    background: rgba(20, 20, 24, 0.85);
+    border-left: 4px solid #757575;
+    padding: 6px 12px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #eee;
+    animation: slideIn 0.3s ease-out;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.kill-row.player-kill {
+    border-left-color: #ff1744;
+    background: rgba(183, 28, 28, 0.85);
+    color: #fff;
+    font-size: 14px;
+}
+
+.kill-row.alerta {
+    border-left-color: #00e5ff;
+    color: #00e5ff;
+}
+
+@keyframes slideIn {
+    from { transform: translateX(50px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+}
+
+/* Mira Crosshair Central */
+#crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 28px;
+    height: 28px;
+}
+
+.ch-dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 4px;
+    height: 4px;
+    background-color: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 4px #000;
+}
+
+.ch-line {
+    position: absolute;
+    background: #ffffff;
+    box-shadow: 0 0 2px #000;
+}
+
+.ch-top { width: 2px; height: 7px; top: 0; left: 13px; }
+.ch-bottom { width: 2px; height: 7px; bottom: 0; left: 13px; }
+.ch-left { width: 7px; height: 2px; left: 0; top: 13px; }
+.ch-right { width: 7px; height: 2px; right: 0; top: 13px; }
+
+/* Hitmarker (Indicador de Acerto) */
+#hit-marker {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 24px;
+    height: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.05s ease;
+}
+
+#hit-marker.active {
+    opacity: 1;
+}
+
+#hit-marker::before, #hit-marker::after {
+    content: '';
+    position: absolute;
+    background: #ffeb3b;
+}
+
+#hit-marker.headshot::before, #hit-marker.headshot::after {
+    background: #ff1744;
+    box-shadow: 0 0 6px #ff1744;
+}
+
+#hit-marker::before {
+    top: 11px; left: 2px; width: 20px; height: 2px;
+    transform: rotate(45deg);
+}
+
+#hit-marker::after {
+    top: 11px; left: 2px; width: 20px; height: 2px;
+    transform: rotate(-45deg);
+}
+
+/* Mira Telescópica de Sniper (AWM Scope) */
+#sniper-scope {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: none;
+    background: radial-gradient(circle at center, transparent 32%, #000000 35%);
+    z-index: 12;
+}
+
+#sniper-scope.active {
+    display: block;
+}
+
+.scope-crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 320px;
+    height: 320px;
+    border: 2px solid rgba(0, 229, 255, 0.4);
+    border-radius: 50%;
+}
+
+.scope-line-h {
+    position: absolute;
+    top: 50%;
+    left: -50vw;
+    width: 200vw;
+    height: 1px;
+    background: rgba(255, 23, 68, 0.7);
+}
+
+.scope-line-v {
+    position: absolute;
+    left: 50%;
+    top: -50vh;
+    width: 1px;
+    height: 200vh;
+    background: rgba(255, 23, 68, 0.7);
+}
+
+/* Números de Dano Flutuantes Estilo Free Fire */
+.damage-number {
+    position: absolute;
+    font-size: 26px;
+    font-weight: 900;
+    font-style: italic;
+    transform: translate(-50%, -50%);
+    animation: floatUp 0.75s ease-out forwards;
+    pointer-events: none;
+    text-shadow: 2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000;
+    z-index: 20;
+}
+
+.damage-number.body {
+    color: #ffeb3b; /* Amarelo no corpo */
+}
+
+.damage-number.headshot {
+    color: #ff1744; /* Vermelho no CAPA! */
+    font-size: 38px;
+    text-shadow: 0 0 10px #ff1744, 2px 2px 0 #000;
+}
+
+@keyframes floatUp {
+    0% { opacity: 1; transform: translate(-50%, 0) scale(1.2); }
+    50% { transform: translate(-50%, -35px) scale(1.0); }
+    100% { opacity: 0; transform: translate(-50%, -60px) scale(0.8); }
+}
+
+/* Notificação de Loot */
+#loot-notification {
+    position: absolute;
+    top: 70%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(20, 20, 24, 0.85);
+    border: 2px solid #ffcc00;
+    padding: 8px 24px;
+    border-radius: 20px;
+    color: #ffcc00;
+    font-size: 16px;
+    font-weight: bold;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    box-shadow: 0 0 15px rgba(255, 204, 0, 0.4);
+}
+
+#loot-notification.show {
+    opacity: 1;
+}
+
+/* Barra de Vida e Colete (Inferior Central) */
+#player-stats {
+    position: absolute;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 320px;
+}
+
+.stat-bar-container {
+    width: 100%;
+    height: 16px;
+    background: rgba(20, 20, 24, 0.8);
+    border: 2px solid #444;
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+}
+
+.stat-bar-container.hp-container {
+    height: 22px;
+    border-color: #666;
+}
+
+#hp-bar {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #ff9800, #4caf50);
+    transition: width 0.15s ease;
+}
+
+#armor-bar {
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, #0288d1, #00e5ff);
+    transition: width 0.15s ease;
+}
+
+#hp-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 14px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 1px 1px 2px #000;
+}
+
+/* Habilidades Rápidas (Gel e Kit) */
+#quick-slots {
+    position: absolute;
+    bottom: 30px;
+    left: 30px;
+    display: flex;
+    gap: 16px;
+}
+
+.slot-box {
+    width: 65px;
+    height: 65px;
+    background: rgba(20, 20, 25, 0.85);
+    border: 2px solid #555;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+}
+
+.slot-icon {
+    font-size: 24px;
+}
+
+.slot-badge {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    background: #ffcc00;
+    color: #000;
+    font-size: 12px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 12px;
+}
+
+.slot-key {
+    position: absolute;
+    bottom: 2px;
+    font-size: 10px;
+    color: #aaa;
+    font-weight: bold;
+}
+
+/* Painel da Arma Atual (Inferior Direito) */
+#weapon-panel {
+    position: absolute;
+    bottom: 30px;
+    right: 30px;
+    background: linear-gradient(135deg, rgba(30, 30, 35, 0.9), rgba(15, 15, 18, 0.95));
+    border: 2px solid #ffcc00;
+    border-radius: 12px;
+    padding: 12px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    box-shadow: 0 0 15px rgba(255, 204, 0, 0.2);
+}
+
+#weapon-name {
+    font-size: 22px;
+    font-weight: 900;
+    font-style: italic;
+    color: #ffd600;
+    letter-spacing: 1px;
+}
+
+#ammo-display {
+    font-size: 26px;
+    font-weight: 900;
+    color: #fff;
+}
+
+#ammo-display.low-ammo {
+    color: #ff1744;
+    animation: pulseRed 0.6s infinite alternate;
+}
+
+@keyframes pulseRed {
+    from { transform: scale(1); }
+    to { transform: scale(1.1); }
+}
+
+#weapon-slots-hint {
+    font-size: 11px;
+    color: #888;
+    margin-top: 4px;
+}
+
+/* Telas de Fim de Jogo e Menu Inicial */
+.modal-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.82);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Tela BOOYAH! Vitória */
+#booyah-screen {
+    background: radial-gradient(circle, rgba(255, 204, 0, 0.2) 0%, rgba(0, 0, 0, 0.95) 75%);
+}
+
+.booyah-title {
+    font-size: 80px;
+    font-weight: 900;
+    font-style: italic;
+    color: #ffd600;
+    text-shadow: 0 0 25px #ffd600, 4px 4px 0 #d50000;
+    letter-spacing: 4px;
+    animation: booyahPop 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes booyahPop {
+    0% { transform: scale(0.3); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.stats-card {
+    background: rgba(20, 20, 25, 0.9);
+    border: 2px solid #ffd600;
+    border-radius: 12px;
+    padding: 20px 40px;
+    margin: 25px 0;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.8);
+}
+
+.stat-highlight {
+    font-size: 24px;
+    font-weight: bold;
+    color: #fff;
+    margin: 6px 0;
+}
+
+.btn-primary {
+    background: linear-gradient(180deg, #ffd600, #ff9100);
+    border: none;
+    color: #000;
+    font-size: 20px;
+    font-weight: 900;
+    font-style: italic;
+    padding: 14px 45px;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(255, 214, 0, 0.5);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    text-transform: uppercase;
+}
+
+.btn-primary:hover {
+    transform: scale(1.05);
+    box-shadow: 0 6px 22px rgba(255, 214, 0, 0.8);
+}
+
+/* Tela de Derrota */
+.defeat-title {
+    font-size: 60px;
+    font-weight: 900;
+    color: #ff1744;
+    text-shadow: 0 0 20px #ff1744;
+    font-style: italic;
+}
+
+/* Tela Inicial de Boas-Vindas */
+#start-screen {
+    opacity: 1;
+    pointer-events: auto;
+    background: radial-gradient(circle, rgba(20, 30, 48, 0.85) 0%, #0d1117 100%);
+}
+
+#start-screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.game-logo {
+    font-size: 64px;
+    font-weight: 900;
+    font-style: italic;
+    color: #ffd600;
+    text-shadow: 0 0 20px #ffd600, 3px 3px 0 #b71c1c;
+    letter-spacing: 2px;
+}
+
+.game-sub {
+    font-size: 20px;
+    color: #00e5ff;
+    font-weight: bold;
+    letter-spacing: 3px;
+    margin-bottom: 25px;
+}
+
+.instructions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px 24px;
+    background: rgba(15, 20, 28, 0.85);
+    padding: 20px 30px;
+    border-radius: 12px;
+    border: 1px solid #30363d;
+    margin-bottom: 30px;
+    color: #c9d1d9;
+    font-size: 14px;
+}
+
+.inst-key {
+    background: #21262d;
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid #484f58;
+    color: #ffd600;
+    font-weight: bold;
+    margin-right: 8px;
+}
+
+/* Controles Touch Mobile */
+#touch-controls {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 50;
+}
+
+@media (pointer: coarse) {
+    #touch-controls {
+        display: block;
+    }
+}
+
+#touch-joystick-zone {
+    position: absolute;
+    bottom: 40px;
+    left: 40px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    pointer-events: auto;
+}
+
+#touch-joystick-knob {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 50px;
+    height: 50px;
+    margin: -25px 0 0 -25px;
+    border-radius: 50%;
+    background: rgba(255, 214, 0, 0.7);
+    box-shadow: 0 0 10px rgba(255, 214, 0, 0.5);
+}
+
+#touch-actions {
+    position: absolute;
+    bottom: 30px;
+    right: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    width: 180px;
+    gap: 12px;
+    pointer-events: auto;
+}
+
+.touch-btn {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(30, 30, 35, 0.85);
+    border: 2px solid #ffd600;
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+}
+
+.touch-btn.shoot-btn {
+    width: 72px;
+    height: 72px;
+    background: linear-gradient(135deg, #ff1744, #b71c1c);
+    border-color: #ff5252;
+    font-size: 30px;
+}

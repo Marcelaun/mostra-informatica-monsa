@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/isa-game-maquiag-em/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Isa Glam Studio - Jogo de Maquiagem Fashion</title>
+    <meta name="description" content="Crie makes deslumbrantes no Isa Glam Studio. Personalize pele, sombras glam, batons com gloss, penteados e joias de luxo direto no seu navegador.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💄</text></svg>">
+</head>
+<body>
+    <!-- Top Header -->
+    <header class="app-header">
+        <div class="brand-wrapper">
+            <div class="brand-logo-sparkle">✨</div>
+            <div>
+                <h1 class="brand-title">Isa Glam Studio</h1>
+                <span class="brand-tag">Luxury Makeover Salon</span>
+            </div>
+        </div>
+
+        <div class="header-actions">
+            <button id="btn-before-after" class="action-btn" title="Comparar antes e depois">
+                <span>🪄</span> <span>Antes / Depois</span>
+            </button>
+            <button id="btn-randomize" class="action-btn" title="Gerar um look glam aleatório de inspiração">
+                <span>🎲</span> <span>Inspiração</span>
+            </button>
+            <button id="btn-clear-makeup" class="action-btn" title="Remover maquiagem">
+                <span>🧼</span> <span>Limpar Make</span>
+            </button>
+            <button id="btn-toggle-sound" class="action-btn active" title="Ligar ou desligar efeitos sonoros">
+                <span id="sound-icon">🔊</span> <span id="sound-label">Som: Ligado</span>
+            </button>
+            <button id="btn-take-photo" class="action-btn btn-primary" title="Tirar foto e salvar sua criação">
+                <span>📸</span> <span>Salvar Foto</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Studio Area -->
+    <main class="studio-main">
+        <!-- Espelho do Camarim VIP -->
+        <section class="mirror-section">
+            <div class="mirror-frame">
+                <div class="mirror-glass">
+                    <div id="character-container">
+                        <!-- O SVG da modelo é injetado dinamicamente aqui -->
+                    </div>
+                    <div id="camera-flash" class="camera-flash"></div>
+                </div>
+            </div>
+
+            <div class="mirror-controls">
+                <span style="font-size: 12px; color: var(--text-muted); margin-right: 4px;">Foco:</span>
+                <button class="zoom-btn active" data-zoom="full">Rosto Completo</button>
+                <button class="zoom-btn" data-zoom="eyes">Olhos &amp; Sombras</button>
+                <button class="zoom-btn" data-zoom="lips">Lábios &amp; Batom</button>
+                <button id="btn-toggle-model" class="zoom-btn model-toggle active" title="Alternar entre modelo real e ilustrada">📷 Modelo: Real</button>
+            </div>
+        </section>
+
+        <!-- Painel de Maquiagem e Estilização -->
+        <section class="toolbox-section">
+            <div class="category-tabs-wrapper">
+                <div id="category-tabs" class="category-tabs">
+                    <!-- Abas geradas pelo JavaScript -->
+                </div>
+            </div>
+
+            <div id="tool-content" class="tool-content">
+                <!-- Conteúdo da categoria ativa inserido pelo JavaScript -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal de Revelação da Foto -->
+    <div id="photo-modal" class="photo-modal-overlay">
+        <div class="photo-card-preview">
+            <h2 class="photo-card-title">Sua Criação Glam! ✨</h2>
+            <div class="photo-card-img-wrapper">
+                <img id="photo-preview-img" alt="Criação Isa Glam Studio" src="">
+            </div>
+            <div class="photo-modal-actions">
+                <button id="btn-download-photo" class="action-btn btn-primary">
+                    <span>⬇️</span> <span>Baixar Imagem (PNG)</span>
+                </button>
+                <button id="btn-close-modal" class="action-btn">
+                    <span>Voltar ao Estúdio</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="glam-toast" class="glam-toast">
+        <span id="toast-icon">✨</span>
+        <span id="toast-message">Item aplicado com sucesso!</span>
+    </div>
+
+    <!-- Scripts do Jogo -->
+    <script src="audio.js"></script>
+    <script src="character.js"></script>
+    <script src="modelo_real.js"></script>
+    <script src="real_model.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

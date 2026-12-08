@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/kamilly-game/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Neon Edge: Kamilly - Jogo de ação cyberpunk e sobrevivência contra hordas de alta intensidade. Melhore armas de plasma, derrote chefes colossais e sobreviva no submundo neon.">
+  <title>Neon Edge: Kamilly - Sobrevivência Cyberpunk</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚔️</text></svg>">
+</head>
+<body>
+
+  <div id="game-container">
+    <!-- Game Canvas -->
+    <canvas id="game-canvas"></canvas>
+    <div class="crt-overlay"></div>
+
+    <!-- Overdrive Alert Banner -->
+    <div id="overdrive-banner">🔥 OVERDRIVE ATIVADO! POTÊNCIA MÁXIMA 🔥</div>
+
+    <!-- HUD Overlay -->
+    <div id="hud" class="hidden">
+      <!-- Top HUD: XP bar & stats -->
+      <div class="hud-top">
+        <div class="xp-container">
+          <span id="level-val" class="level-badge">NVL 1</span>
+          <div class="xp-bar-outer">
+            <div id="xp-bar-inner" class="xp-bar-inner"></div>
+          </div>
+          <span id="xp-text" class="xp-text">0 / 50 XP</span>
+        </div>
+
+        <div class="hud-stats-row">
+          <div class="stat-item timer-display" id="timer-val">00:00</div>
+          
+          <div class="stat-item kill-count">
+            <span>💀</span>
+            <span id="kill-val">0</span>
+            <span style="font-size: 0.75rem; color: #8892b0; margin-left: 4px;">ABATES</span>
+          </div>
+
+          <div class="hud-top-right">
+            <button id="audio-toggle-btn" class="hud-btn" title="Ligar/Desligar Áudio">🔊 ÁUDIO: ON</button>
+            <button id="pause-btn" class="hud-btn" title="Pausar Jogo">⏸️ PAUSA</button>
+          </div>
+        </div>
+
+        <!-- Boss Health Bar -->
+        <div id="boss-hud">
+          <span class="boss-title">⚠️ AMEAÇA DETECTADA: CYBER-COLOSSUS GIGA-X ⚠️</span>
+          <div class="boss-bar-outer">
+            <div id="boss-bar-inner" class="boss-bar-inner"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom HUD: HP, Shield, Weapons Inventory & Dash -->
+      <div class="hud-bottom">
+        <!-- Player Status -->
+        <div class="player-status-card">
+          <div class="status-bar-group">
+            <div class="bar-row">
+              <span class="bar-label" style="color: #ff4757;">VIDA</span>
+              <div class="bar-outer">
+                <div id="hp-bar-inner" class="hp-bar-inner"></div>
+              </div>
+              <span id="hp-num" class="bar-num" style="color: #ff4757;">100/100</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label" style="color: #00f3ff;">ESCUDO</span>
+              <div class="bar-outer">
+                <div id="shield-bar-inner" class="shield-bar-inner"></div>
+              </div>
+              <span id="shield-num" class="bar-num" style="color: #00f3ff;">50/50</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weapons Inventory Slots -->
+        <div class="weapons-tray" id="weapons-tray">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Dash Status Indicator -->
+        <div class="dash-indicator">
+          <span class="dash-key">ESPAÇO</span>
+          <div>
+            <div style="font-size: 0.7rem; color: #8892b0; font-family: 'Rajdhani', sans-serif;">ESQUIVA / DASH</div>
+            <div id="dash-text" class="dash-text dash-ready">PRONTO</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Virtual Controls -->
+    <div id="mobile-controls">
+      <div class="joystick-zone" id="joystick-zone">
+        <div class="joystick-thumb" id="joystick-thumb"></div>
+      </div>
+      <button class="mobile-dash-btn" id="mobile-dash-btn">DASH</button>
+    </div>
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="screen-overlay">
+      <div class="menu-card">
+        <div class="game-title-container">
+          <div class="title-tagline">Protocolo Sobrevivência 2142</div>
+          <h1 class="game-main-title">NEON EDGE<br><span style="color: #ff007f;">KAMILLY</span></h1>
+          <p class="game-subtitle">
+            Assuma o controle da ciborgue de elite <strong>Kamilly</strong>. Lâminas duplas de plasma afiadas, hordas cibernéticas implacáveis e uma cidade neon sob ataque. Evolua seu arsenal e sobreviva!
+          </p>
+        </div>
+
+        <div class="controls-preview">
+          <div class="control-item">
+            <span class="control-key">WASD / Setas</span>
+            <span class="control-desc">Movimentação tática 360°</span>
+          </div>
+          <div class="control-item">
+            <span class="control-key">Mouse</span>
+            <span class="control-desc">Mira e direção de ataque</span>
+          </div>
+          <div class="control-item">
+            <span class="control-key">Espaço / Botão Dir.</span>
+            <span class="control-desc">Dash com invulnerabilidade</span>
+          </div>
+        </div>
+
+        <button id="start-btn" class="btn-primary">INICIAR COMBATE</button>
+
+        <div id="high-score-val" class="high-score-tag">
+          Recorde: 00:00 | 0 Abates
+        </div>
+      </div>
+    </div>
+
+    <!-- LEVEL UP UPGRADE MODAL -->
+    <div id="levelup-screen" class="screen-overlay hidden">
+      <div class="modal-box" style="max-width: 860px; width: 95%;">
+        <div class="levelup-title">SISTEMA APRIMORADO</div>
+        <div class="levelup-subtitle">Escolha um módulo cibernético para instalar no traje de Kamilly:</div>
+        <div id="upgrade-cards-container" class="cards-container">
+          <!-- Dynamically populated cards -->
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE SCREEN -->
+    <div id="pause-screen" class="screen-overlay hidden">
+      <div class="modal-box">
+        <h2 style="font-family: 'Orbitron', sans-serif; font-size: 2.2rem; color: var(--neon-cyan); margin-bottom: 20px;">SISTEMA EM PAUSA</h2>
+        <button id="resume-btn" class="btn-primary" style="margin-bottom: 12px;">RETOMAR COMBATE</button>
+        <button id="restart-btn" class="btn-secondary">REINICIAR MISSÃO</button>
+      </div>
+    </div>
+
+    <!-- GAME OVER SCREEN -->
+    <div id="gameover-screen" class="screen-overlay hidden">
+      <div class="modal-box">
+        <div class="gameover-title">SINAL PERDIDO</div>
+        <p style="color: #a0aec0; margin-bottom: 20px;">O traje de combate de Kamilly entrou em modo de colapso crítico.</p>
+        
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="label">Tempo Sobrevivido</span>
+            <span id="final-time" class="val" style="color: var(--neon-cyan);">00:00</span>
+          </div>
+          <div class="stat-box">
+            <span class="label">Inimigos Eliminados</span>
+            <span id="final-kills" class="val" style="color: var(--neon-pink);">0</span>
+          </div>
+          <div class="stat-box" style="grid-column: span 2;">
+            <span class="label">Nível Alcançado</span>
+            <span id="final-level" class="val" style="color: var(--neon-yellow);">1</span>
+          </div>
+        </div>
+
+        <button id="gameover-restart-btn" class="btn-primary">TENTAR NOVAMENTE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Scripts -->
+  <script src="js/audio.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/weapons.js"></script>
+  <script src="js/enemies.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

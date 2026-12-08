@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/projeto-yasmin/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Galope Selvagem - Jogo 3D de Cavalo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Three.js Import Map (Local para carregamento instantâneo offline) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Canvas 3D -->
+  <div id="canvas-container"></div>
+
+  <!-- HUD da Partida -->
+  <header id="hud" class="hidden">
+    <div class="hud-card">
+      <span class="hud-label">DISTÂNCIA</span>
+      <span class="hud-value" id="hud-distance">0 m</span>
+    </div>
+    
+    <div class="hud-card center">
+      <span class="hud-label">VELOCIDADE</span>
+      <div class="speed-gauge">
+        <div id="speed-bar" class="speed-bar"></div>
+      </div>
+      <span class="hud-sub" id="speed-label">Galope Leve</span>
+    </div>
+
+    <div class="hud-card">
+      <span class="hud-label">MAÇÃS</span>
+      <span class="hud-value gold" id="hud-apples">🍎 0</span>
+    </div>
+  </header>
+
+  <!-- Controles na Tela para Mobile / Touch -->
+  <div id="touch-controls" class="hidden">
+    <div class="touch-lateral">
+      <button id="btn-left" class="touch-btn" aria-label="Mover para esquerda">◀</button>
+      <button id="btn-right" class="touch-btn" aria-label="Mover para direita">▶</button>
+    </div>
+    <div class="touch-actions">
+      <button id="btn-jump" class="touch-btn jump-btn" aria-label="Pular">PULAR ⬆</button>
+    </div>
+  </div>
+
+  <!-- Tela de Início -->
+  <div id="start-screen" class="overlay-screen active">
+    <div class="modal-card">
+      <div class="hero-badge">🏇 Three.js 3D</div>
+      <h1 class="game-title">GALOPE SELVAGEM</h1>
+      <p class="subtitle">Salte cercas, colete maçãs douradas e supere seu recorde na trilha!</p>
+
+      <!-- Seletor de Pelagens e Cores do Cavalo -->
+      <div class="horse-selector-container">
+        <div class="selector-header">
+          <span class="selector-title">ESCOLHA SEU CAVALO</span>
+          <span class="selector-badge" id="selected-horse-tag">7 Pelagens</span>
+        </div>
+        
+        <div class="color-options-scroll">
+          <div class="color-options" id="color-options">
+            <!-- Gerado dinamicamente pelo JavaScript -->
+          </div>
+        </div>
+
+        <div class="selected-horse-info">
+          <div class="horse-info-badge" id="selected-horse-badge"></div>
+          <div class="horse-info-text">
+            <span class="selected-horse-name" id="selected-horse-name">Castanho Alazão</span>
+            <span class="selected-horse-desc" id="selected-horse-desc">Pelagem clássica musculosa e veloz</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-guide">
+        <h3>Como Jogar:</h3>
+        <div class="guide-grid">
+          <div class="guide-item">
+            <span class="key-badge">A / D</span> ou <span class="key-badge">◀ ▶</span>
+            <span>Mover lateralmente</span>
+          </div>
+          <div class="guide-item">
+            <span class="key-badge">ESPAÇO</span> ou <span class="key-badge">▲</span>
+            <span>Saltar obstáculos</span>
+          </div>
+          <div class="guide-item">
+            <span class="key-badge">W</span> ou <span class="key-badge">SHIFT</span>
+            <span>Sprint / Acelerar</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="audio-toggle-container">
+        <label class="toggle-label">
+          <input type="checkbox" id="sound-toggle" checked>
+          <span class="toggle-slider"></span>
+          Efeitos Sonoros (Sintetizador Web Audio)
+        </label>
+      </div>
+
+      <button id="btn-start" class="btn-primary">INICIAR CORRIDA</button>
+    </div>
+  </div>
+
+  <!-- Tela de Game Over -->
+  <div id="game-over-screen" class="overlay-screen hidden">
+    <div class="modal-card game-over-modal">
+      <div class="danger-badge">💥 Obstáculo Atingido!</div>
+      <h2 class="game-over-title">FIM DE PROVA</h2>
+
+      <div class="stats-summary">
+        <div class="stat-box">
+          <span class="stat-label">Distância Percorrida</span>
+          <span class="stat-number" id="final-distance">0 m</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Maçãs Coletadas</span>
+          <span class="stat-number gold" id="final-apples">0</span>
+        </div>
+        <div class="stat-box full-width">
+          <span class="stat-label">Pontuação Total</span>
+          <span class="stat-number primary" id="final-score">0</span>
+        </div>
+        <div class="stat-box full-width record-box">
+          <span class="stat-label">Recorde Atual</span>
+          <span class="stat-number" id="high-score">0 pts</span>
+        </div>
+      </div>
+
+      <div class="actions-group">
+        <button id="btn-restart" class="btn-primary">CORRER NOVAMENTE</button>
+        <button id="btn-change-horse" class="btn-secondary">TROCAR CAVALO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Som de colisão / feedback visual de hit -->
+  <div id="screen-flash" class="flash-overlay"></div>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>

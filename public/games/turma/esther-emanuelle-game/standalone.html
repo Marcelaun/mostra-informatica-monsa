@@ -1,0 +1,3789 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>BlockParkour 3D - Parkour dos Mini Bloquinhos</title>
+  <style>
+/* =====================================================
+   BlockParkour 3D - Estilos do Jogo
+   Visual limpo, moderno, responsivo e imersivo
+===================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Press+Start+2P&family=Outfit:wght@400;600;800&display=swap');
+
+:root {
+  --bg-primary: #0f1423;
+  --accent-color: #ffb703;
+  --accent-glow: rgba(255, 183, 3, 0.4);
+  --cyan-glow: #00f0ff;
+  --green-glow: #06d6a0;
+  --red-glow: #ef476f;
+  --glass-bg: rgba(18, 24, 38, 0.75);
+  --glass-border: rgba(255, 255, 255, 0.15);
+  --text-light: #ffffff;
+  --text-dim: #94a3b8;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #64b5f6;
+  font-family: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--text-light);
+}
+
+#canvas-container {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+}
+
+#game-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ================= HUD ================= */
+#hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px 20px;
+}
+
+.hud-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.hud-pill {
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  pointer-events: auto;
+}
+
+.level-badge {
+  font-family: 'Fredoka', cursive;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.level-tag {
+  background: linear-gradient(135deg, #ffb703, #fb8500);
+  color: #0f1423;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.stats-container {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.stat-icon {
+  font-size: 1.2rem;
+  display: inline-block;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
+.coin-counter {
+  color: #ffd166;
+}
+
+.checkpoint-counter {
+  color: #06d6a0;
+}
+
+.timer-box {
+  font-family: 'Fredoka', monospace;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #00f0ff;
+  text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+}
+
+.top-buttons {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.icon-btn {
+  background: var(--glass-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--glass-border);
+  color: #fff;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.icon-btn:hover {
+  transform: translateY(-2px) scale(1.05);
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.icon-btn:active {
+  transform: translateY(1px) scale(0.95);
+}
+
+/* Central notifications / Toast */
+#toast-notification {
+  position: absolute;
+  top: 90px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: rgba(15, 23, 42, 0.9);
+  border: 2px solid var(--accent-color);
+  box-shadow: 0 10px 30px var(--accent-glow);
+  padding: 10px 24px;
+  border-radius: 30px;
+  font-family: 'Fredoka', cursive;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#toast-notification.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Crosshair for Pointer Lock */
+#crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  opacity: 0.6;
+  display: none;
+}
+#crosshair::before, #crosshair::after {
+  content: '';
+  position: absolute;
+  background: #ffffff;
+  box-shadow: 0 0 4px rgba(0,0,0,0.8);
+}
+#crosshair::before {
+  top: 6px;
+  left: 0;
+  width: 14px;
+  height: 2px;
+}
+#crosshair::after {
+  top: 0;
+  left: 6px;
+  width: 2px;
+  height: 14px;
+}
+
+/* Bottom HUD Controls hint */
+.hud-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  width: 100%;
+}
+
+.controls-hint {
+  background: var(--glass-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  color: var(--text-dim);
+  display: flex;
+  gap: 16px;
+  pointer-events: auto;
+}
+
+.key-hint {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.key-badge {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-family: monospace;
+  font-weight: 700;
+  color: #fff;
+  font-size: 0.8rem;
+  box-shadow: 0 2px 0 rgba(0,0,0,0.3);
+}
+
+.camera-mode-badge {
+  color: #00f0ff;
+  font-weight: 600;
+}
+
+/* ================= TOUCH CONTROLS (Mobile) ================= */
+#touch-controls {
+  position: absolute;
+  bottom: 20px;
+  left: 0;
+  width: 100%;
+  padding: 0 24px;
+  display: none; /* Enabled on touch devices */
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 15;
+}
+
+.touch-stick-zone {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(6px);
+  position: relative;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.touch-stick-thumb {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #00f0ff, #0077b6);
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.6);
+  position: absolute;
+  top: calc(50% - 25px);
+  left: calc(50% - 25px);
+  pointer-events: none;
+}
+
+.touch-buttons {
+  display: flex;
+  gap: 16px;
+  pointer-events: auto;
+}
+
+.touch-btn {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ffb703, #fb8500);
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 6px 16px rgba(251, 133, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Fredoka', cursive;
+  font-weight: 700;
+  color: #fff;
+  font-size: 1rem;
+  touch-action: none;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.touch-btn:active {
+  transform: scale(0.9);
+}
+
+.touch-btn.sprint-btn {
+  width: 58px;
+  height: 58px;
+  background: linear-gradient(135deg, #7209b7, #3a0ca3);
+  font-size: 0.85rem;
+  box-shadow: 0 6px 16px rgba(114, 9, 183, 0.4);
+}
+
+/* ================= MODALS & OVERLAYS ================= */
+.modal-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(10, 14, 26, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-card {
+  background: linear-gradient(180deg, #1b233a 0%, #111728 100%);
+  border: 2px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 30px rgba(0, 240, 255, 0.15);
+  border-radius: 28px;
+  padding: 32px 36px;
+  max-width: 520px;
+  width: 90%;
+  text-align: center;
+  transform: scale(0.9);
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-overlay.active .modal-card {
+  transform: scale(1);
+}
+
+.modal-title {
+  font-family: 'Fredoka', cursive;
+  font-size: 2.2rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 8px;
+}
+
+.modal-title span {
+  background: linear-gradient(135deg, #ffb703, #fb8500);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.modal-subtitle {
+  color: var(--text-dim);
+  font-size: 1rem;
+  margin-bottom: 24px;
+}
+
+/* Victory Stars */
+.stars-display {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  font-size: 3rem;
+  margin-bottom: 20px;
+}
+
+.star-elem {
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.4));
+  transform: scale(0);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.star-elem.filled {
+  color: #ffd166;
+  transform: scale(1);
+}
+
+.star-elem.empty {
+  color: rgba(255, 255, 255, 0.2);
+  transform: scale(1);
+}
+
+/* Stats summary grid */
+.stats-summary {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 16px;
+  border-radius: 16px;
+  margin-bottom: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.summary-label {
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.summary-value {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #00f0ff;
+  font-family: 'Fredoka', sans-serif;
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #ffb703, #fb8500);
+  color: #0b0f19;
+  font-family: 'Fredoka', cursive;
+  font-size: 1.25rem;
+  font-weight: 700;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 18px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(251, 133, 0, 0.35);
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 12px 28px rgba(251, 133, 0, 0.5);
+}
+
+.btn-primary:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-family: 'Fredoka', cursive;
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 12px 24px;
+  border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* Level Grid in Select Modal */
+.level-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 4px;
+}
+
+.level-card-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 16px 10px;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.level-card-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: var(--accent-color);
+  transform: translateY(-4px);
+}
+
+.level-card-btn.active {
+  background: rgba(255, 183, 3, 0.15);
+  border-color: var(--accent-color);
+  box-shadow: 0 0 16px var(--accent-glow);
+}
+
+.level-card-number {
+  font-family: 'Fredoka', cursive;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--accent-color);
+}
+
+.level-card-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.level-card-stars {
+  font-size: 0.85rem;
+  color: #ffd166;
+}
+
+/* Intro Start Screen */
+#start-screen {
+  background: radial-gradient(circle at center, #1b2848 0%, #0d1322 100%);
+}
+
+.game-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.logo-icon {
+  font-size: 4rem;
+  animation: floatBounce 2s ease-in-out infinite;
+}
+
+@keyframes floatBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.game-logo h1 {
+  font-family: 'Fredoka', cursive;
+  font-size: 2.8rem;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 4px 20px rgba(0, 240, 255, 0.4);
+  letter-spacing: -0.5px;
+}
+
+.game-logo h1 span {
+  background: linear-gradient(135deg, #00f0ff, #70e000);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.instructions-card {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: left;
+  font-size: 0.9rem;
+  color: #cbd5e1;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.instr-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.instr-icon {
+  font-size: 1.2rem;
+  width: 28px;
+  text-align: center;
+}
+
+/* Responsive tweaks */
+@media (max-width: 768px) {
+  .hud-top {
+    padding: 0;
+  }
+  .hud-pill {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+  }
+  .controls-hint {
+    display: none;
+  }
+  #touch-controls {
+    display: flex;
+  }
+  .modal-card {
+    padding: 24px 20px;
+  }
+  .game-logo h1 {
+    font-size: 2.2rem;
+  }
+}
+
+</style>
+  
+  <!-- Import Map do Three.js para módulos ES padrão -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Canvas 3D WebGL -->
+  <div id="canvas-container">
+    <canvas id="game-canvas"></canvas>
+  </div>
+
+  <!-- Mira para modo travado do mouse (Pointer Lock) -->
+  <div id="crosshair"></div>
+
+  <!-- Notificação Flutuante (Toast) -->
+  <div id="toast-notification"></div>
+
+  <!-- HUD Principal -->
+  <div id="hud">
+    <!-- Topo: Nível, Moedas, Checkpoints e Cronômetro -->
+    <div class="hud-top">
+      <div class="hud-pill">
+        <span class="level-tag">Parkour</span>
+        <span id="hud-level-name" class="level-badge">Fase 1: Primeiros Passos</span>
+      </div>
+
+      <div class="stats-container">
+        <div class="hud-pill stat-item coin-counter">
+          <span class="stat-icon">⭐</span>
+          <span id="hud-coins">0 / 5</span>
+        </div>
+        <div class="hud-pill stat-item checkpoint-counter">
+          <span class="stat-icon">🚩</span>
+          <span id="hud-checkpoints">1 / 2</span>
+        </div>
+        <div class="hud-pill timer-box">
+          <span id="hud-timer">00:00.00</span>
+        </div>
+      </div>
+
+      <div class="top-buttons">
+        <button id="sound-toggle-btn" class="icon-btn" title="Ativar/Desativar Som">🔊</button>
+        <button id="camera-toggle-btn" class="icon-btn" title="Alternar Câmera (3ª/1ª Pessoa)">🎥</button>
+        <button id="pause-btn" class="icon-btn" title="Pausar Jogo (ESC)">⏸️</button>
+      </div>
+    </div>
+
+    <!-- Base: Guia de Controles e Dicas -->
+    <div class="hud-bottom">
+      <div class="controls-hint">
+        <div class="key-hint"><span class="key-badge">W A S D</span> Mover</div>
+        <div class="key-hint"><span class="key-badge">ESPAÇO</span> Pular</div>
+        <div class="key-hint"><span class="key-badge">SHIFT</span> Correr</div>
+        <div class="key-hint"><span class="key-badge">C</span> Câmera: <span id="camera-mode-badge" class="camera-mode-badge">3ª Pessoa</span></div>
+        <div class="key-hint"><span class="key-badge">R</span> Respawn</div>
+        <div class="key-hint"><span class="key-badge">MOUSE</span> Olhar / Girar</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controles Touch para Mobile / Tablet -->
+  <div id="touch-controls">
+    <div id="touch-stick-zone" class="touch-stick-zone">
+      <div id="touch-stick-thumb" class="touch-stick-thumb"></div>
+    </div>
+    <div class="touch-buttons">
+      <div id="touch-sprint-btn" class="touch-btn sprint-btn">⚡ CORRER</div>
+      <div id="touch-jump-btn" class="touch-btn">PULAR</div>
+    </div>
+  </div>
+
+  <!-- TELA INICIAL (START SCREEN) -->
+  <div id="start-screen" class="modal-overlay active">
+    <div class="modal-card">
+      <div class="game-logo">
+        <div class="logo-icon">🧱✨</div>
+        <h1>Block<span>Parkour</span> 3D</h1>
+      </div>
+      <p class="modal-subtitle">O desafio supremo de parkour com mini bloquinhos no céu!</p>
+
+      <div class="instructions-card">
+        <div class="instr-row">
+          <span class="instr-icon">⌨️</span>
+          <span><b>W, A, S, D</b> ou <b>Setas</b> para se movimentar</span>
+        </div>
+        <div class="instr-row">
+          <span class="instr-icon">🚀</span>
+          <span><b>ESPAÇO</b> para pular (segure para saltos maiores!)</span>
+        </div>
+        <div class="instr-row">
+          <span class="instr-icon">⚡</span>
+          <span><b>SHIFT</b> para correr rápido com impulso</span>
+        </div>
+        <div class="instr-row">
+          <span class="instr-icon">🖱️</span>
+          <span><b>Arraste o Mouse</b> para girar a câmera (ou clique para travar)</span>
+        </div>
+        <div class="instr-row">
+          <span class="instr-icon">🟡</span>
+          <span>Blocos amarelos são <b>Molas</b> e blocos azuis são <b>Nitro</b>!</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="start-btn" class="btn-primary">▶ COMEÇAR JOGO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE PAUSA -->
+  <div id="pause-modal" class="modal-overlay">
+    <div class="modal-card">
+      <h2 class="modal-title">Jogo <span>Pausado</span></h2>
+      <p class="modal-subtitle">Respire fundo antes do próximo salto</p>
+
+      <div class="modal-actions">
+        <button id="resume-btn" class="btn-primary">▶ CONTINUAR</button>
+        <button id="restart-btn" class="btn-secondary">↺ REINICIAR FASE</button>
+        <button id="select-level-btn" class="btn-secondary">🗺️ ESCOLHER FASE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE VITÓRIA (LEVEL COMPLETE) -->
+  <div id="victory-modal" class="modal-overlay">
+    <div class="modal-card">
+      <h2 id="victory-level-name" class="modal-title">Fase <span>Concluída!</span></h2>
+      <p class="modal-subtitle">Incrível! Você dominou o percurso dos bloquinhos!</p>
+
+      <!-- Estrelas conquistadas -->
+      <div id="victory-stars" class="stars-display">
+        <span class="star-elem filled">★</span>
+        <span class="star-elem filled">★</span>
+        <span class="star-elem filled">★</span>
+      </div>
+
+      <!-- Resumo de estatísticas -->
+      <div class="stats-summary">
+        <div class="summary-item">
+          <span class="summary-label">Seu Tempo</span>
+          <span id="victory-time" class="summary-value">00:24.12</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Tempo Alvo (3★)</span>
+          <span id="victory-par-time" class="summary-value">00:35.00</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Estrelas Coletadas</span>
+          <span id="victory-coins" class="summary-value">5/5</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Quedas</span>
+          <span id="victory-falls" class="summary-value">0</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="next-level-btn" class="btn-primary">PRÓXIMA FASE ➔</button>
+        <button id="replay-level-btn" class="btn-secondary">↺ JOGAR NOVAMENTE</button>
+        <button id="victory-select-level-btn" class="btn-secondary">🗺️ ESCOLHER FASE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE SELEÇÃO DE FASES -->
+  <div id="level-select-modal" class="modal-overlay">
+    <div class="modal-card">
+      <h2 class="modal-title">Escolher <span>Fase</span></h2>
+      <p class="modal-subtitle">Selecione qualquer desafio da lista abaixo</p>
+
+      <div id="levels-grid-container" class="level-grid">
+        <!-- Gerado dinamicamente pelo JavaScript -->
+      </div>
+
+      <div class="modal-actions">
+        <button id="close-level-select-btn" class="btn-secondary">FECHAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script Principal do Jogo -->
+  
+  <script type="module">
+    import * as THREE from 'three';
+
+    // === AUDIO SYSTEM ===
+    /**
+ * BlockParkour 3D - Sistema de Áudio Procedural
+ * Efeitos sonoros e música sintetizados em tempo real via Web Audio API.
+ * Sem dependências externas de arquivos de áudio.
+ */
+
+class SoundSystem {
+  constructor() {
+    this.ctx = null;
+    this.enabled = true;
+    this.musicEnabled = true;
+    this.musicVolume = 0.25;
+    this.sfxVolume = 0.4;
+    this.musicTimer = null;
+    this.isPlayingMusic = false;
+
+    // Inicialização tardia para respeitar políticas de autoplay dos navegadores
+    this.initContext = this.initContext.bind(this);
+  }
+
+  initContext() {
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        this.ctx = new AudioCtx();
+      }
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume();
+    }
+  }
+
+  toggleSound() {
+    this.enabled = !this.enabled;
+    if (!this.enabled && this.isPlayingMusic) {
+      this.stopMusic();
+    } else if (this.enabled && this.musicEnabled && !this.isPlayingMusic) {
+      this.startMusic();
+    }
+    return this.enabled;
+  }
+
+  toggleMusic() {
+    this.musicEnabled = !this.musicEnabled;
+    if (this.musicEnabled && this.enabled) {
+      this.startMusic();
+    } else {
+      this.stopMusic();
+    }
+    return this.musicEnabled;
+  }
+
+  // --- Efeitos Sonoros (SFX) ---
+
+  playJump() {
+    if (!this.enabled) return;
+    this.initContext();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(150, t);
+    osc.frequency.exponentialRampToValueAtTime(380, t + 0.12);
+
+    gain.gain.setValueAtTime(this.sfxVolume * 0.6, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(t);
+    osc.stop(t + 0.16);
+  }
+
+  playSpringBounce() {
+    if (!this.enabled) return;
+    this.initContext();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(220, t);
+    osc.frequency.exponentialRampToValueAtTime(800, t + 0.18);
+    osc.frequency.exponentialRampToValueAtTime(600, t + 0.28);
+
+    gain.gain.setValueAtTime(this.sfxVolume * 0.8, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(t);
+    osc.stop(t + 0.33);
+  }
+
+  playLand() {
+    if (!this.enabled) return;
+    this.initContext();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(110, t);
+    osc.frequency.exponentialRampToValueAtTime(45, t + 0.08);
+
+    gain.gain.setValueAtTime(this.sfxVolume * 0.45, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(t);
+    osc.stop(t + 0.11);
+  }
+
+  playSpeedBoost() {
+    if (!this.enabled) return;
+    this.initContext();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(280, t);
+    osc.frequency.exponentialRampToValueAtTime(750, t + 0.2);
+
+    gain.gain.setValueAtTime(this.sfxVolume * 0.4, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(t);
+    osc.stop(t + 0.26);
+  }
+
+  playCoin() {
+    if (!this.enabled) return;
+    this.initContext();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    
+    // Duas notas cintilantes (E6 e B6)
+    [
+      { freq: 1318.5, start: 0, dur: 0.1 },
+      { freq: 1975.5, start: 0.08, dur: 0.18 }
+    ].forEach(note => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(note.freq, t + note.start);
+
+      gain.gain.setValueAtTime(this.sfxVolume * 0.5, t + note.start);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + note.start + note.dur);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(t + note.start);
+      osc.stop(t + note.start + note.dur);
+    });
+  }
+
+  playCheckpoint() {
+    if (!this.enabled) return;
+    this.initContext();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    // Acorde maior arpegiado (C5, E5, G5, C6)
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, idx) => {
+      const startTime = t + idx * 0.08;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, startTime);
+
+      gain.gain.setValueAtTime(this.sfxVolume * 0.6, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.28);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(startTime);
+      osc.stop(startTime + 0.3);
+    });
+  }
+
+  playCrumble() {
+    if (!this.enabled) return;
+    this.initContext();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(90, t);
+    osc.frequency.linearRampToValueAtTime(40, t + 0.3);
+
+    gain.gain.setValueAtTime(this.sfxVolume * 0.5, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(t);
+    osc.stop(t + 0.33);
+  }
+
+  playFallOrLava() {
+    if (!this.enabled) return;
+    this.initContext();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(320, t);
+    osc.frequency.exponentialRampToValueAtTime(60, t + 0.35);
+
+    gain.gain.setValueAtTime(this.sfxVolume * 0.7, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(t);
+    osc.stop(t + 0.42);
+  }
+
+  playVictory() {
+    if (!this.enabled) return;
+    this.initContext();
+    if (!this.ctx) return;
+
+    const t = this.ctx.currentTime;
+    // Fanfarra épica (Sol, Dó, Mi, Sol, Dó alto com sustentação)
+    const sequence = [
+      { f: 392.00, start: 0.0, dur: 0.12 },
+      { f: 523.25, start: 0.12, dur: 0.12 },
+      { f: 659.25, start: 0.24, dur: 0.12 },
+      { f: 783.99, start: 0.36, dur: 0.22 },
+      { f: 1046.50, start: 0.60, dur: 0.60 }
+    ];
+
+    sequence.forEach(item => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(item.f, t + item.start);
+
+      gain.gain.setValueAtTime(this.sfxVolume * 0.75, t + item.start);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + item.start + item.dur);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(t + item.start);
+      osc.stop(t + item.start + item.dur + 0.05);
+    });
+  }
+
+  // --- Música de Fundo Chiptune Leve ---
+
+  startMusic() {
+    if (!this.musicEnabled || !this.enabled || this.isPlayingMusic) return;
+    this.initContext();
+    if (!this.ctx) return;
+
+    this.isPlayingMusic = true;
+    let step = 0;
+
+    // Melodia agradável de céu / aventura
+    const melody = [
+      261.63, 329.63, 392.00, 523.25, 392.00, 329.63,
+      293.66, 369.99, 440.00, 587.33, 440.00, 369.99,
+      329.63, 392.00, 493.88, 659.25, 493.88, 392.00,
+      392.00, 493.88, 587.33, 783.99, 587.33, 493.88
+    ];
+
+    const playStep = () => {
+      if (!this.isPlayingMusic || !this.ctx) return;
+      const freq = melody[step % melody.length];
+      step++;
+
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+
+      // Volume suave de fundo
+      gain.gain.setValueAtTime(this.musicVolume * 0.25, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+
+      osc.start(t);
+      osc.stop(t + 0.22);
+
+      this.musicTimer = setTimeout(playStep, 240); // BPM moderado
+    };
+
+    playStep();
+  }
+
+  stopMusic() {
+    this.isPlayingMusic = false;
+    if (this.musicTimer) {
+      clearTimeout(this.musicTimer);
+      this.musicTimer = null;
+    }
+  }
+}
+
+const sound = new SoundSystem();
+
+
+    // === BLOCKS SYSTEM ===
+    /**
+ * BlockParkour 3D - Definição de Blocos e Texturas Procedurais
+ * Gera materiais e texturas voxel de alta qualidade no próprio Canvas.
+ */
+
+
+
+// Cache de texturas e materiais
+const textureCache = new Map();
+const materialCache = new Map();
+
+/**
+ * Cria textura procedural em pixel art / voxel usando Canvas 2D
+ */
+function createVoxelCanvasTexture(type) {
+  if (textureCache.has(type)) {
+    return textureCache.get(type);
+  }
+
+  const size = 64;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+
+  switch (type) {
+    case 'grass_top':
+      // Grama vibrante com textura em pequenos pixels
+      ctx.fillStyle = '#4ade80';
+      ctx.fillRect(0, 0, size, size);
+      for (let x = 0; x < size; x += 4) {
+        for (let y = 0; y < size; y += 4) {
+          const shade = (Math.random() - 0.5) * 25;
+          ctx.fillStyle = `rgb(${74 + shade}, ${222 + shade}, ${128 + shade})`;
+          ctx.fillRect(x, y, 4, 4);
+        }
+      }
+      // Borda sutil de cubo
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(1, 1, size - 2, size - 2);
+      break;
+
+    case 'grass_side':
+      // Lado de terra com topo de grama descendo
+      ctx.fillStyle = '#854d0e';
+      ctx.fillRect(0, 0, size, size);
+      // Ruído de terra
+      for (let x = 0; x < size; x += 4) {
+        for (let y = 0; y < size; y += 4) {
+          const r = Math.floor(Math.random() * 20);
+          ctx.fillStyle = `rgb(${133 + r}, ${77 + r}, ${14 + r})`;
+          ctx.fillRect(x, y, 4, 4);
+        }
+      }
+      // Borda de grama no topo com dentes irregulares
+      ctx.fillStyle = '#4ade80';
+      ctx.fillRect(0, 0, size, 14);
+      for (let x = 0; x < size; x += 8) {
+        const h = 14 + (Math.random() > 0.5 ? 8 : 4);
+        ctx.fillRect(x, 14, 8, h - 14);
+      }
+      break;
+
+    case 'stone':
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillRect(0, 0, size, size);
+      // Padrão de tijolos de pedra
+      ctx.strokeStyle = '#64748b';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(0, 0, size, size / 2);
+      ctx.strokeRect(0, size / 2, size / 2, size / 2);
+      ctx.strokeRect(size / 2, size / 2, size / 2, size / 2);
+      // Ruído
+      for (let i = 0; i < 40; i++) {
+        ctx.fillStyle = Math.random() > 0.5 ? '#cbd5e1' : '#475569';
+        ctx.fillRect(Math.random() * (size - 6), Math.random() * (size - 6), 4, 4);
+      }
+      break;
+
+    case 'wood':
+      ctx.fillStyle = '#b45309';
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#d97706';
+      for (let y = 0; y < size; y += 16) {
+        ctx.fillRect(0, y, size, 14);
+      }
+      ctx.strokeStyle = '#78350f';
+      ctx.lineWidth = 2;
+      for (let y = 0; y <= size; y += 16) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(size, y);
+        ctx.stroke();
+      }
+      break;
+
+    case 'ice':
+      ctx.fillStyle = '#7dd3fc';
+      ctx.fillRect(0, 0, size, size);
+      // Cristais de gelo
+      ctx.fillStyle = '#e0f2fe';
+      ctx.fillRect(6, 6, 20, 20);
+      ctx.fillRect(36, 32, 18, 18);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(2, 2, size - 4, size - 4);
+      break;
+
+    case 'bounce':
+      // Mola / Trampolim dourado com círculos concêntricos e seta
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#fbbf24';
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, 22, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, 12, 0, Math.PI * 2);
+      ctx.fill();
+      // Seta para cima
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(size / 2, 14);
+      ctx.lineTo(size / 2 - 12, 34);
+      ctx.lineTo(size / 2 + 12, 34);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillRect(size / 2 - 4, 34, 8, 14);
+      break;
+
+    case 'boost':
+      // Nitro Booster - setas luminosas neon
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#38bdf8';
+      // Setas duplas chevron
+      for (const yOffset of [14, 34]) {
+        ctx.beginPath();
+        ctx.moveTo(size / 2, yOffset);
+        ctx.lineTo(size / 2 - 16, yOffset + 14);
+        ctx.lineTo(size / 2 - 10, yOffset + 14);
+        ctx.lineTo(size / 2, yOffset + 5);
+        ctx.lineTo(size / 2 + 10, yOffset + 14);
+        ctx.lineTo(size / 2 + 16, yOffset + 14);
+        ctx.closePath();
+        ctx.fillStyle = '#00f0ff';
+        ctx.fill();
+      }
+      ctx.strokeStyle = '#e0f2fe';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(2, 2, size - 4, size - 4);
+      break;
+
+    case 'crumble':
+      // Bloco que desmorona (areia rachada)
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(0, 0, size, size);
+      // Rachaduras escuras
+      ctx.strokeStyle = '#451a03';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(10, 0); ctx.lineTo(24, 28); ctx.lineTo(16, 44); ctx.lineTo(32, size);
+      ctx.moveTo(size - 12, 0); ctx.lineTo(40, 24); ctx.lineTo(50, 48);
+      ctx.stroke();
+      break;
+
+    case 'lava':
+      ctx.fillStyle = '#dc2626';
+      ctx.fillRect(0, 0, size, size);
+      // Manchas incandescentes de magma
+      ctx.fillStyle = '#f97316';
+      ctx.beginPath();
+      ctx.arc(20, 20, 14, 0, Math.PI * 2);
+      ctx.arc(46, 42, 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath();
+      ctx.arc(20, 20, 6, 0, Math.PI * 2);
+      ctx.arc(46, 42, 7, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+
+    case 'neon_cyan':
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, size, size);
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(4, 4, size - 8, size - 8);
+      ctx.fillStyle = 'rgba(0, 240, 255, 0.2)';
+      ctx.fillRect(8, 8, size - 16, size - 16);
+      break;
+
+    case 'neon_purple':
+      ctx.fillStyle = '#1e112a';
+      ctx.fillRect(0, 0, size, size);
+      ctx.strokeStyle = '#c084fc';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(4, 4, size - 8, size - 8);
+      ctx.fillStyle = 'rgba(192, 132, 252, 0.2)';
+      ctx.fillRect(8, 8, size - 16, size - 16);
+      break;
+
+    case 'checkpoint_off':
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(0, 0, size, size);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(6, 6, size - 12, size - 12);
+      break;
+
+    case 'checkpoint_on':
+      ctx.fillStyle = '#065f46';
+      ctx.fillRect(0, 0, size, size);
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 5;
+      ctx.strokeRect(6, 6, size - 12, size - 12);
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath();
+      ctx.arc(size / 2, size / 2, 14, 0, Math.PI * 2);
+      ctx.fill();
+      break;
+
+    case 'goal_pattern':
+      // Xadrez dourado de vitória
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#d97706';
+      ctx.fillRect(0, 0, size / 2, size / 2);
+      ctx.fillRect(size / 2, size / 2, size / 2, size / 2);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(2, 2, size - 4, size - 4);
+      break;
+
+    default:
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+  }
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.magFilter = THREE.NearestFilter; // Mantém estética nítida de voxel/pixel art
+  texture.minFilter = THREE.NearestFilter;
+  textureCache.set(type, texture);
+  return texture;
+}
+
+/**
+ * Cria materiais MeshStandardMaterial com iluminação e sombras
+ */
+function getBlockMaterial(type, options = {}) {
+  const cacheKey = `${type}_${JSON.stringify(options)}`;
+  if (materialCache.has(cacheKey)) {
+    return materialCache.get(cacheKey);
+  }
+
+  let mat;
+
+  switch (type) {
+    case 'GRASS': {
+      // Caixa com materiais diferentes nas faces (topo verde, lados terra)
+      const topTex = createVoxelCanvasTexture('grass_top');
+      const sideTex = createVoxelCanvasTexture('grass_side');
+      const bottomTex = sideTex;
+
+      const sideMat = new THREE.MeshStandardMaterial({ map: sideTex, roughness: 0.9, metalness: 0.05 });
+      const topMat = new THREE.MeshStandardMaterial({ map: topTex, roughness: 0.8, metalness: 0.05 });
+      const botMat = new THREE.MeshStandardMaterial({ map: bottomTex, roughness: 0.95 });
+
+      mat = [sideMat, sideMat, topMat, botMat, sideMat, sideMat];
+      break;
+    }
+
+    case 'STONE': {
+      const tex = createVoxelCanvasTexture('stone');
+      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7, metalness: 0.1 });
+      break;
+    }
+
+    case 'WOOD': {
+      const tex = createVoxelCanvasTexture('wood');
+      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 });
+      break;
+    }
+
+    case 'ICE': {
+      const tex = createVoxelCanvasTexture('ice');
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.1,
+        metalness: 0.2,
+        transparent: true,
+        opacity: 0.88
+      });
+      break;
+    }
+
+    case 'BOUNCE': {
+      const tex = createVoxelCanvasTexture('bounce');
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.4,
+        metalness: 0.2,
+        emissive: new THREE.Color(0xf59e0b),
+        emissiveIntensity: 0.25
+      });
+      break;
+    }
+
+    case 'BOOST': {
+      const tex = createVoxelCanvasTexture('boost');
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.3,
+        metalness: 0.3,
+        emissive: new THREE.Color(0x00f0ff),
+        emissiveIntensity: 0.3
+      });
+      break;
+    }
+
+    case 'CRUMBLE': {
+      const tex = createVoxelCanvasTexture('crumble');
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.9,
+        metalness: 0.05
+      });
+      break;
+    }
+
+    case 'LAVA': {
+      const tex = createVoxelCanvasTexture('lava');
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.2,
+        emissive: new THREE.Color(0xff3300),
+        emissiveIntensity: 0.6
+      });
+      break;
+    }
+
+    case 'NEON_CYAN': {
+      const tex = createVoxelCanvasTexture('neon_cyan');
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.3,
+        emissive: new THREE.Color(0x00f0ff),
+        emissiveIntensity: 0.4
+      });
+      break;
+    }
+
+    case 'NEON_PURPLE': {
+      const tex = createVoxelCanvasTexture('neon_purple');
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.3,
+        emissive: new THREE.Color(0xa855f7),
+        emissiveIntensity: 0.4
+      });
+      break;
+    }
+
+    case 'CHECKPOINT_OFF': {
+      const tex = createVoxelCanvasTexture('checkpoint_off');
+      mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 });
+      break;
+    }
+
+    case 'CHECKPOINT_ON': {
+      const tex = createVoxelCanvasTexture('checkpoint_on');
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.3,
+        emissive: new THREE.Color(0x10b981),
+        emissiveIntensity: 0.6
+      });
+      break;
+    }
+
+    case 'GOAL': {
+      const tex = createVoxelCanvasTexture('goal_pattern');
+      mat = new THREE.MeshStandardMaterial({
+        map: tex,
+        roughness: 0.2,
+        metalness: 0.4,
+        emissive: new THREE.Color(0xfbbf24),
+        emissiveIntensity: 0.5
+      });
+      break;
+    }
+
+    default:
+      mat = new THREE.MeshStandardMaterial({ color: 0xcccccc });
+  }
+
+  materialCache.set(cacheKey, mat);
+  return mat;
+}
+
+
+    // === PHYSICS SYSTEM ===
+    /**
+ * BlockParkour 3D - Sistema de Física e Detecção de Colisão AABB
+ * Suporta plataformas estáticas, móveis, blocos quebradiços, molas e nitro.
+ */
+
+class BoxCollider {
+  constructor(minX, maxX, minY, maxY, minZ, maxZ, blockData = {}) {
+    this.minX = minX;
+    this.maxX = maxX;
+    this.minY = minY;
+    this.maxY = maxY;
+    this.minZ = minZ;
+    this.maxZ = maxZ;
+    this.blockData = blockData; // { type, mesh, platformRef, etc }
+  }
+
+  updateFromMesh(mesh, width, height, depth) {
+    const hw = width / 2;
+    const hh = height / 2;
+    const hd = depth / 2;
+    this.minX = mesh.position.x - hw;
+    this.maxX = mesh.position.x + hw;
+    this.minY = mesh.position.y - hh;
+    this.maxY = mesh.position.y + hh;
+    this.minZ = mesh.position.z - hd;
+    this.maxZ = mesh.position.z + hd;
+  }
+
+  intersects(other) {
+    return (
+      this.minX < other.maxX &&
+      this.maxX > other.minX &&
+      this.minY < other.maxY &&
+      this.maxY > other.minY &&
+      this.minZ < other.maxZ &&
+      this.maxZ > other.minZ
+    );
+  }
+}
+
+class PhysicsEngine {
+  constructor() {
+    this.colliders = [];
+    this.gravity = -30.0;
+    this.terminalVelocity = -36.0;
+  }
+
+  setColliders(colliders) {
+    this.colliders = colliders;
+  }
+
+  addCollider(collider) {
+    this.colliders.push(collider);
+  }
+
+  removeCollider(collider) {
+    const idx = this.colliders.indexOf(collider);
+    if (idx !== -1) {
+      this.colliders.splice(idx, 1);
+    }
+  }
+
+  clear() {
+    this.colliders = [];
+  }
+
+  /**
+   * Move o jogador com resolução AABB separada por eixos
+   * @param {Object} player Objeto do jogador com posição, velocidade, tamanho
+   * @param {number} dt Delta time em segundos
+   * @returns {Object} Informações sobre a colisão (ex: grounded, steppedOn, etc)
+   */
+  updatePlayer(player, dt) {
+    const pw = player.width;
+    const ph = player.height;
+    const pd = player.depth;
+
+    let standingPlatform = null;
+    let touchedSpecialBlock = null;
+
+    // Se estava em cima de uma plataforma móvel no frame anterior, aplica o deslocamento dela
+    if (player.currentPlatform && player.currentPlatform.deltaPosition) {
+      player.position.x += player.currentPlatform.deltaPosition.x;
+      player.position.y += player.currentPlatform.deltaPosition.y;
+      player.position.z += player.currentPlatform.deltaPosition.z;
+    }
+
+    // 1. Resolução Vertical (Eixo Y)
+    const oldY = player.position.y;
+    player.position.y += player.velocity.y * dt;
+
+    let playerBoxY = new BoxCollider(
+      player.position.x - pw / 2,
+      player.position.x + pw / 2,
+      player.position.y,
+      player.position.y + ph,
+      player.position.z - pd / 2,
+      player.position.z + pd / 2
+    );
+
+    let grounded = false;
+
+    for (let i = 0; i < this.colliders.length; i++) {
+      const col = this.colliders[i];
+      if (col.blockData.disabled) continue;
+
+      if (playerBoxY.intersects(col)) {
+        if (col.blockData.type === 'LAVA') {
+          touchedSpecialBlock = { type: 'LAVA' };
+          continue;
+        }
+
+        // Queda para baixo (Aterrissagem)
+        if (player.velocity.y <= 0 && oldY >= col.maxY - 0.15) {
+          player.position.y = col.maxY;
+          player.velocity.y = 0;
+          grounded = true;
+          standingPlatform = col;
+
+          if (col.blockData.type === 'BOUNCE') {
+            touchedSpecialBlock = { type: 'BOUNCE' };
+          } else if (col.blockData.type === 'BOOST') {
+            touchedSpecialBlock = { type: 'BOOST' };
+          } else if (col.blockData.type === 'CRUMBLE') {
+            touchedSpecialBlock = { type: 'CRUMBLE', collider: col };
+          } else if (col.blockData.type === 'ICE') {
+            touchedSpecialBlock = { type: 'ICE' };
+          }
+        }
+        // Subida para cima (Bateu a cabeça no teto)
+        else if (player.velocity.y > 0 && oldY + ph <= col.minY + 0.15) {
+          player.position.y = col.minY - ph;
+          player.velocity.y = 0;
+        }
+
+        // Reatualiza caixa Y após ajuste
+        playerBoxY.minY = player.position.y;
+        playerBoxY.maxY = player.position.y + ph;
+      }
+    }
+
+    // 2. Resolução Horizontal (Eixo X)
+    player.position.x += player.velocity.x * dt;
+    let playerBoxX = new BoxCollider(
+      player.position.x - pw / 2,
+      player.position.x + pw / 2,
+      player.position.y,
+      player.position.y + ph,
+      player.position.z - pd / 2,
+      player.position.z + pd / 2
+    );
+
+    for (let i = 0; i < this.colliders.length; i++) {
+      const col = this.colliders[i];
+      if (col.blockData.disabled) continue;
+
+      if (playerBoxX.intersects(col)) {
+        if (col.blockData.type === 'LAVA') {
+          touchedSpecialBlock = { type: 'LAVA' };
+          continue;
+        }
+
+        // Degrau assistido (Step Assist de até 0.25 unidades)
+        const stepHeight = col.maxY - player.position.y;
+        if (grounded && stepHeight > 0 && stepHeight <= 0.28) {
+          player.position.y = col.maxY;
+          playerBoxX.minY = player.position.y;
+          playerBoxX.maxY = player.position.y + ph;
+        } else {
+          if (player.velocity.x > 0) {
+            player.position.x = col.minX - pw / 2;
+          } else if (player.velocity.x < 0) {
+            player.position.x = col.maxX + pw / 2;
+          }
+          player.velocity.x = 0;
+          playerBoxX.minX = player.position.x - pw / 2;
+          playerBoxX.maxX = player.position.x + pw / 2;
+        }
+      }
+    }
+
+    // 3. Resolução Horizontal (Eixo Z)
+    player.position.z += player.velocity.z * dt;
+    let playerBoxZ = new BoxCollider(
+      player.position.x - pw / 2,
+      player.position.x + pw / 2,
+      player.position.y,
+      player.position.y + ph,
+      player.position.z - pd / 2,
+      player.position.z + pd / 2
+    );
+
+    for (let i = 0; i < this.colliders.length; i++) {
+      const col = this.colliders[i];
+      if (col.blockData.disabled) continue;
+
+      if (playerBoxZ.intersects(col)) {
+        if (col.blockData.type === 'LAVA') {
+          touchedSpecialBlock = { type: 'LAVA' };
+          continue;
+        }
+
+        const stepHeight = col.maxY - player.position.y;
+        if (grounded && stepHeight > 0 && stepHeight <= 0.28) {
+          player.position.y = col.maxY;
+          playerBoxZ.minY = player.position.y;
+          playerBoxZ.maxY = player.position.y + ph;
+        } else {
+          if (player.velocity.z > 0) {
+            player.position.z = col.minZ - pd / 2;
+          } else if (player.velocity.z < 0) {
+            player.position.z = col.maxZ + pd / 2;
+          }
+          player.velocity.z = 0;
+          playerBoxZ.minZ = player.position.z - pd / 2;
+          playerBoxZ.maxZ = player.position.z + pd / 2;
+        }
+      }
+    }
+
+    player.currentPlatform = standingPlatform ? standingPlatform.blockData.platformRef : null;
+
+    return {
+      grounded,
+      standingPlatform,
+      touchedSpecialBlock
+    };
+  }
+}
+
+
+    // === PLAYER SYSTEM ===
+    /**
+ * BlockParkour 3D - Modelo do Jogador e Controlador de Parkour
+ * Avatar voxel carismático feito com mini blocos, animações procedurais e câmera fluida.
+ */
+
+
+
+
+class Player {
+  constructor(scene, camera) {
+    this.scene = scene;
+    this.camera = camera;
+
+    // Dimensões do colisor
+    this.width = 0.65;
+    this.height = 1.35;
+    this.depth = 0.65;
+
+    // Estado físico
+    this.position = new THREE.Vector3(0, 5, 0);
+    this.velocity = new THREE.Vector3(0, 0, 0);
+    this.moveSpeed = 7.5;
+    this.sprintSpeed = 11.2;
+    this.jumpForce = 13.0;
+    this.isGrounded = false;
+    this.currentPlatform = null;
+
+    // Mecânicas de Game Feel (Coyote Time & Jump Buffering)
+    this.coyoteTime = 0.15;
+    this.coyoteTimer = 0;
+    this.jumpBufferTime = 0.15;
+    this.jumpBufferTimer = 0;
+    this.jumpKeyHeld = false;
+
+    // Câmera & Orientação
+    this.yaw = 0; // Rotação horizontal (radianos)
+    this.pitch = 0.25; // Rotação vertical (radianos)
+    this.cameraDistance = 4.2;
+    this.cameraMode = 'THIRD_PERSON'; // 'THIRD_PERSON' | 'FIRST_PERSON'
+    this.cameraTarget = new THREE.Vector3();
+
+    // Animações Procedurais
+    this.walkCycle = 0;
+    this.squashStretch = 1.0;
+    this.leanAngle = 0;
+
+    // Checkpoint
+    this.spawnPoint = new THREE.Vector3(0, 5, 0);
+
+    // Constrói malha voxel 3D do personagem
+    this.mesh = this.buildVoxelCharacter();
+    this.scene.add(this.mesh);
+
+    // Sombra circular projetada para auxiliar a precisão dos saltos
+    this.shadowBlob = this.createShadowBlob();
+    this.scene.add(this.shadowBlob);
+  }
+
+  /**
+   * Constrói avatar estilizado de mini bloquinhos
+   */
+  buildVoxelCharacter() {
+    const group = new THREE.Group();
+
+    // Materiais vibrantes para o mini avatar
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xffdbac, roughness: 0.7 });
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x4a2810, roughness: 0.8 });
+    const shirtMat = new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.6 }); // Azul esportivo
+    const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 }); // Jeans escuro
+    const shoeMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.6 }); // Tênis vermelho
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+    const whiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+
+    // Pivot central para animação de squash & stretch
+    this.visualPivot = new THREE.Group();
+    group.add(this.visualPivot);
+
+    // 1. Cabeça (Cubo Voxel)
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 1.05, 0);
+
+    const headGeo = new THREE.BoxGeometry(0.42, 0.42, 0.42);
+    const headMesh = new THREE.Mesh(headGeo, skinMat);
+    headMesh.castShadow = true;
+    headGroup.add(headMesh);
+
+    // Cabelo / Boné estilizado
+    const hairGeo = new THREE.BoxGeometry(0.44, 0.16, 0.44);
+    const hairMesh = new THREE.Mesh(hairGeo, hairMat);
+    hairMesh.position.set(0, 0.16, 0);
+    hairMesh.castShadow = true;
+    headGroup.add(hairMesh);
+
+    // Olhos e Pupilas (Pixel eyes)
+    [-0.1, 0.1].forEach(x => {
+      const eyeWhite = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.02), whiteMat);
+      eyeWhite.position.set(x, 0.02, 0.22);
+      const pupil = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.05, 0.025), eyeMat);
+      pupil.position.set(x, 0.02, 0.225);
+      headGroup.add(eyeWhite);
+      headGroup.add(pupil);
+    });
+
+    this.head = headGroup;
+    this.visualPivot.add(headGroup);
+
+    // 2. Tronco / Corpo
+    const torsoGeo = new THREE.BoxGeometry(0.46, 0.48, 0.28);
+    this.torso = new THREE.Mesh(torsoGeo, shirtMat);
+    this.torso.position.set(0, 0.66, 0);
+    this.torso.castShadow = true;
+    this.visualPivot.add(this.torso);
+
+    // 3. Braços
+    const armGeo = new THREE.BoxGeometry(0.14, 0.44, 0.16);
+
+    this.leftArm = new THREE.Group();
+    this.leftArm.position.set(-0.32, 0.85, 0);
+    const leftArmMesh = new THREE.Mesh(armGeo, shirtMat);
+    leftArmMesh.position.set(0, -0.2, 0);
+    leftArmMesh.castShadow = true;
+    this.leftArm.add(leftArmMesh);
+    this.visualPivot.add(this.leftArm);
+
+    this.rightArm = new THREE.Group();
+    this.rightArm.position.set(0.32, 0.85, 0);
+    const rightArmMesh = new THREE.Mesh(armGeo, shirtMat);
+    rightArmMesh.position.set(0, -0.2, 0);
+    rightArmMesh.castShadow = true;
+    this.rightArm.add(rightArmMesh);
+    this.visualPivot.add(this.rightArm);
+
+    // 4. Pernas e Tênis
+    const legGeo = new THREE.BoxGeometry(0.18, 0.42, 0.2);
+    const shoeGeo = new THREE.BoxGeometry(0.19, 0.12, 0.26);
+
+    this.leftLeg = new THREE.Group();
+    this.leftLeg.position.set(-0.13, 0.44, 0);
+    const leftLegMesh = new THREE.Mesh(legGeo, pantsMat);
+    leftLegMesh.position.set(0, -0.18, 0);
+    leftLegMesh.castShadow = true;
+    const leftShoe = new THREE.Mesh(shoeGeo, shoeMat);
+    leftShoe.position.set(0, -0.34, 0.03);
+    leftShoe.castShadow = true;
+    this.leftLeg.add(leftLegMesh);
+    this.leftLeg.add(leftShoe);
+    this.visualPivot.add(this.leftLeg);
+
+    this.rightLeg = new THREE.Group();
+    this.rightLeg.position.set(0.13, 0.44, 0);
+    const rightLegMesh = new THREE.Mesh(legGeo, pantsMat);
+    rightLegMesh.position.set(0, -0.18, 0);
+    rightLegMesh.castShadow = true;
+    const rightShoe = new THREE.Mesh(shoeGeo, shoeMat);
+    rightShoe.position.set(0, -0.34, 0.03);
+    rightShoe.castShadow = true;
+    this.rightLeg.add(rightLegMesh);
+    this.rightLeg.add(rightShoe);
+    this.visualPivot.add(this.rightLeg);
+
+    return group;
+  }
+
+  createShadowBlob() {
+    const geo = new THREE.PlaneGeometry(0.8, 0.8);
+    const canvas = document.createElement('canvas');
+    canvas.width = 64;
+    canvas.height = 64;
+    const ctx = canvas.getContext('2d');
+    const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, 'rgba(0, 0, 0, 0.55)');
+    grad.addColorStop(0.7, 'rgba(0, 0, 0, 0.3)');
+    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 64, 64);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    const mat = new THREE.MeshBasicMaterial({
+      map: tex,
+      transparent: true,
+      depthWrite: false
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.rotation.x = -Math.PI / 2;
+    mesh.position.y = 0.03;
+    return mesh;
+  }
+
+  setSpawn(x, y, z) {
+    this.spawnPoint.set(x, y, z);
+    this.respawn();
+  }
+
+  respawn() {
+    this.position.copy(this.spawnPoint);
+    this.velocity.set(0, 0, 0);
+    this.mesh.position.copy(this.position);
+    this.isGrounded = false;
+    this.coyoteTimer = 0;
+    this.jumpBufferTimer = 0;
+  }
+
+  toggleCameraMode() {
+    this.cameraMode = this.cameraMode === 'THIRD_PERSON' ? 'FIRST_PERSON' : 'THIRD_PERSON';
+    this.mesh.visible = (this.cameraMode === 'THIRD_PERSON');
+    return this.cameraMode;
+  }
+
+  /**
+   * Processa entrada de controles (teclado / touch) e física
+   */
+  update(dt, inputState, physicsEngine) {
+    // 1. Processamento de Coyote Time & Jump Buffering
+    if (this.isGrounded) {
+      this.coyoteTimer = this.coyoteTime;
+    } else {
+      this.coyoteTimer = Math.max(0, this.coyoteTimer - dt);
+    }
+
+    if (inputState.jumpPressed) {
+      this.jumpBufferTimer = this.jumpBufferTime;
+    } else {
+      this.jumpBufferTimer = Math.max(0, this.jumpBufferTimer - dt);
+    }
+    this.jumpKeyHeld = inputState.jumpHeld;
+
+    // Salto ativado se buffer e coyote time estiverem válidos
+    if (this.jumpBufferTimer > 0 && this.coyoteTimer > 0) {
+      this.velocity.y = this.jumpForce;
+      this.coyoteTimer = 0;
+      this.jumpBufferTimer = 0;
+      this.isGrounded = false;
+      this.squashStretch = 1.35; // Estica ao pular
+      sound.playJump();
+    }
+
+    // Pulo de altura variável: se soltou a tecla de pulo enquanto subia, reduz velocidade
+    if (!this.jumpKeyHeld && this.velocity.y > 4.0) {
+      this.velocity.y *= 0.88;
+    }
+
+    // Gravidade
+    if (!this.isGrounded) {
+      this.velocity.y += physicsEngine.gravity * dt;
+      if (this.velocity.y < physicsEngine.terminalVelocity) {
+        this.velocity.y = physicsEngine.terminalVelocity;
+      }
+    }
+
+    // 2. Movimentação Horizontal orientada pela câmera
+    const currentSpeed = inputState.sprintHeld ? this.sprintSpeed : this.moveSpeed;
+
+    // Vetores de direção relativos ao ângulo de visão da câmera (yaw)
+    const forward = new THREE.Vector3(-Math.sin(this.yaw), 0, -Math.cos(this.yaw)).normalize();
+    const right = new THREE.Vector3(Math.cos(this.yaw), 0, -Math.sin(this.yaw)).normalize();
+
+    const moveDir = new THREE.Vector3();
+    if (inputState.moveForward) moveDir.add(forward);
+    if (inputState.moveBackward) moveDir.sub(forward);
+    if (inputState.moveRight) moveDir.add(right);
+    if (inputState.moveLeft) moveDir.sub(right);
+
+    // Suporte a joystick touch analógico
+    if (inputState.stickVector && (inputState.stickVector.x !== 0 || inputState.stickVector.y !== 0)) {
+      moveDir.addScaledVector(right, inputState.stickVector.x);
+      moveDir.addScaledVector(forward, -inputState.stickVector.y);
+    }
+
+    const hasInput = moveDir.lengthSq() > 0.01;
+    if (hasInput) {
+      moveDir.normalize();
+      // Aceleração ágil
+      const targetVelX = moveDir.x * currentSpeed;
+      const targetVelZ = moveDir.z * currentSpeed;
+      const accelFactor = this.isGrounded ? 18.0 : 9.0;
+      this.velocity.x += (targetVelX - this.velocity.x) * Math.min(1.0, accelFactor * dt);
+      this.velocity.z += (targetVelZ - this.velocity.z) * Math.min(1.0, accelFactor * dt);
+
+      // Rotaciona personagem suavemente para a direção do movimento
+      const targetAngle = Math.atan2(moveDir.x, moveDir.z);
+      let diff = targetAngle - this.mesh.rotation.y;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      this.mesh.rotation.y += diff * Math.min(1.0, 16.0 * dt);
+    } else {
+      // Fricção para parar sem escorregar como sabão
+      const friction = this.isGrounded ? 16.0 : 4.0;
+      this.velocity.x += (0 - this.velocity.x) * Math.min(1.0, friction * dt);
+      this.velocity.z += (0 - this.velocity.z) * Math.min(1.0, friction * dt);
+    }
+
+    // 3. Atualização de Física
+    const prevGrounded = this.isGrounded;
+    const colResult = physicsEngine.updatePlayer(this, dt);
+    this.isGrounded = colResult.grounded;
+
+    // Game feel: Som de aterrissagem + squash ao tocar o chão
+    if (!prevGrounded && this.isGrounded) {
+      this.squashStretch = 0.72; // Achata suavemente no impacto
+      sound.playLand();
+    }
+
+    // Blocos especiais
+    if (colResult.touchedSpecialBlock) {
+      const type = colResult.touchedSpecialBlock.type;
+      if (type === 'BOUNCE') {
+        this.velocity.y = 20.5; // Super pulo da mola!
+        this.isGrounded = false;
+        this.squashStretch = 1.45;
+        sound.playSpringBounce();
+      } else if (type === 'BOOST') {
+        // Nitro: empurra na direção atual ou para frente
+        const boostDir = hasInput ? moveDir : forward;
+        this.velocity.x = boostDir.x * 22.0;
+        this.velocity.z = boostDir.z * 22.0;
+        this.velocity.y = 7.0;
+        sound.playSpeedBoost();
+      } else if (type === 'LAVA') {
+        sound.playFallOrLava();
+        this.respawn();
+        return { died: true, reason: 'lava' };
+      }
+    }
+
+    // Queda no abismo
+    if (this.position.y < -25.0) {
+      sound.playFallOrLava();
+      this.respawn();
+      return { died: true, reason: 'void' };
+    }
+
+    // 4. Animações Procedurais dos Membros
+    this.updateAnimations(dt, hasInput);
+
+    // 5. Atualização da Câmera
+    this.updateCamera(dt);
+
+    // 6. Atualização do Mesh e Sombra
+    this.mesh.position.copy(this.position);
+    this.shadowBlob.position.set(this.position.x, Math.max(-10, this.position.y - 0.05), this.position.z);
+    // Encolhe sombra conforme o jogador sobe
+    const heightAboveGround = this.isGrounded ? 0 : Math.max(0, this.position.y - (colResult.standingPlatform ? colResult.standingPlatform.maxY : 0));
+    const shadowScale = Math.max(0.3, 1.0 - heightAboveGround * 0.15);
+    this.shadowBlob.scale.set(shadowScale, shadowScale, 1);
+
+    return { died: false, touchedSpecialBlock: colResult.touchedSpecialBlock };
+  }
+
+  updateAnimations(dt, hasInput) {
+    // Retorno suave de squash & stretch ao normal (1.0)
+    this.squashStretch += (1.0 - this.squashStretch) * Math.min(1.0, 12.0 * dt);
+    this.visualPivot.scale.set(
+      1 / Math.sqrt(this.squashStretch),
+      this.squashStretch,
+      1 / Math.sqrt(this.squashStretch)
+    );
+
+    const horizontalSpeed = Math.sqrt(this.velocity.x ** 2 + this.velocity.z ** 2);
+
+    if (this.isGrounded && hasInput && horizontalSpeed > 0.5) {
+      // Ciclo de corrida
+      this.walkCycle += dt * horizontalSpeed * 3.2;
+
+      // Balanço de braços e pernas
+      const legAngle = Math.sin(this.walkCycle) * 0.75;
+      const armAngle = Math.cos(this.walkCycle) * 0.75;
+
+      this.leftLeg.rotation.x = legAngle;
+      this.rightLeg.rotation.x = -legAngle;
+      this.leftArm.rotation.x = -armAngle;
+      this.rightArm.rotation.x = armAngle;
+
+      // Balanço sutil do tronco e cabeça (bobbing)
+      this.visualPivot.position.y = Math.abs(Math.sin(this.walkCycle * 2)) * 0.08;
+      this.head.rotation.y = Math.sin(this.walkCycle) * 0.08;
+    } else if (!this.isGrounded) {
+      // Postura no ar: pernas levemente recolhidas e braços erguidos
+      this.leftLeg.rotation.x = 0.3;
+      this.rightLeg.rotation.x = -0.2;
+      this.leftArm.rotation.x = -1.1;
+      this.rightArm.rotation.x = -1.1;
+      this.visualPivot.position.y = 0;
+    } else {
+      // Parado (Idle): respiração suave
+      this.walkCycle += dt * 3.0;
+      const idleBob = Math.sin(this.walkCycle) * 0.02;
+      this.leftLeg.rotation.x *= 0.8;
+      this.rightLeg.rotation.x *= 0.8;
+      this.leftArm.rotation.x *= 0.8;
+      this.rightArm.rotation.x *= 0.8;
+      this.visualPivot.position.y = idleBob;
+      this.head.rotation.y *= 0.8;
+    }
+  }
+
+  updateCamera(dt) {
+    const eyeHeight = 1.15;
+    const target = this.cameraTarget;
+
+    if (this.cameraMode === 'FIRST_PERSON') {
+      target.set(this.position.x, this.position.y + eyeHeight, this.position.z);
+      this.camera.position.copy(target);
+
+      // Câmera olha na direção do Yaw e Pitch
+      const lookDir = new THREE.Vector3(
+        -Math.sin(this.yaw) * Math.cos(this.pitch),
+        Math.sin(this.pitch),
+        -Math.cos(this.yaw) * Math.cos(this.pitch)
+      );
+      this.camera.lookAt(target.clone().add(lookDir));
+    } else {
+      // THIRD_PERSON Câmera suave tipo Obby / Mario 3D
+      const lookCenter = new THREE.Vector3(
+        this.position.x,
+        this.position.y + 0.9,
+        this.position.z
+      );
+
+      // Posição desejada da câmera orbitando atrás do jogador
+      const camOffset = new THREE.Vector3(
+        Math.sin(this.yaw) * Math.cos(this.pitch) * this.cameraDistance,
+        Math.sin(this.pitch) * this.cameraDistance + 0.5,
+        Math.cos(this.yaw) * Math.cos(this.pitch) * this.cameraDistance
+      );
+
+      const desiredCamPos = lookCenter.clone().add(camOffset);
+
+      // Suavização do movimento da câmera (damping)
+      this.camera.position.lerp(desiredCamPos, Math.min(1.0, 16.0 * dt));
+      this.camera.lookAt(lookCenter);
+    }
+  }
+
+  handleMouseLook(deltaX, deltaY, sensitivity = 0.0028) {
+    this.yaw -= deltaX * sensitivity;
+    this.pitch -= deltaY * sensitivity;
+
+    // Limites de inclinação vertical (pitch)
+    const maxPitch = Math.PI / 2.3;
+    const minPitch = -Math.PI / 4.0;
+    this.pitch = Math.max(minPitch, Math.min(maxPitch, this.pitch));
+  }
+
+  zoomCamera(delta) {
+    this.cameraDistance = Math.max(1.8, Math.min(8.5, this.cameraDistance + delta * 0.003));
+  }
+}
+
+
+    // === LEVELS SYSTEM ===
+    /**
+ * BlockParkour 3D - Design das Fases (Levels)
+ * 5 fases divertidas, progressivas e cheias de obstáculos e mecânicas variadas.
+ */
+
+const LEVELS = [
+  // ==========================================
+  // FASE 1: PRIMEIROS PASSOS NAS NUVENS
+  // ==========================================
+  {
+    id: 1,
+    name: "Primeiros Passos nas Nuvens",
+    subtitle: "Aprenda a pular entre as ilhas flutuantes",
+    parTime: 35, // segundos para 3 estrelas
+    spawn: [0, 2, 0],
+    blocks: [
+      // Plataforma inicial
+      { pos: [0, 0, 0], size: [4, 1, 4], type: 'GRASS' },
+      
+      // Passos simples de aquecimento
+      { pos: [0, 0, -5], size: [2, 1, 2], type: 'GRASS' },
+      { pos: [0, 0.5, -9], size: [2, 1, 2], type: 'GRASS' },
+      { pos: [3, 1, -12], size: [2, 1, 2], type: 'WOOD' },
+      { pos: [6, 1.5, -12], size: [2, 1, 2], type: 'WOOD' },
+      
+      // Mini ponte de pedra
+      { pos: [10, 2, -12], size: [2, 1, 2], type: 'STONE' },
+      { pos: [14, 2, -12], size: [2, 1, 2], type: 'STONE' },
+
+      // Checkpoint 1
+      { pos: [18, 2, -12], size: [3, 1, 3], type: 'CHECKPOINT', checkpointId: 1 },
+
+      // Salto com bloco de mola (BOUNCE)
+      { pos: [23, 2, -12], size: [2, 1, 2], type: 'BOUNCE' },
+
+      // Plataforma alta alcançada pela mola
+      { pos: [29, 7, -12], size: [4, 1, 4], type: 'GRASS' },
+      
+      // Descida e reta final
+      { pos: [35, 6, -12], size: [2, 1, 2], type: 'STONE' },
+      { pos: [39, 5, -12], size: [2, 1, 2], type: 'STONE' },
+      { pos: [43, 4, -12], size: [2, 1, 2], type: 'WOOD' },
+
+      // Meta Final (GOAL)
+      { pos: [49, 4, -12], size: [5, 1, 5], type: 'GOAL' }
+    ],
+    collectibles: [
+      { pos: [0, 1.8, -5] },
+      { pos: [6, 3.2, -12] },
+      { pos: [23, 5.5, -12] },
+      { pos: [29, 8.8, -12] },
+      { pos: [39, 6.8, -12] }
+    ]
+  },
+
+  // ==========================================
+  // FASE 2: PLATAFORMAS MÓVEIS E MOLAS
+  // ==========================================
+  {
+    id: 2,
+    name: "Plataformas Móveis e Molas",
+    subtitle: "Sincronize o tempo nos blocos voadores",
+    parTime: 45,
+    spawn: [0, 2, 0],
+    blocks: [
+      // Início
+      { pos: [0, 0, 0], size: [4, 1, 4], type: 'NEON_CYAN' },
+
+      // Plataforma que se move no eixo X
+      { pos: [0, 0, -6], size: [2.5, 0.8, 2.5], type: 'STONE',
+        moving: { axis: 'x', distance: 4.5, speed: 2.2 } },
+
+      // Ilha de descanso
+      { pos: [0, 1, -13], size: [3, 1, 3], type: 'GRASS' },
+
+      // Plataforma que se move no eixo Z
+      { pos: [0, 1.5, -19], size: [2.5, 0.8, 2.5], type: 'STONE',
+        moving: { axis: 'z', distance: 3.5, speed: 2.0 } },
+
+      // Checkpoint 1
+      { pos: [0, 2, -26], size: [3.5, 1, 3.5], type: 'CHECKPOINT', checkpointId: 1 },
+
+      // Sequência de Molas Duplas
+      { pos: [0, 2, -32], size: [2, 1, 2], type: 'BOUNCE' },
+      { pos: [0, 8, -39], size: [2.5, 1, 2.5], type: 'BOUNCE' },
+      { pos: [0, 15, -46], size: [4, 1, 4], type: 'NEON_PURPLE' },
+
+      // Checkpoint 2
+      { pos: [6, 15, -46], size: [3, 1, 3], type: 'CHECKPOINT', checkpointId: 2 },
+
+      // Elevador vertical (Eixo Y)
+      { pos: [12, 15, -46], size: [2.5, 0.8, 2.5], type: 'STONE',
+        moving: { axis: 'y', distance: 5.0, speed: 2.5 } },
+
+      // Passarelas altas de gelo
+      { pos: [18, 21, -46], size: [2, 1, 2], type: 'ICE' },
+      { pos: [22, 21, -46], size: [2, 1, 2], type: 'ICE' },
+      { pos: [26, 21, -46], size: [2, 1, 2], type: 'ICE' },
+
+      // Chegada triunfal
+      { pos: [33, 21, -46], size: [5, 1, 5], type: 'GOAL' }
+    ],
+    collectibles: [
+      { pos: [0, 3.5, -13] },
+      { pos: [0, 11.5, -39] },
+      { pos: [0, 17.0, -46] },
+      { pos: [12, 23.0, -46] },
+      { pos: [24, 23.0, -46] }
+    ]
+  },
+
+  // ==========================================
+  // FASE 3: O CAMINHO INSTÁVEL & NITRO
+  // ==========================================
+  {
+    id: 3,
+    name: "O Caminho Instável & Nitro",
+    subtitle: "Pise rápido antes que os blocos caiam!",
+    parTime: 40,
+    spawn: [0, 2, 0],
+    blocks: [
+      { pos: [0, 0, 0], size: [4, 1, 4], type: 'GRASS' },
+
+      // Trilho de blocos quebradiços (CRUMBLE)
+      { pos: [0, 0, -4], size: [1.8, 0.8, 1.8], type: 'CRUMBLE' },
+      { pos: [0, 0.5, -8], size: [1.8, 0.8, 1.8], type: 'CRUMBLE' },
+      { pos: [0, 1.0, -12], size: [1.8, 0.8, 1.8], type: 'CRUMBLE' },
+
+      // Checkpoint 1
+      { pos: [0, 1.5, -16], size: [3, 1, 3], type: 'CHECKPOINT', checkpointId: 1 },
+
+      // Bloco NITRO BOOSTER (Lança o jogador em alta velocidade)
+      { pos: [0, 1.5, -20], size: [2, 1, 3], type: 'BOOST' },
+
+      // Pouso distante após o nitro
+      { pos: [0, 3, -33], size: [4, 1, 4], type: 'ICE' },
+
+      // Desafio em Zigue-zague com blocos quebradiços
+      { pos: [4, 3, -37], size: [1.8, 0.8, 1.8], type: 'CRUMBLE' },
+      { pos: [0, 3.5, -41], size: [1.8, 0.8, 1.8], type: 'CRUMBLE' },
+      { pos: [-4, 4, -45], size: [1.8, 0.8, 1.8], type: 'CRUMBLE' },
+
+      // Checkpoint 2
+      { pos: [-4, 4.5, -50], size: [3.5, 1, 3.5], type: 'CHECKPOINT', checkpointId: 2 },
+
+      // Salto triplo com mola e nitro combinado
+      { pos: [-4, 4.5, -55], size: [2, 1, 2], type: 'BOUNCE' },
+      { pos: [-4, 10.5, -62], size: [2, 1, 3], type: 'BOOST' },
+      { pos: [-4, 12, -75], size: [3, 1, 3], type: 'WOOD' },
+
+      // Meta Final
+      { pos: [-4, 12, -82], size: [5, 1, 5], type: 'GOAL' }
+    ],
+    collectibles: [
+      { pos: [0, 2.5, -8] },
+      { pos: [0, 5.0, -26] },
+      { pos: [0, 5.5, -41] },
+      { pos: [-4, 8.5, -55] },
+      { pos: [-4, 14.0, -75] }
+    ]
+  },
+
+  // ==========================================
+  // FASE 4: A FORTALEZA DO MAGMA
+  // ==========================================
+  {
+    id: 4,
+    name: "A Fortaleza do Magma",
+    subtitle: "Cuidado! Não encoste na lava ardente",
+    parTime: 50,
+    spawn: [0, 2, 0],
+    blocks: [
+      { pos: [0, 0, 0], size: [4, 1, 4], type: 'STONE' },
+
+      // Mar de lava perigoso abaixo
+      { pos: [0, -1.5, -12], size: [14, 0.8, 18], type: 'LAVA' },
+
+      // Pilares seguros finos cruzando a lava
+      { pos: [0, 0.5, -5], size: [1.6, 1.5, 1.6], type: 'STONE' },
+      { pos: [2.5, 1.0, -9], size: [1.6, 1.5, 1.6], type: 'STONE' },
+      { pos: [-2.5, 1.5, -13], size: [1.6, 1.5, 1.6], type: 'STONE' },
+      { pos: [0, 2.0, -17], size: [1.6, 1.5, 1.6], type: 'STONE' },
+
+      // Checkpoint 1
+      { pos: [0, 2.5, -23], size: [3.5, 1, 3.5], type: 'CHECKPOINT', checkpointId: 1 },
+
+      // Plataforma móvel deslizando sobre lava
+      { pos: [0, 2.5, -29], size: [2.5, 0.6, 2.5], type: 'STONE',
+        moving: { axis: 'x', distance: 5.0, speed: 2.8 } },
+      
+      { pos: [0, -1.5, -34], size: [16, 0.8, 18], type: 'LAVA' },
+
+      // Segunda plataforma móvel com eixo Z
+      { pos: [0, 3.0, -36], size: [2.5, 0.6, 2.5], type: 'STONE',
+        moving: { axis: 'z', distance: 3.5, speed: 2.4 } },
+
+      // Checkpoint 2
+      { pos: [0, 3.5, -44], size: [3.5, 1, 3.5], type: 'CHECKPOINT', checkpointId: 2 },
+
+      // Rampa de lava com trampolim super salto
+      { pos: [0, 3.5, -49], size: [2, 1, 2], type: 'BOUNCE' },
+      { pos: [0, -1.0, -56], size: [12, 0.8, 14], type: 'LAVA' },
+
+      // Plataforma no alto da fortaleza
+      { pos: [0, 9.5, -58], size: [3, 1, 3], type: 'STONE' },
+
+      // Corredor de precisão
+      { pos: [4, 10, -58], size: [1.5, 1, 1.5], type: 'CRUMBLE' },
+      { pos: [8, 10.5, -58], size: [1.5, 1, 1.5], type: 'CRUMBLE' },
+      { pos: [12, 11, -58], size: [1.5, 1, 1.5], type: 'STONE' },
+
+      // Grande Portal Final
+      { pos: [18, 11, -58], size: [5, 1, 5], type: 'GOAL' }
+    ],
+    collectibles: [
+      { pos: [0, 2.5, -5] },
+      { pos: [-2.5, 3.5, -13] },
+      { pos: [0, 5.0, -29] },
+      { pos: [0, 13.0, -53] },
+      { pos: [8, 12.5, -58] }
+    ]
+  },
+
+  // ==========================================
+  // FASE 5: A GRANDE TORRE DO CÉU
+  // ==========================================
+  {
+    id: 5,
+    name: "A Grande Torre do Céu",
+    subtitle: "A escalada máxima dos mestres do parkour!",
+    parTime: 65,
+    spawn: [0, 2, 0],
+    blocks: [
+      // Base da torre monumental
+      { pos: [0, 0, 0], size: [5, 1, 5], type: 'NEON_PURPLE' },
+
+      // Espiral de subida ao redor da torre
+      { pos: [4, 1.2, 0], size: [2, 0.8, 2], type: 'NEON_CYAN' },
+      { pos: [4, 2.4, -4], size: [2, 0.8, 2], type: 'STONE' },
+      { pos: [0, 3.6, -5], size: [2, 0.8, 2], type: 'CRUMBLE' },
+      { pos: [-4, 4.8, -4], size: [2, 0.8, 2], type: 'STONE' },
+      { pos: [-5, 6.0, 0], size: [2, 0.8, 2], type: 'CRUMBLE' },
+      { pos: [-4, 7.2, 4], size: [2, 0.8, 2], type: 'STONE' },
+
+      // Checkpoint 1 (1º Andar da Torre)
+      { pos: [0, 8.0, 5], size: [3.5, 1, 3.5], type: 'CHECKPOINT', checkpointId: 1 },
+
+      // Elevador externo desafiador
+      { pos: [0, 8.5, 10], size: [2.5, 0.6, 2.5], type: 'STONE',
+        moving: { axis: 'y', distance: 6.0, speed: 2.5 } },
+
+      // Pouso 2º Andar
+      { pos: [0, 15.0, 10], size: [3, 1, 3], type: 'NEON_CYAN' },
+
+      // Salto com Super Mola
+      { pos: [0, 15.0, 5], size: [2, 1, 2], type: 'BOUNCE' },
+
+      // Checkpoint 2 (3º Andar)
+      { pos: [0, 21.5, -2], size: [4, 1, 4], type: 'CHECKPOINT', checkpointId: 2 },
+
+      // Ponte movediça com blocos que desmoronam
+      { pos: [0, 21.5, -7], size: [1.8, 0.8, 1.8], type: 'CRUMBLE' },
+      { pos: [0, 22.0, -11], size: [1.8, 0.8, 1.8], type: 'CRUMBLE' },
+      { pos: [0, 22.5, -15], size: [1.8, 0.8, 1.8], type: 'CRUMBLE' },
+
+      // Bloco NITRO para o salto supremo
+      { pos: [0, 23.0, -20], size: [2, 1, 3], type: 'BOOST' },
+
+      // Plataforma flutuante distante
+      { pos: [0, 24.5, -34], size: [4, 1, 4], type: 'ICE' },
+
+      // Checkpoint 3
+      { pos: [0, 24.5, -40], size: [3.5, 1, 3.5], type: 'CHECKPOINT', checkpointId: 3 },
+
+      // Último elevador orbital
+      { pos: [6, 25.0, -40], size: [2.5, 0.6, 2.5], type: 'STONE',
+        moving: { axis: 'x', distance: 4.5, speed: 2.8 } },
+
+      // O Topo Supremo dos Deuses do Parkour
+      { pos: [14, 27.0, -40], size: [6, 1, 6], type: 'GOAL' }
+    ],
+    collectibles: [
+      { pos: [4, 4.0, -4] },
+      { pos: [-4, 9.0, 4] },
+      { pos: [0, 12.0, 10] },
+      { pos: [0, 18.0, 5] },
+      { pos: [0, 24.0, -11] },
+      { pos: [0, 27.0, -27] },
+      { pos: [10, 29.0, -40] }
+    ]
+  }
+];
+
+
+    // === WORLD SYSTEM ===
+    /**
+ * BlockParkour 3D - Construtor de Mundo, Objetos Interativos e Efeitos
+ * Plataformas móveis, blocos quebradiços, checkpoints, estrelas e partículas.
+ */
+
+
+
+
+
+
+class WorldManager {
+  constructor(scene, physicsEngine) {
+    this.scene = scene;
+    this.physics = physicsEngine;
+
+    // Listas de entidades ativas
+    this.worldObjects = [];
+    this.movingPlatforms = [];
+    this.crumblingBlocks = [];
+    this.checkpoints = [];
+    this.collectibles = [];
+    this.goalObject = null;
+
+    // Sistema de partículas
+    this.particles = [];
+    this.clouds = [];
+
+    // Materiais compartilhados
+    this.boxGeometryCache = new Map();
+
+    this.createSkyAndClouds();
+  }
+
+  getBoxGeometry(w, h, d) {
+    const key = `${w.toFixed(2)}_${h.toFixed(2)}_${d.toFixed(2)}`;
+    if (!this.boxGeometryCache.has(key)) {
+      this.boxGeometryCache.set(key, new THREE.BoxGeometry(w, h, d));
+    }
+    return this.boxGeometryCache.get(key);
+  }
+
+  createSkyAndClouds() {
+    // Nuvens estilizadas em blocos voxel flutuando no horizonte
+    const cloudMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.9,
+      transparent: true,
+      opacity: 0.85
+    });
+
+    const cloudCount = 18;
+    for (let i = 0; i < cloudCount; i++) {
+      const cloudGroup = new THREE.Group();
+      const numBlocks = 4 + Math.floor(Math.random() * 5);
+
+      for (let b = 0; b < numBlocks; b++) {
+        const bw = 4 + Math.random() * 6;
+        const bh = 1.5 + Math.random() * 1.5;
+        const bd = 3 + Math.random() * 5;
+        const bGeo = new THREE.BoxGeometry(bw, bh, bd);
+        const bMesh = new THREE.Mesh(bGeo, cloudMat);
+        bMesh.position.set(
+          (Math.random() - 0.5) * 8,
+          (Math.random() - 0.5) * 1.5,
+          (Math.random() - 0.5) * 8
+        );
+        cloudGroup.add(bMesh);
+      }
+
+      cloudGroup.position.set(
+        (Math.random() - 0.5) * 180,
+        15 + Math.random() * 35,
+        -120 + Math.random() * 180
+      );
+      cloudGroup.userData = { speed: 0.8 + Math.random() * 1.2 };
+
+      this.scene.add(cloudGroup);
+      this.clouds.push(cloudGroup);
+    }
+  }
+
+  loadLevel(levelData, player) {
+    this.clearLevel();
+
+    // Posiciona jogador no spawn da fase
+    const [sx, sy, sz] = levelData.spawn;
+    player.setSpawn(sx, sy, sz);
+
+    // Cria os blocos do mapa
+    levelData.blocks.forEach((blockDef, index) => {
+      this.createBlock(blockDef, index);
+    });
+
+    // Cria as estrelas colecionáveis
+    if (levelData.collectibles) {
+      levelData.collectibles.forEach((item, index) => {
+        this.createCollectibleStar(item.pos, index);
+      });
+    }
+  }
+
+  createBlock(def, index) {
+    const [w, h, d] = def.size;
+    const [x, y, z] = def.pos;
+    const geo = this.getBoxGeometry(w, h, d);
+    const mat = getBlockMaterial(def.type);
+
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    this.scene.add(mesh);
+    this.worldObjects.push(mesh);
+
+    // Cria colisor AABB
+    const collider = new BoxCollider(
+      x - w / 2, x + w / 2,
+      y - h / 2, y + h / 2,
+      z - d / 2, z + d / 2,
+      { type: def.type, mesh, originalPos: new THREE.Vector3(x, y, z) }
+    );
+    this.physics.addCollider(collider);
+
+    // 1. Plataforma Móvel
+    if (def.moving) {
+      const movingData = {
+        mesh,
+        collider,
+        axis: def.moving.axis,
+        distance: def.moving.distance,
+        speed: def.moving.speed,
+        basePos: mesh.position.clone(),
+        deltaPosition: new THREE.Vector3(0, 0, 0),
+        timeOffset: Math.random() * Math.PI,
+        w, h, d
+      };
+      collider.blockData.platformRef = movingData;
+      this.movingPlatforms.push(movingData);
+    }
+
+    // 2. Bloco Quebradiço (CRUMBLE)
+    if (def.type === 'CRUMBLE') {
+      const crumbleData = {
+        mesh,
+        collider,
+        state: 'IDLE', // 'IDLE' | 'SHAKING' | 'FALLING' | 'RESPAWNING'
+        timer: 0,
+        origPos: mesh.position.clone(),
+        w, h, d
+      };
+      collider.blockData.crumbleRef = crumbleData;
+      this.crumblingBlocks.push(crumbleData);
+    }
+
+    // 3. Checkpoint
+    if (def.type === 'CHECKPOINT') {
+      // Adiciona poste com bandeira voxel
+      const flagGroup = new THREE.Group();
+      flagGroup.position.set(x, y + h / 2, z);
+
+      const poleGeo = new THREE.BoxGeometry(0.12, 1.8, 0.12);
+      const poleMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8 });
+      const poleMesh = new THREE.Mesh(poleGeo, poleMat);
+      poleMesh.position.y = 0.9;
+      flagGroup.add(poleMesh);
+
+      const flagGeo = new THREE.BoxGeometry(0.8, 0.5, 0.08);
+      const flagMat = new THREE.MeshStandardMaterial({
+        color: 0xef4444, // Vermelho quando inativo
+        emissive: 0x550000
+      });
+      const flagMesh = new THREE.Mesh(flagGeo, flagMat);
+      flagMesh.position.set(0.4, 1.45, 0);
+      flagGroup.add(flagMesh);
+
+      this.scene.add(flagGroup);
+      this.worldObjects.push(flagGroup);
+
+      this.checkpoints.push({
+        id: def.checkpointId || (index + 1),
+        pos: new THREE.Vector3(x, y + h / 2 + 0.5, z),
+        triggerBox: new BoxCollider(
+          x - w / 2, x + w / 2,
+          y - h / 2, y + 2.5,
+          z - d / 2, z + d / 2
+        ),
+        active: false,
+        mesh,
+        flagMat,
+        flagMesh
+      });
+    }
+
+    // 4. Meta Final (GOAL)
+    if (def.type === 'GOAL') {
+      this.createGoalDecorations(x, y + h / 2, z, w, d);
+      this.goalObject = {
+        pos: new THREE.Vector3(x, y + h / 2, z),
+        box: new BoxCollider(
+          x - w / 2, x + w / 2,
+          y - h / 2, y + 3.0,
+          z - d / 2, z + d / 2
+        )
+      };
+    }
+  }
+
+  createGoalDecorations(x, y, z, w, d) {
+    const goalGroup = new THREE.Group();
+    goalGroup.position.set(x, y, z);
+
+    // 4 Pilares Dourados nos Cantos
+    const pillarGeo = new THREE.BoxGeometry(0.4, 2.2, 0.4);
+    const pillarMat = new THREE.MeshStandardMaterial({
+      color: 0xffd166,
+      metalness: 0.6,
+      roughness: 0.2,
+      emissive: 0xffaa00,
+      emissiveIntensity: 0.2
+    });
+
+    const offsets = [
+      [-w / 2 + 0.3, -d / 2 + 0.3],
+      [w / 2 - 0.3, -d / 2 + 0.3],
+      [-w / 2 + 0.3, d / 2 - 0.3],
+      [w / 2 - 0.3, d / 2 - 0.3]
+    ];
+
+    offsets.forEach(([px, pz]) => {
+      const pMesh = new THREE.Mesh(pillarGeo, pillarMat);
+      pMesh.position.set(px, 1.1, pz);
+      pMesh.castShadow = true;
+      goalGroup.add(pMesh);
+
+      // Mini gema brilhante em cima de cada pilar
+      const gemGeo = new THREE.OctahedronGeometry(0.25);
+      const gemMat = new THREE.MeshStandardMaterial({
+        color: 0x00f0ff,
+        emissive: 0x00f0ff,
+        emissiveIntensity: 0.8
+      });
+      const gemMesh = new THREE.Mesh(gemGeo, gemMat);
+      gemMesh.position.set(px, 2.35, pz);
+      goalGroup.add(gemMesh);
+    });
+
+    // Troféu Flutuante Central de Mini Bloquinhos
+    const trophyGroup = new THREE.Group();
+    trophyGroup.position.set(0, 1.6, 0);
+
+    const trophyMat = new THREE.MeshStandardMaterial({
+      color: 0xffb703,
+      metalness: 0.7,
+      roughness: 0.2,
+      emissive: 0xfb8500,
+      emissiveIntensity: 0.4
+    });
+
+    // Taça voxel
+    const baseMesh = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.2, 0.6), trophyMat);
+    const stemMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.5, 0.2), trophyMat);
+    stemMesh.position.y = 0.35;
+    const cupMesh = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.6, 0.7), trophyMat);
+    cupMesh.position.y = 0.8;
+
+    trophyGroup.add(baseMesh);
+    trophyGroup.add(stemMesh);
+    trophyGroup.add(cupMesh);
+
+    goalGroup.add(trophyGroup);
+    this.trophyMesh = trophyGroup;
+
+    // Feixe de luz suave ascendente
+    const beamGeo = new THREE.CylinderGeometry(0.8, 1.2, 8, 8, 1, true);
+    const beamMat = new THREE.MeshBasicMaterial({
+      color: 0xffd166,
+      transparent: true,
+      opacity: 0.2,
+      side: THREE.DoubleSide
+    });
+    const beam = new THREE.Mesh(beamGeo, beamMat);
+    beam.position.set(0, 4, 0);
+    goalGroup.add(beam);
+
+    this.scene.add(goalGroup);
+    this.worldObjects.push(goalGroup);
+  }
+
+  createCollectibleStar(pos, index) {
+    const [x, y, z] = pos;
+    const starGroup = new THREE.Group();
+    starGroup.position.set(x, y, z);
+
+    // Gema voxel brilhante (Octaedro)
+    const starGeo = new THREE.OctahedronGeometry(0.38, 0);
+    const starMat = new THREE.MeshStandardMaterial({
+      color: 0xffd166,
+      emissive: 0xffb703,
+      emissiveIntensity: 0.8,
+      roughness: 0.2,
+      metalness: 0.5
+    });
+    const starMesh = new THREE.Mesh(starGeo, starMat);
+    starMesh.castShadow = true;
+    starGroup.add(starMesh);
+
+    // Anel de luz ao redor
+    const ringGeo = new THREE.TorusGeometry(0.48, 0.05, 6, 12);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xffe6a7 });
+    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+    ringMesh.rotation.x = Math.PI / 2;
+    starGroup.add(ringMesh);
+
+    this.scene.add(starGroup);
+    this.worldObjects.push(starGroup);
+
+    this.collectibles.push({
+      group: starGroup,
+      basePos: new THREE.Vector3(x, y, z),
+      collected: false,
+      box: new BoxCollider(x - 0.5, x + 0.5, y - 0.5, y + 0.8, z - 0.5, z + 0.5)
+    });
+  }
+
+  triggerCrumble(collider) {
+    if (!collider || !collider.blockData.crumbleRef) return;
+    const crumb = collider.blockData.crumbleRef;
+    if (crumb.state === 'IDLE') {
+      crumb.state = 'SHAKING';
+      crumb.timer = 0.8; // Balança por 0.8s antes de despencar
+      sound.playCrumble();
+    }
+  }
+
+  spawnParticleBurst(pos, color, count = 15) {
+    const geo = new THREE.BoxGeometry(0.12, 0.12, 0.12);
+    const mat = new THREE.MeshBasicMaterial({ color });
+
+    for (let i = 0; i < count; i++) {
+      const pMesh = new THREE.Mesh(geo, mat);
+      pMesh.position.copy(pos);
+      this.scene.add(pMesh);
+
+      const vel = new THREE.Vector3(
+        (Math.random() - 0.5) * 8.0,
+        Math.random() * 6.0 + 2.0,
+        (Math.random() - 0.5) * 8.0
+      );
+
+      this.particles.push({
+        mesh: pMesh,
+        vel,
+        life: 0.8 + Math.random() * 0.4,
+        maxLife: 1.2
+      });
+    }
+  }
+
+  spawnVictoryConfetti(pos) {
+    const colors = [0xff0055, 0x00f0ff, 0xffd166, 0x06d6a0, 0x7209b7, 0xffffff];
+    for (let i = 0; i < 70; i++) {
+      const col = colors[Math.floor(Math.random() * colors.length)];
+      const geo = new THREE.BoxGeometry(0.15, 0.15, 0.05);
+      const mat = new THREE.MeshBasicMaterial({ color: col });
+      const pMesh = new THREE.Mesh(geo, mat);
+
+      pMesh.position.set(
+        pos.x + (Math.random() - 0.5) * 3,
+        pos.y + 1 + Math.random() * 2,
+        pos.z + (Math.random() - 0.5) * 3
+      );
+      this.scene.add(pMesh);
+
+      this.particles.push({
+        mesh: pMesh,
+        vel: new THREE.Vector3(
+          (Math.random() - 0.5) * 12,
+          Math.random() * 12 + 6,
+          (Math.random() - 0.5) * 12
+        ),
+        rotVel: new THREE.Vector3(Math.random() * 10, Math.random() * 10, Math.random() * 10),
+        life: 2.5 + Math.random() * 1.5,
+        maxLife: 4.0
+      });
+    }
+  }
+
+  update(dt, player, onCheckpointReached, onCoinCollected, onVictory) {
+    const time = performance.now() * 0.001;
+
+    // 1. Atualização das Plataformas Móveis
+    this.movingPlatforms.forEach(p => {
+      const offset = Math.sin(time * p.speed + p.timeOffset) * p.distance;
+      const prevX = p.mesh.position.x;
+      const prevY = p.mesh.position.y;
+      const prevZ = p.mesh.position.z;
+
+      if (p.axis === 'x') p.mesh.position.x = p.basePos.x + offset;
+      if (p.axis === 'y') p.mesh.position.y = p.basePos.y + offset;
+      if (p.axis === 'z') p.mesh.position.z = p.basePos.z + offset;
+
+      p.deltaPosition.set(
+        p.mesh.position.x - prevX,
+        p.mesh.position.y - prevY,
+        p.mesh.position.z - prevZ
+      );
+
+      p.collider.updateFromMesh(p.mesh, p.w, p.h, p.d);
+    });
+
+    // 2. Atualização dos Blocos Quebradiços (CRUMBLE)
+    this.crumblingBlocks.forEach(crumb => {
+      if (crumb.state === 'SHAKING') {
+        crumb.timer -= dt;
+        // Trepidação visual
+        crumb.mesh.position.x = crumb.origPos.x + (Math.random() - 0.5) * 0.14;
+        crumb.mesh.position.z = crumb.origPos.z + (Math.random() - 0.5) * 0.14;
+
+        if (crumb.timer <= 0) {
+          crumb.state = 'FALLING';
+          crumb.timer = 3.0; // Tempo até reaparecer
+          crumb.collider.blockData.disabled = true;
+          this.spawnParticleBurst(crumb.mesh.position, 0xd97706, 12);
+        }
+      } else if (crumb.state === 'FALLING') {
+        crumb.timer -= dt;
+        crumb.mesh.position.y -= 14.0 * dt; // Cai no abismo
+        if (crumb.timer <= 0) {
+          // Reaparece no lugar original
+          crumb.state = 'IDLE';
+          crumb.mesh.position.copy(crumb.origPos);
+          crumb.collider.blockData.disabled = false;
+          crumb.collider.updateFromMesh(crumb.mesh, crumb.w, crumb.h, crumb.d);
+          this.spawnParticleBurst(crumb.origPos, 0x00f0ff, 10);
+        }
+      }
+    });
+
+    // 3. Animação do Troféu Final
+    if (this.trophyMesh) {
+      this.trophyMesh.rotation.y += dt * 1.5;
+      this.trophyMesh.position.y = 1.6 + Math.sin(time * 3) * 0.12;
+    }
+
+    // 4. Animação das Nuvens no Céu
+    this.clouds.forEach(c => {
+      c.position.x += c.userData.speed * dt;
+      if (c.position.x > 100) c.position.x = -100;
+    });
+
+    // 5. Interação com Estrelas Colecionáveis
+    const playerBox = new BoxCollider(
+      player.position.x - player.width / 2, player.position.x + player.width / 2,
+      player.position.y, player.position.y + player.height,
+      player.position.z - player.depth / 2, player.position.z + player.depth / 2
+    );
+
+    this.collectibles.forEach((item, idx) => {
+      if (!item.collected) {
+        // Animação de giro e flutuação
+        item.group.rotation.y += dt * 2.5;
+        item.group.position.y = item.basePos.y + Math.sin(time * 3 + idx) * 0.2;
+
+        if (playerBox.intersects(item.box)) {
+          item.collected = true;
+          item.group.visible = false;
+          sound.playCoin();
+          this.spawnParticleBurst(item.group.position, 0xffd166, 18);
+          if (onCoinCollected) onCoinCollected();
+        }
+      }
+    });
+
+    // 6. Interação com Checkpoints
+    this.checkpoints.forEach(cp => {
+      if (!cp.active && playerBox.intersects(cp.triggerBox)) {
+        cp.active = true;
+        // Altera cor da bandeira para verde esmeralda
+        cp.flagMat.color.setHex(0x10b981);
+        cp.flagMat.emissive.setHex(0x059669);
+        cp.mesh.material = getBlockMaterial('CHECKPOINT_ON');
+
+        sound.playCheckpoint();
+        this.spawnParticleBurst(cp.pos, 0x10b981, 24);
+        player.spawnPoint.copy(cp.pos);
+
+        if (onCheckpointReached) onCheckpointReached(cp.id);
+      }
+    });
+
+    // 7. Interação com a Meta Final (GOAL)
+    if (this.goalObject && playerBox.intersects(this.goalObject.box)) {
+      if (onVictory) onVictory();
+    }
+
+    // 8. Atualização de Partículas
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        this.scene.remove(p.mesh);
+        p.mesh.geometry.dispose();
+        p.mesh.material.dispose();
+        this.particles.splice(i, 1);
+        continue;
+      }
+
+      p.mesh.position.addScaledVector(p.vel, dt);
+      p.vel.y -= 14.0 * dt; // Gravidade da partícula
+      if (p.rotVel) {
+        p.mesh.rotation.x += p.rotVel.x * dt;
+        p.mesh.rotation.y += p.rotVel.y * dt;
+      }
+
+      // Encolhe ao final da vida
+      const scale = Math.max(0.01, p.life / p.maxLife);
+      p.mesh.scale.set(scale, scale, scale);
+    }
+  }
+
+  clearLevel() {
+    // Remove objetos do mundo
+    this.worldObjects.forEach(obj => {
+      this.scene.remove(obj);
+    });
+    this.worldObjects = [];
+    this.movingPlatforms = [];
+    this.crumblingBlocks = [];
+    this.checkpoints = [];
+    this.collectibles = [];
+    this.goalObject = null;
+    this.trophyMesh = null;
+
+    // Limpa colisores
+    this.physics.clear();
+
+    // Limpa partículas ativas
+    this.particles.forEach(p => this.scene.remove(p.mesh));
+    this.particles = [];
+  }
+}
+
+
+    // === GAME SYSTEM ===
+    /**
+ * BlockParkour 3D - Orquestrador Principal do Jogo
+ * Configura cena Three.js, iluminação, loop de animação e interface.
+ */
+
+
+
+
+
+
+
+
+class Game {
+  constructor() {
+    this.currentLevelIndex = 0;
+    this.gameState = 'MENU'; // 'MENU' | 'PLAYING' | 'PAUSED' | 'VICTORY'
+    this.levelTime = 0;
+    this.isTimerRunning = false;
+    this.coinsCollected = 0;
+    this.totalCoins = 0;
+    this.fallsCount = 0;
+
+    // Estado das entradas (Input)
+    this.inputState = {
+      moveForward: false,
+      moveBackward: false,
+      moveLeft: false,
+      moveRight: false,
+      jumpPressed: false,
+      jumpHeld: false,
+      sprintHeld: false,
+      stickVector: { x: 0, y: 0 }
+    };
+
+    // Controle de ponteiro do mouse
+    this.isPointerLocked = false;
+    this.isMouseDown = false;
+    this.lastMouseX = 0;
+    this.lastMouseY = 0;
+
+    // Inicialização dos componentes
+    this.initThree();
+    this.initSystems();
+    this.initInputs();
+    this.initUI();
+
+    // Carrega progresso salvo do LocalStorage
+    this.loadSavedProgress();
+
+    // Inicia loop
+    this.lastFrameTime = performance.now();
+    this.animate = this.animate.bind(this);
+    requestAnimationFrame(this.animate);
+  }
+
+  initThree() {
+    this.container = document.getElementById('canvas-container');
+    this.canvas = document.getElementById('game-canvas');
+
+    // 1. Cena com atmosfera de céu e névoa
+    this.scene = new THREE.Scene();
+    this.scene.background = new THREE.Color(0x7dd3fc); // Azul céu límpido
+    this.scene.fog = new THREE.FogExp2(0x7dd3fc, 0.008);
+
+    // 2. Câmera
+    this.camera = new THREE.PerspectiveCamera(
+      65,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      300
+    );
+    this.camera.position.set(0, 5, 8);
+
+    // 3. Renderizador WebGL com sombras suaves
+    this.renderer = new THREE.WebGLRenderer({
+      canvas: this.canvas,
+      antialias: true,
+      powerPreference: 'high-performance'
+    });
+    this.renderer.setSize(window.innerWidth, window.innerHeight);
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    // 4. Iluminação
+    // Luz ambiente suave do hemisfério (céu azul, chão esverdeado/quente)
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.75);
+    hemiLight.position.set(0, 50, 0);
+    this.scene.add(hemiLight);
+
+    // Sol Direcional com projeção de sombras no percurso
+    this.dirLight = new THREE.DirectionalLight(0xfff7ed, 1.25);
+    this.dirLight.position.set(30, 45, 20);
+    this.dirLight.castShadow = true;
+    this.dirLight.shadow.mapSize.width = 2048;
+    this.dirLight.shadow.mapSize.height = 2048;
+    this.dirLight.shadow.camera.near = 0.5;
+    this.dirLight.shadow.camera.far = 160;
+
+    const d = 40;
+    this.dirLight.shadow.camera.left = -d;
+    this.dirLight.shadow.camera.right = d;
+    this.dirLight.shadow.camera.top = d;
+    this.dirLight.shadow.camera.bottom = -d;
+    this.dirLight.shadow.bias = -0.0005;
+
+    this.scene.add(this.dirLight);
+    this.scene.add(this.dirLight.target);
+
+    // Redimensionamento de janela
+    window.addEventListener('resize', () => {
+      this.camera.aspect = window.innerWidth / window.innerHeight;
+      this.camera.updateProjectionMatrix();
+      this.renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  }
+
+  initSystems() {
+    this.physics = new PhysicsEngine();
+    this.player = new Player(this.scene, this.camera);
+    this.world = new WorldManager(this.scene, this.physics);
+  }
+
+  loadLevel(index) {
+    this.currentLevelIndex = index;
+    const levelData = LEVELS[index];
+
+    this.world.loadLevel(levelData, this.player);
+
+    // Reseta estatísticas da fase
+    this.levelTime = 0;
+    this.coinsCollected = 0;
+    this.totalCoins = levelData.collectibles ? levelData.collectibles.length : 0;
+    this.fallsCount = 0;
+    this.isTimerRunning = true;
+
+    // Atualiza luz do sol para acompanhar o percurso
+    const spawn = levelData.spawn;
+    this.dirLight.position.set(spawn[0] + 30, spawn[1] + 45, spawn[2] + 20);
+    this.dirLight.target.position.set(spawn[0], spawn[1], spawn[2] - 20);
+
+    // Atualiza HUD
+    this.updateHUDInfo();
+    this.showToast(`Fase ${levelData.id}: ${levelData.name}`);
+  }
+
+  updateHUDInfo() {
+    const levelData = LEVELS[this.currentLevelIndex];
+    document.getElementById('hud-level-name').innerText = `Fase ${levelData.id}: ${levelData.name}`;
+    document.getElementById('hud-coins').innerText = `${this.coinsCollected} / ${this.totalCoins}`;
+    document.getElementById('hud-checkpoints').innerText = `1 / ${this.world.checkpoints.length + 1}`;
+  }
+
+  showToast(text) {
+    const toast = document.getElementById('toast-notification');
+    toast.innerText = text;
+    toast.classList.add('show');
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2400);
+  }
+
+  onCoinCollected() {
+    this.coinsCollected++;
+    document.getElementById('hud-coins').innerText = `${this.coinsCollected} / ${this.totalCoins}`;
+  }
+
+  onCheckpointReached(cpId) {
+    this.showToast(`📍 Checkpoint ${cpId} Ativado!`);
+    document.getElementById('hud-checkpoints').innerText = `${cpId + 1} / ${this.world.checkpoints.length + 1}`;
+  }
+
+  onVictory() {
+    if (this.gameState === 'VICTORY') return;
+    this.gameState = 'VICTORY';
+    this.isTimerRunning = false;
+
+    sound.playVictory();
+    this.world.spawnVictoryConfetti(this.player.position);
+
+    // Calcula estrelas ganhas
+    const levelData = LEVELS[this.currentLevelIndex];
+    let starsEarned = 1;
+    if (this.levelTime <= levelData.parTime * 1.4) starsEarned = 2;
+    if (this.levelTime <= levelData.parTime && this.coinsCollected >= this.totalCoins) starsEarned = 3;
+
+    // Salva recorde
+    this.saveLevelRecord(levelData.id, this.levelTime, starsEarned);
+
+    // Preenche tela de vitória
+    document.getElementById('victory-level-name').innerText = `Fase ${levelData.id} Concluída!`;
+    document.getElementById('victory-time').innerText = this.formatTime(this.levelTime);
+    document.getElementById('victory-par-time').innerText = this.formatTime(levelData.parTime);
+    document.getElementById('victory-coins').innerText = `${this.coinsCollected}/${this.totalCoins}`;
+    document.getElementById('victory-falls').innerText = `${this.fallsCount}`;
+
+    // Renderiza estrelas animadas
+    const starsContainer = document.getElementById('victory-stars');
+    starsContainer.innerHTML = '';
+    for (let s = 1; s <= 3; s++) {
+      const star = document.createElement('span');
+      star.className = `star-elem ${s <= starsEarned ? 'filled' : 'empty'}`;
+      star.innerText = '★';
+      starsContainer.appendChild(star);
+    }
+
+    // Exibe modal de vitória
+    document.getElementById('victory-modal').classList.add('active');
+    if (document.exitPointerLock) document.exitPointerLock();
+  }
+
+  // --- Sistema de Entradas (Teclado, Mouse e Touch) ---
+
+  initInputs() {
+    // Teclado
+    window.addEventListener('keydown', e => {
+      // Começa áudio no primeiro toque de tecla
+      sound.initContext();
+
+      if (e.code === 'KeyW' || e.code === 'ArrowUp') this.inputState.moveForward = true;
+      if (e.code === 'KeyS' || e.code === 'ArrowDown') this.inputState.moveBackward = true;
+      if (e.code === 'KeyA' || e.code === 'ArrowLeft') this.inputState.moveLeft = true;
+      if (e.code === 'KeyD' || e.code === 'ArrowRight') this.inputState.moveRight = true;
+
+      if (e.code === 'Space') {
+        if (!this.inputState.jumpHeld) {
+          this.inputState.jumpPressed = true;
+        }
+        this.inputState.jumpHeld = true;
+        e.preventDefault();
+      }
+
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+        this.inputState.sprintHeld = true;
+      }
+
+      if (e.code === 'KeyC' || e.code === 'KeyV') {
+        const mode = this.player.toggleCameraMode();
+        document.getElementById('camera-mode-badge').innerText = mode === 'THIRD_PERSON' ? '3ª Pessoa' : '1ª Pessoa';
+        this.showToast(mode === 'THIRD_PERSON' ? '🎥 Câmera em 3ª Pessoa' : '👁️ Câmera em 1ª Pessoa');
+      }
+
+      if (e.code === 'KeyR') {
+        this.player.respawn();
+        this.fallsCount++;
+        this.showToast('↺ Respawn no Checkpoint');
+      }
+
+      if (e.code === 'Escape') {
+        this.togglePause();
+      }
+    });
+
+    window.addEventListener('keyup', e => {
+      if (e.code === 'KeyW' || e.code === 'ArrowUp') this.inputState.moveForward = false;
+      if (e.code === 'KeyS' || e.code === 'ArrowDown') this.inputState.moveBackward = false;
+      if (e.code === 'KeyA' || e.code === 'ArrowLeft') this.inputState.moveLeft = false;
+      if (e.code === 'KeyD' || e.code === 'ArrowRight') this.inputState.moveRight = false;
+      if (e.code === 'Space') {
+        this.inputState.jumpHeld = false;
+      }
+      if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+        this.inputState.sprintHeld = false;
+      }
+    });
+
+    // Controle com o Mouse (Clique para travar mira / Arrastar para orbitar)
+    this.canvas.addEventListener('mousedown', e => {
+      sound.initContext();
+      this.isMouseDown = true;
+      this.lastMouseX = e.clientX;
+      this.lastMouseY = e.clientY;
+
+      // Trava o ponteiro se o usuário clicar com botão esquerdo durante o jogo
+      if (this.gameState === 'PLAYING' && !this.isPointerLocked && e.button === 0) {
+        this.canvas.requestPointerLock();
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      this.isMouseDown = false;
+    });
+
+    document.addEventListener('pointerlockchange', () => {
+      this.isPointerLocked = (document.pointerLockElement === this.canvas);
+      const crosshair = document.getElementById('crosshair');
+      if (crosshair) crosshair.style.display = this.isPointerLocked ? 'block' : 'none';
+    });
+
+    window.addEventListener('mousemove', e => {
+      if (this.gameState !== 'PLAYING') return;
+
+      if (this.isPointerLocked) {
+        this.player.handleMouseLook(e.movementX, e.movementY);
+      } else if (this.isMouseDown) {
+        const deltaX = e.clientX - this.lastMouseX;
+        const deltaY = e.clientY - this.lastMouseY;
+        this.player.handleMouseLook(deltaX, deltaY);
+        this.lastMouseX = e.clientX;
+        this.lastMouseY = e.clientY;
+      }
+    });
+
+    window.addEventListener('wheel', e => {
+      if (this.gameState === 'PLAYING') {
+        this.player.zoomCamera(e.deltaY);
+      }
+    }, { passive: true });
+
+    // Suporte a Touchscreen (Smartphones e Tablets)
+    this.initTouchControls();
+  }
+
+  initTouchControls() {
+    const touchZone = document.getElementById('touch-stick-zone');
+    const touchThumb = document.getElementById('touch-stick-thumb');
+    const touchJump = document.getElementById('touch-jump-btn');
+    const touchSprint = document.getElementById('touch-sprint-btn');
+
+    if (!touchZone || !touchJump) return;
+
+    let touchId = null;
+    let startX = 0, startY = 0;
+    const maxDist = 45;
+
+    touchZone.addEventListener('touchstart', e => {
+      e.preventDefault();
+      sound.initContext();
+      const t = e.changedTouches[0];
+      touchId = t.identifier;
+      const rect = touchZone.getBoundingClientRect();
+      startX = rect.left + rect.width / 2;
+      startY = rect.top + rect.height / 2;
+    });
+
+    touchZone.addEventListener('touchmove', e => {
+      e.preventDefault();
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === touchId) {
+          let dx = t.clientX - startX;
+          let dy = t.clientY - startY;
+          const dist = Math.hypot(dx, dy);
+          if (dist > maxDist) {
+            dx = (dx / dist) * maxDist;
+            dy = (dy / dist) * maxDist;
+          }
+          touchThumb.style.transform = `translate(${dx}px, ${dy}px)`;
+          this.inputState.stickVector.x = dx / maxDist;
+          this.inputState.stickVector.y = dy / maxDist;
+        }
+      }
+    });
+
+    const resetStick = e => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === touchId) {
+          touchId = null;
+          touchThumb.style.transform = 'translate(0px, 0px)';
+          this.inputState.stickVector.x = 0;
+          this.inputState.stickVector.y = 0;
+        }
+      }
+    };
+    touchZone.addEventListener('touchend', resetStick);
+    touchZone.addEventListener('touchcancel', resetStick);
+
+    // Botão de Pulo no touch
+    touchJump.addEventListener('touchstart', e => {
+      e.preventDefault();
+      sound.initContext();
+      this.inputState.jumpPressed = true;
+      this.inputState.jumpHeld = true;
+    });
+    touchJump.addEventListener('touchend', e => {
+      e.preventDefault();
+      this.inputState.jumpHeld = false;
+    });
+
+    // Botão de Corrida (Sprint)
+    touchSprint.addEventListener('touchstart', e => {
+      e.preventDefault();
+      this.inputState.sprintHeld = !this.inputState.sprintHeld;
+      touchSprint.style.opacity = this.inputState.sprintHeld ? '1.0' : '0.6';
+    });
+
+    // Rotação de câmera via Swipe no lado direito da tela
+    let cameraTouchId = null;
+    let lastCamTouchX = 0, lastCamTouchY = 0;
+
+    window.addEventListener('touchstart', e => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.clientX > window.innerWidth / 2 && cameraTouchId === null && !e.target.closest('.touch-btn')) {
+          cameraTouchId = t.identifier;
+          lastCamTouchX = t.clientX;
+          lastCamTouchY = t.clientY;
+        }
+      }
+    }, { passive: false });
+
+    window.addEventListener('touchmove', e => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === cameraTouchId) {
+          const dx = t.clientX - lastCamTouchX;
+          const dy = t.clientY - lastCamTouchY;
+          this.player.handleMouseLook(dx, dy, 0.005);
+          lastCamTouchX = t.clientX;
+          lastCamTouchY = t.clientY;
+        }
+      }
+    }, { passive: false });
+
+    const endCamTouch = e => {
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === cameraTouchId) {
+          cameraTouchId = null;
+        }
+      }
+    };
+    window.addEventListener('touchend', endCamTouch);
+    window.addEventListener('touchcancel', endCamTouch);
+  }
+
+  // --- Interface do Usuário (HUD, Modais, Menus) ---
+
+  initUI() {
+    // Botão Iniciar Jogo (Start Screen)
+    document.getElementById('start-btn').addEventListener('click', () => {
+      sound.initContext();
+      sound.startMusic();
+      document.getElementById('start-screen').classList.remove('active');
+      this.gameState = 'PLAYING';
+      this.loadLevel(0);
+    });
+
+    // Botão de Áudio no HUD
+    const soundBtn = document.getElementById('sound-toggle-btn');
+    soundBtn.addEventListener('click', () => {
+      const isMuted = !sound.toggleSound();
+      soundBtn.innerText = isMuted ? '🔇' : '🔊';
+      this.showToast(isMuted ? 'Áudio Desativado' : 'Áudio Ativado');
+    });
+
+    // Botão de Alternar Câmera no HUD
+    document.getElementById('camera-toggle-btn').addEventListener('click', () => {
+      const mode = this.player.toggleCameraMode();
+      document.getElementById('camera-mode-badge').innerText = mode === 'THIRD_PERSON' ? '3ª Pessoa' : '1ª Pessoa';
+      this.showToast(mode === 'THIRD_PERSON' ? '🎥 Câmera em 3ª Pessoa' : '👁️ Câmera em 1ª Pessoa');
+    });
+
+    // Botão de Pausa no HUD
+    document.getElementById('pause-btn').addEventListener('click', () => {
+      this.togglePause();
+    });
+
+    // Modal de Pausa - Botões
+    document.getElementById('resume-btn').addEventListener('click', () => {
+      this.togglePause();
+    });
+
+    document.getElementById('restart-btn').addEventListener('click', () => {
+      document.getElementById('pause-modal').classList.remove('active');
+      this.gameState = 'PLAYING';
+      this.loadLevel(this.currentLevelIndex);
+    });
+
+    document.getElementById('select-level-btn').addEventListener('click', () => {
+      document.getElementById('pause-modal').classList.remove('active');
+      this.openLevelSelectModal();
+    });
+
+    // Modal de Vitória - Botões
+    document.getElementById('next-level-btn').addEventListener('click', () => {
+      document.getElementById('victory-modal').classList.remove('active');
+      this.gameState = 'PLAYING';
+      if (this.currentLevelIndex + 1 < LEVELS.length) {
+        this.loadLevel(this.currentLevelIndex + 1);
+      } else {
+        // Zerou o jogo!
+        this.showToast('🎉 Parabéns! Você zerou todas as fases!');
+        this.loadLevel(0);
+      }
+    });
+
+    document.getElementById('replay-level-btn').addEventListener('click', () => {
+      document.getElementById('victory-modal').classList.remove('active');
+      this.gameState = 'PLAYING';
+      this.loadLevel(this.currentLevelIndex);
+    });
+
+    document.getElementById('victory-select-level-btn').addEventListener('click', () => {
+      document.getElementById('victory-modal').classList.remove('active');
+      this.openLevelSelectModal();
+    });
+
+    // Modal de Seleção de Níveis
+    document.getElementById('close-level-select-btn').addEventListener('click', () => {
+      document.getElementById('level-select-modal').classList.remove('active');
+      if (this.gameState === 'PAUSED') {
+        this.gameState = 'PLAYING';
+      }
+    });
+  }
+
+  togglePause() {
+    if (this.gameState === 'PLAYING') {
+      this.gameState = 'PAUSED';
+      this.isTimerRunning = false;
+      document.getElementById('pause-modal').classList.add('active');
+      if (document.exitPointerLock) document.exitPointerLock();
+    } else if (this.gameState === 'PAUSED') {
+      this.gameState = 'PLAYING';
+      this.isTimerRunning = true;
+      document.getElementById('pause-modal').classList.remove('active');
+    }
+  }
+
+  openLevelSelectModal() {
+    this.gameState = 'PAUSED';
+    this.isTimerRunning = false;
+    const modal = document.getElementById('level-select-modal');
+    const grid = document.getElementById('levels-grid-container');
+    grid.innerHTML = '';
+
+    LEVELS.forEach((lvl, idx) => {
+      const record = this.records[lvl.id] || { stars: 0, bestTime: null };
+      const card = document.createElement('div');
+      card.className = `level-card-btn ${idx === this.currentLevelIndex ? 'active' : ''}`;
+      
+      let starStr = '☆☆☆';
+      if (record.stars === 1) starStr = '★☆☆';
+      if (record.stars === 2) starStr = '★★☆';
+      if (record.stars === 3) starStr = '★★★';
+
+      card.innerHTML = `
+        <div class="level-card-number">${lvl.id}</div>
+        <div class="level-card-name">${lvl.name}</div>
+        <div class="level-card-stars">${starStr}</div>
+      `;
+
+      card.addEventListener('click', () => {
+        modal.classList.remove('active');
+        this.gameState = 'PLAYING';
+        this.loadLevel(idx);
+      });
+
+      grid.appendChild(card);
+    });
+
+    modal.classList.add('active');
+  }
+
+  // --- Persistência de Recordes e Estrelas ---
+
+  loadSavedProgress() {
+    try {
+      const data = localStorage.getItem('block_parkour_progress');
+      this.records = data ? JSON.parse(data) : {};
+    } catch (e) {
+      this.records = {};
+    }
+  }
+
+  saveLevelRecord(levelId, time, stars) {
+    if (!this.records[levelId]) {
+      this.records[levelId] = { bestTime: time, stars };
+    } else {
+      if (!this.records[levelId].bestTime || time < this.records[levelId].bestTime) {
+        this.records[levelId].bestTime = time;
+      }
+      if (stars > this.records[levelId].stars) {
+        this.records[levelId].stars = stars;
+      }
+    }
+    try {
+      localStorage.setItem('block_parkour_progress', JSON.stringify(this.records));
+    } catch (e) {}
+  }
+
+  formatTime(seconds) {
+    const m = Math.floor(seconds / 60);
+    const s = Math.floor(seconds % 60);
+    const ms = Math.floor((seconds % 1) * 100);
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}.${ms.toString().padStart(2, '0')}`;
+  }
+
+  // --- Loop de Jogo Principal (Animate) ---
+
+  animate() {
+    requestAnimationFrame(this.animate);
+
+    const now = performance.now();
+    let dt = (now - this.lastFrameTime) * 0.001;
+    this.lastFrameTime = now;
+
+    // Trava de segurança para saltos de delta time (ex: trocar de aba)
+    if (dt > 0.1) dt = 0.1;
+
+    if (this.gameState === 'PLAYING') {
+      // Cronômetro
+      if (this.isTimerRunning) {
+        this.levelTime += dt;
+        document.getElementById('hud-timer').innerText = this.formatTime(this.levelTime);
+      }
+
+      // Atualiza Jogador
+      const playerResult = this.player.update(dt, this.inputState, this.physics);
+
+      if (playerResult.died) {
+        this.fallsCount++;
+        this.showToast('💥 Você caiu! Respawnando...');
+      }
+
+      // Se pisou em bloco quebradiço, aciona animação de queda
+      if (playerResult.touchedSpecialBlock && playerResult.touchedSpecialBlock.type === 'CRUMBLE') {
+        this.world.triggerCrumble(playerResult.touchedSpecialBlock.collider);
+      }
+
+      // Reseta gatilho de pulo do frame
+      this.inputState.jumpPressed = false;
+
+      // Atualiza Mundo (Plataformas móveis, estrelas, checkpoints, meta)
+      this.world.update(
+        dt,
+        this.player,
+        id => this.onCheckpointReached(id),
+        () => this.onCoinCollected(),
+        () => this.onVictory()
+      );
+    }
+
+    // Renderiza a cena Three.js
+    this.renderer.render(this.scene, this.camera);
+  }
+}
+
+// Inicia o jogo assim que a página estiver pronta
+window.addEventListener('DOMContentLoaded', () => {
+  window.game = new Game();
+});
+
+  </script>
+
+</body>
+</html>

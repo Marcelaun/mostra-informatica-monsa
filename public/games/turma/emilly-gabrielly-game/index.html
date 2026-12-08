@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/emilly-gabrielly-game/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jogo de Colorir da Emilly Gabrielly 🎨✨</title>
+  <meta name="description" content="Um jogo de colorir super divertido, fofo e mágico com balde de tinta, pincéis, glitter, adesivos e muitos desenhos para pintar e imprimir!">
+  
+  <!-- Google Fonts: Fredoka & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Confetti library via unpkg with fallback -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Fundo decorativo animado com bolhas e estrelas -->
+  <div class="magical-bg">
+    <div class="floating-bubble b1"></div>
+    <div class="floating-bubble b2"></div>
+    <div class="floating-bubble b3"></div>
+    <div class="floating-bubble b4"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Top Bar -->
+    <header class="app-header">
+      <div class="logo-area">
+        <span class="logo-icon bounce">🎨</span>
+        <div class="logo-text">
+          <h1 id="app-title">Jogo de Colorir</h1>
+          <span class="logo-subtitle" id="editable-tag" title="Clique para editar o nome">
+            da <strong id="player-name">Emilly Gabrielly</strong> ✏️
+          </span>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="header-actions">
+        <button id="btn-change-drawing" class="btn-bubble btn-primary" title="Trocar de Desenho">
+          <span class="btn-icon">🖼️</span>
+          <span class="btn-label">Desenhos</span>
+        </button>
+
+        <button id="btn-celebrate" class="btn-bubble btn-magic" title="Comemorar a Pintura!">
+          <span class="btn-icon">🎉</span>
+          <span class="btn-label">Parabéns!</span>
+        </button>
+
+        <button id="btn-save" class="btn-bubble btn-success" title="Salvar e Baixar Imagem">
+          <span class="btn-icon">💾</span>
+          <span class="btn-label">Salvar</span>
+        </button>
+
+        <button id="btn-print" class="btn-bubble btn-secondary" title="Imprimir para Colorir no Papel">
+          <span class="btn-icon">🖨️</span>
+          <span class="btn-label">Imprimir</span>
+        </button>
+
+        <div class="audio-controls">
+          <button id="btn-sound" class="btn-icon-only active" title="Ligar/Desligar Efeitos Sonoros">
+            <span id="sound-icon">🔊</span>
+          </button>
+          <button id="btn-music" class="btn-icon-only" title="Música Mágica Suave">
+            <span id="music-icon">🎵</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace Area -->
+    <main class="main-content">
+      <!-- Left Toolbar (Ferramentas) -->
+      <aside class="toolbar-card">
+        <div class="tool-section-title">Ferramentas</div>
+        
+        <div class="tool-buttons-grid">
+          <!-- Balde Mágico -->
+          <button class="tool-btn active" data-tool="bucket" id="tool-bucket" title="Balde Mágico (Preenche com 1 clique)">
+            <span class="tool-icon">🪣</span>
+            <span class="tool-name">Balde</span>
+          </button>
+
+          <!-- Pincel Canetinha -->
+          <button class="tool-btn" data-tool="brush" id="tool-brush" title="Pincel / Canetinha Livre">
+            <span class="tool-icon">🖌️</span>
+            <span class="tool-name">Pincel</span>
+          </button>
+
+          <!-- Pincel Arco-Íris -->
+          <button class="tool-btn" data-tool="rainbow" id="tool-rainbow" title="Pincel Arco-Íris Mágico">
+            <span class="tool-icon">🌈</span>
+            <span class="tool-name">Arco-Íris</span>
+          </button>
+
+          <!-- Pincel de Glitter -->
+          <button class="tool-btn" data-tool="glitter" id="tool-glitter" title="Pincel Brilhante com Glitter">
+            <span class="tool-icon">✨</span>
+            <span class="tool-name">Glitter</span>
+          </button>
+
+          <!-- Borracha -->
+          <button class="tool-btn" data-tool="eraser" id="tool-eraser" title="Borracha">
+            <span class="tool-icon">🧽</span>
+            <span class="tool-name">Borracha</span>
+          </button>
+
+          <!-- Carimbos / Adesivos -->
+          <button class="tool-btn" data-tool="stamp" id="tool-stamp" title="Adesivos e Carimbos Fofos">
+            <span class="tool-icon">⭐</span>
+            <span class="tool-name">Carimbos</span>
+          </button>
+        </div>
+
+        <!-- Seletor de Espessura do Pincel -->
+        <div class="brush-size-section" id="brush-size-panel">
+          <div class="tool-section-title">Tamanho</div>
+          <div class="size-buttons">
+            <button class="size-btn" data-size="6" title="Fino"><span class="dot d-small"></span></button>
+            <button class="size-btn active" data-size="14" title="Médio"><span class="dot d-medium"></span></button>
+            <button class="size-btn" data-size="28" title="Grosso"><span class="dot d-large"></span></button>
+            <button class="size-btn" data-size="46" title="Super Grosso"><span class="dot d-xlarge"></span></button>
+          </div>
+        </div>
+
+        <!-- Gaveta de Adesivos (Aparece quando a ferramenta Carimbo está selecionada) -->
+        <div class="stamps-panel hidden" id="stamps-panel">
+          <div class="tool-section-title">Escolha o Adesivo</div>
+          <div class="stamps-grid">
+            <button class="stamp-option active" data-stamp="⭐">⭐</button>
+            <button class="stamp-option" data-stamp="💖">💖</button>
+            <button class="stamp-option" data-stamp="🦄">🦄</button>
+            <button class="stamp-option" data-stamp="🌸">🌸</button>
+            <button class="stamp-option" data-stamp="🌈">🌈</button>
+            <button class="stamp-option" data-stamp="👑">👑</button>
+            <button class="stamp-option" data-stamp="🐾">🐾</button>
+            <button class="stamp-option" data-stamp="🍦">🍦</button>
+            <button class="stamp-option" data-stamp="🦋">🦋</button>
+            <button class="stamp-option" data-stamp="💎">💎</button>
+            <button class="stamp-option" data-stamp="🎂">🎂</button>
+            <button class="stamp-option" data-stamp="🎀">🎀</button>
+          </div>
+        </div>
+
+        <!-- Ações de Edição: Desfazer e Limpar -->
+        <div class="history-actions">
+          <button id="btn-undo" class="action-btn" title="Desfazer Último Traço (Ctrl+Z)">
+            <span>↩️</span> Desfazer
+          </button>
+          <button id="btn-clear" class="action-btn btn-danger" title="Limpar Todo o Desenho">
+            <span>🗑️</span> Recomeçar
+          </button>
+        </div>
+      </aside>
+
+      <!-- Center Artboard -->
+      <section class="artboard-wrapper">
+        <div class="artboard-header">
+          <h2 id="current-drawing-name" class="drawing-title">Unicórnio Mágico</h2>
+          <span class="tip-badge">💡 Dica: Clique nas partes do desenho para pintar!</span>
+        </div>
+
+        <div class="artboard-canvas-box" id="artboard-box">
+          <!-- Container do SVG e Canvas sobrepostos perfeitamente -->
+          <div class="drawing-layers-container" id="layers-container">
+            <!-- Camada 1: Desenho SVG com caminhos coloríveis -->
+            <div id="svg-layer" class="layer svg-layer"></div>
+
+            <!-- Camada 2: Canvas HTML5 para pintura livre (pincel, arco-íris, glitter) -->
+            <canvas id="paint-canvas" class="layer paint-canvas"></canvas>
+
+            <!-- Camada 3: Efeitos visuais e cursor personalizado -->
+            <div id="effect-layer" class="layer effect-layer"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Palette Bar -->
+    <footer class="palette-container">
+      <div class="active-color-preview">
+        <div class="active-color-circle" id="active-color-circle" style="background-color: #ff4081;" title="Cor selecionada"></div>
+        <div class="active-color-info">
+          <span class="active-label">Sua Cor</span>
+          <input type="color" id="custom-color-picker" value="#ff4081" title="Escolha qualquer cor no arco-íris!">
+        </div>
+      </div>
+
+      <!-- Paleta de Cores em Pílulas Vibrantes -->
+      <div class="palette-scroll" id="palette-scroll">
+        <!-- Gerado dinamicamente pelo script.js com cores maravilhosas -->
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal para Seleção de Desenho -->
+  <div class="modal-backdrop hidden" id="templates-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">🎨 Escolha um Desenho para Pintar</h3>
+        <button class="modal-close" id="modal-close-btn">&times;</button>
+      </div>
+      <div class="templates-grid" id="templates-grid">
+        <!-- Cards dos desenhos gerados por JavaScript -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="audio.js"></script>
+  <script src="drawings.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

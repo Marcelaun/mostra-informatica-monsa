@@ -1,0 +1,150 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/projeto-kauan/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Minecraft Three.js - Voxel World 3D</title>
+    <meta name="description" content="Jogo estilo Minecraft 3D desenvolvido em Three.js com geração procedural de terreno, física voxel, ciclo dinâmico de dia e noite, mineração, construção e mobs.">
+    <meta name="theme-color" content="#0A0D1A">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 3D WebGL Canvas Container -->
+    <main id="canvas-container" aria-label="Minecraft 3D Canvas"></main>
+
+    <!-- Crosshair HUD -->
+    <div id="crosshair" aria-hidden="true">+</div>
+
+    <!-- Damage / Underwater Vignette Overlay -->
+    <div id="damage-overlay" aria-hidden="true"></div>
+
+    <!-- Block Name Notification Popup -->
+    <div id="block-name-popup" aria-live="polite">Grama</div>
+
+    <!-- Status Bars: Hearts & Oxygen Bubbles -->
+    <div id="status-bars">
+        <div id="oxygen-bar" style="display: none;"></div>
+        <div id="health-bar" style="display: none;"></div>
+    </div>
+
+    <!-- 9-Slot Hotbar -->
+    <nav id="hotbar" class="hotbar" aria-label="Barra de Itens"></nav>
+
+    <!-- F3 Debug Screen -->
+    <aside id="f3-overlay" aria-label="Informações de Depuração"></aside>
+
+    <!-- Welcome / Start Screen Modal -->
+    <div id="welcome-overlay" class="modal-backdrop">
+        <div class="modal-card welcome-card">
+            <h1 class="mc-logo">MINECRAFT</h1>
+            <p class="mc-subtitle">Edição Three.js WebGL Voxel Engine</p>
+
+            <div class="controls-grid">
+                <div class="control-item">
+                    <span class="key-badge">W A S D</span>
+                    <span>Andar</span>
+                </div>
+                <div class="control-item">
+                    <span class="key-badge">Espaço</span>
+                    <span>Pular / Nadar</span>
+                </div>
+                <div class="control-item">
+                    <span class="key-badge">Shift</span>
+                    <span>Agachar / Descer</span>
+                </div>
+                <div class="control-item">
+                    <span class="key-badge">F</span>
+                    <span>Modo Voo (Criativo)</span>
+                </div>
+                <div class="control-item">
+                    <span class="key-badge">Clique Esq.</span>
+                    <span>Quebrar Bloco / TNT</span>
+                </div>
+                <div class="control-item">
+                    <span class="key-badge">Clique Dir.</span>
+                    <span>Colocar Bloco</span>
+                </div>
+                <div class="control-item">
+                    <span class="key-badge">1 - 9 / Scroll</span>
+                    <span>Selecionar Item</span>
+                </div>
+                <div class="control-item">
+                    <span class="key-badge">E</span>
+                    <span>Abrir Inventário</span>
+                </div>
+                <div class="control-item">
+                    <span class="key-badge">F3</span>
+                    <span>Painel de Coordenadas</span>
+                </div>
+                <div class="control-item">
+                    <span class="key-badge">Esc</span>
+                    <span>Pausar / Ajustes</span>
+                </div>
+            </div>
+
+            <button id="start-btn" class="btn-primary" type="button">JOGAR AGORA</button>
+        </div>
+    </div>
+
+    <!-- Creative Inventory Modal ('E') -->
+    <div id="inventory-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 class="modal-title">Inventário Criativo</h2>
+                <button class="btn-close" onclick="window.game.ui.closeModals()">&times;</button>
+            </div>
+            <input type="text" id="inventory-search" class="search-bar" placeholder="Buscar blocos (Ex: Diamante, Madeira, TNT)...">
+            <div id="inventory-grid" class="inventory-grid"></div>
+        </div>
+    </div>
+
+    <!-- Pause & Settings Modal ('Esc') -->
+    <div id="pause-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 class="modal-title">Menu do Jogo</h2>
+                <button class="btn-close" onclick="window.game.ui.closeModals()">&times;</button>
+            </div>
+
+            <div class="setting-row">
+                <span class="setting-label">Campo de Visão (FOV)</span>
+                <div class="setting-control">
+                    <input type="range" id="fov-slider" min="60" max="100" value="75">
+                    <span id="fov-value">75</span>
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <span class="setting-label">Volume dos Efeitos Sonoros</span>
+                <div class="setting-control">
+                    <input type="range" id="volume-slider" min="0" max="100" value="60">
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <span class="setting-label">Horário do Dia</span>
+                <div class="time-btn-group">
+                    <button class="time-btn" data-time="0.25">Amanhecer</button>
+                    <button class="time-btn" data-time="0.5">Meio-dia</button>
+                    <button class="time-btn" data-time="0.75">Pôr do Sol</button>
+                    <button class="time-btn" data-time="0.0">Noite</button>
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <span class="setting-label">Modo de Jogo</span>
+                <button id="gamemode-btn" class="btn-secondary">Modo: Criativo</button>
+            </div>
+
+            <div class="setting-row" style="border-bottom: none; margin-top: 10px;">
+                <button id="reset-world-btn" class="btn-danger">Resetar e Regenerar Mundo</button>
+                <button class="btn-primary" style="width: auto;" onclick="window.game.ui.closeModals()">Voltar ao Jogo</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Scripts -->
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/jogo-de-kamilly-luizamaquiagem/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="Kamilly Luiza: Glamour Makeup Studio - O jogo de maquiagem, SPA e transformação de beleza mais completo e glamuroso para jogar direto no navegador!">
+  <meta name="keywords" content="jogo de maquiagem, makeup game, kamilly luiza maquiagem, spa facial, salão de beleza online, makeover game">
+  <meta name="theme-color" content="#ff5277">
+  <title>Kamilly Luiza • Glamour Makeup Studio</title>
+
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💄</text></svg>">
+</head>
+<body>
+
+  <!-- Ambient Floating Orbs Background -->
+  <div class="bg-decorations" aria-hidden="true">
+    <div class="floating-orb orb-1"></div>
+    <div class="floating-orb orb-2"></div>
+    <div class="floating-orb orb-3"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="app-header">
+    <div class="logo-wrap">
+      <div class="logo-icon" aria-hidden="true">💄</div>
+      <div class="logo-text">
+        <h1>Kamilly Luiza <span>Glamour Studio</span></h1>
+        <p>Salão de Beleza & Estúdio Fashion</p>
+      </div>
+    </div>
+
+    <!-- Header Quick Actions -->
+    <div class="header-actions">
+      <!-- BGM Music Toggle -->
+      <button id="bgmToggleBtn" class="icon-btn" onclick="toggleBGM()" title="Música Ambiente Lo-Fi Relaxante" aria-label="Música Ambiente">
+        🎵
+      </button>
+
+      <!-- Random Look -->
+      <button class="icon-btn" onclick="applyRandomLook()" title="Look Surpresa Aleatório" aria-label="Look Surpresa">
+        🎲
+      </button>
+
+      <!-- Undo -->
+      <button class="icon-btn" onclick="undoState()" title="Desfazer Última Ação" aria-label="Desfazer">
+        ↩️
+      </button>
+
+      <!-- Reset -->
+      <button class="icon-btn" onclick="resetAll()" title="Resetar Maquiagem" aria-label="Resetar">
+        🔄
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Game Workspace -->
+  <main class="studio-container">
+
+    <!-- LEFT: The Hollywood Vanity Mirror & Avatar -->
+    <section class="mirror-section" aria-label="Espelho do Camarim">
+      
+      <!-- Top Selector: Choose Model -->
+      <div class="model-selector" role="tablist" aria-label="Escolher Modelo">
+        <button class="model-pill active" data-model="model1" onclick="switchModel('model1')">
+          👩🏽 Kamilly Morena
+        </button>
+        <button class="model-pill" data-model="model2" onclick="switchModel('model2')">
+          👩🏼 Luiza Loira
+        </button>
+      </div>
+
+      <!-- The Mirror Frame with Glowing Bulbs -->
+      <div class="mirror-frame" id="vanityMirror">
+        <!-- Hollywood Bulbs around border -->
+        <div class="vanity-bulb" style="top: 8px; left: 15%;"></div>
+        <div class="vanity-bulb" style="top: 8px; left: 35%;"></div>
+        <div class="vanity-bulb" style="top: 8px; left: 65%;"></div>
+        <div class="vanity-bulb" style="top: 8px; left: 85%;"></div>
+
+        <div class="vanity-bulb" style="bottom: 8px; left: 15%;"></div>
+        <div class="vanity-bulb" style="bottom: 8px; left: 35%;"></div>
+        <div class="vanity-bulb" style="bottom: 8px; left: 65%;"></div>
+        <div class="vanity-bulb" style="bottom: 8px; left: 85%;"></div>
+
+        <div class="vanity-bulb" style="left: 8px; top: 25%;"></div>
+        <div class="vanity-bulb" style="left: 8px; top: 50%;"></div>
+        <div class="vanity-bulb" style="left: 8px; top: 75%;"></div>
+
+        <div class="vanity-bulb" style="right: 8px; top: 25%;"></div>
+        <div class="vanity-bulb" style="right: 8px; top: 50%;"></div>
+        <div class="vanity-bulb" style="right: 8px; top: 75%;"></div>
+
+        <!-- Viewport Layers -->
+        <div class="mirror-viewport" id="mirrorViewport">
+          <!-- 1. Model Base Portrait -->
+          <img id="modelBase" class="viewport-layer" src="assets/model1.jpg" alt="Modelo de Maquiagem" crossOrigin="anonymous">
+
+          <!-- 2. Makeup SVG Layer (Lips, Eyeshadow, Eyeliner, Blush, Highlighter, Lenses, Face Art) -->
+          <svg id="makeupSvg" viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid slice"></svg>
+
+          <!-- 3. Hair SVG Overlay Layer -->
+          <svg id="hairSvg" viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid slice"></svg>
+
+          <!-- 4. Accessories SVG Layer (Earrings, Necklaces, Headpieces, Outfits) -->
+          <svg id="accessoriesSvg" viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid slice"></svg>
+
+          <!-- 5. Interactive SPA Layer (Pimple Popping, Foam Bubbles, Cucumbers, Mask) -->
+          <div id="spaInteractiveLayer"></div>
+
+          <!-- 6. Camera Flash Animation Element -->
+          <div id="cameraFlash" class="camera-flash"></div>
+        </div>
+      </div>
+
+      <!-- Mirror Bottom Action Toolbar -->
+      <nav class="mirror-toolbar" aria-label="Ações do Estúdio">
+        <button class="tool-action-btn" onclick="openCompareModal()">
+          🌓 Antes & Depois
+        </button>
+        <button class="tool-action-btn primary" onclick="takeStudioPhoto()">
+          📸 Tirar & Baixar Foto
+        </button>
+      </nav>
+
+    </section>
+
+    <!-- RIGHT: Glamour Studio Controls Panel -->
+    <section class="studio-panel" aria-label="Painel de Ferramentas de Beleza">
+
+      <!-- Main Categories (SPA, Maquiagem, Cabelo & Moda, Estúdio) -->
+      <div class="category-tabs" role="tablist">
+        <button class="cat-tab-btn" data-tab="spa" onclick="switchMainTab('spa')" role="tab">
+          <span class="tab-icon">🧖‍♀️</span>
+          <span>1. SPA Facial</span>
+        </button>
+        <button class="cat-tab-btn active" data-tab="makeup" onclick="switchMainTab('makeup')" role="tab">
+          <span class="tab-icon">💄</span>
+          <span>2. Make</span>
+        </button>
+        <button class="cat-tab-btn" data-tab="fashion" onclick="switchMainTab('fashion')" role="tab">
+          <span class="tab-icon">👗</span>
+          <span>3. Estilo</span>
+        </button>
+        <button class="cat-tab-btn" data-tab="studio" onclick="switchMainTab('studio')" role="tab">
+          <span class="tab-icon">📸</span>
+          <span>4. Fotos</span>
+        </button>
+      </div>
+
+      <!-- Horizontal Subcategory Scroller -->
+      <div class="subcat-scroller" id="subcatScroller" role="tablist"></div>
+
+      <!-- Drawer Content Scroll Area -->
+      <div class="drawer-content" id="drawerDynamicArea"></div>
+
+    </section>
+
+  </main>
+
+  <!-- Modal: Before & After Split Comparison Slider -->
+  <div class="modal-overlay" id="compareModal" role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+    <div class="modal-card">
+      <button class="modal-close-btn" onclick="closeCompareModal()" aria-label="Fechar Modal">✕</button>
+      
+      <div class="modal-header">
+        <h2 id="compareTitle">✨ Transformação de Beleza</h2>
+        <p>Arraste o cursor no centro para comparar o Antes e o Depois da transformação!</p>
+      </div>
+
+      <!-- Interactive Split Comparison Viewport -->
+      <div class="compare-container" id="compareContainer">
+        <!-- After Layer (Full width behind) -->
+        <img id="compareAfterImg" class="compare-img" alt="Look Final Após Maquiagem">
+        <span class="compare-tag after">Depois (Glamour)</span>
+
+        <!-- Before Layer (Clipped in front) -->
+        <div class="compare-overlay" id="compareOverlay">
+          <img id="compareBeforeImg" class="compare-img" alt="Pele Natural Antes">
+          <span class="compare-tag before">Antes (Natural)</span>
+        </div>
+
+        <!-- Draggable Handle Bar -->
+        <div class="compare-handle" id="compareHandle" title="Arraste para comparar">
+          ⇄
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="tool-action-btn primary" onclick="takeStudioPhoto()">
+          📸 Baixar Foto do Look
+        </button>
+        <button class="tool-action-btn" onclick="closeCompareModal()">
+          Continuar Editando
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Message -->
+  <div class="toast-msg" id="toastMsg" role="status" aria-live="polite"></div>
+
+  <!-- Hidden Custom Title Input for Polaroid Card -->
+  <input type="hidden" id="photoCustomTitle" value="Kamilly Luiza • Glamour Studio">
+
+  <!-- Scripts -->
+  <script src="audio.js"></script>
+  <script src="game.js"></script>
+
+</body>
+</html>

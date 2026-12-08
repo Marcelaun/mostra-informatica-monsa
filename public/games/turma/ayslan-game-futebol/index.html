@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/ayslan-game-futebol/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Penalti Pro 3D - Jogo de Futebol Realista</title>
+    <meta name="description" content="Jogo de futebol 3D realista de cobrança de pênaltis com Three.js. Desafie o goleiro com chutes curvos, disputas emocionantes e física autêntica.">
+    <link rel="stylesheet" href="style.css">
+    <!-- Local Three.js with CDN fallback -->
+    <script src="lib/three.min.js"></script>
+    <script>
+        if (typeof THREE === 'undefined') {
+            document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+        }
+    </script>
+</head>
+<body>
+    <!-- 3D Three.js WebGL Canvas Container -->
+    <div id="canvas-container"></div>
+
+    <!-- 2D Canvas for Kick Swipe Trails & Confetti FX -->
+    <canvas id="trail-canvas"></canvas>
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Master Game Switcher Header -->
+    <div style="position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 25; pointer-events: auto;">
+        <div class="master-mode-nav">
+            <button class="master-tab active" id="tab-penalties" onclick="switchMainGame('penalties')">
+                ⚽ Modo Pênaltis
+            </button>
+            <button class="master-tab" id="tab-match" onclick="switchMainGame('match')">
+                🏟️ Jogo Normal (Partida)
+            </button>
+        </div>
+    </div>
+
+    <!-- Match Mode (Jogo Normal) HUD - Exactly as in User Screenshot -->
+    <div id="match-hud" class="hidden">
+        <!-- Top Left Scoreboard Pill & Top Right Pause Button -->
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; width: 100%;">
+            <div class="match-score-pill">
+                <div class="match-time-badge">
+                    <span id="match-half">1</span>
+                    <span id="match-timer">34:00</span>
+                </div>
+                <span class="flag-badge" title="México">🇲🇽</span>
+                <span class="match-score-display" id="match-score">0 - 0</span>
+                <span class="flag-badge" title="Brasil">🇧🇷</span>
+            </div>
+
+            <button class="icon-btn interactive" id="match-pause-btn" onclick="toggleMatchPause()" style="background: rgba(16, 185, 129, 0.4); border-color: var(--neon-green); font-size: 1.4rem;">
+                ⏸
+            </button>
+        </div>
+
+        <!-- Floating Active Player Notification Toast -->
+        <div id="player-switch-toast" class="player-toast hidden"></div>
+
+        <!-- On-Screen Keyboard Controls Legend Bar -->
+        <div id="keyboard-legend-bar" class="keyboard-legend">
+            <span class="legend-badge-title">⌨️ CONTROLES:</span>
+            <div class="legend-keys">
+                <div class="legend-item" title="W, A, S, D ou Teclas de Seta para Mover"><span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> <span class="legend-desc">Mover</span></div>
+                <div class="legend-item" title="Tecla K, X ou F para Toque de Bola / Passe"><span class="kbd kbd-pass">K</span> / <span class="kbd kbd-pass">X</span> <span class="legend-desc">Toque de Bola</span></div>
+                <div class="legend-item" title="Barra de Espaço ou Tecla J para Chutar"><span class="kbd kbd-shoot">ESPAÇO</span> / <span class="kbd kbd-shoot">J</span> <span class="legend-desc">Chutar</span></div>
+                <div class="legend-item" title="Shift ou Tecla C para Correr"><span class="kbd kbd-run">SHIFT</span> <span class="legend-desc">Sprint</span></div>
+                <div class="legend-item" title="Tecla Q, TAB ou 1 a 5 para Trocar Jogador"><span class="kbd kbd-switch">Q</span> / <span class="kbd kbd-switch">1-5</span> <span class="legend-desc">Trocar</span></div>
+                <div class="legend-item" title="Tecla P ou Esc para Pausar"><span class="kbd">P</span> <span class="legend-desc">Pausa</span></div>
+            </div>
+        </div>
+
+        <!-- Floating Player Controls (Bottom of Screen) -->
+        <div class="match-bottom-bar">
+            <!-- Virtual WASD D-Pad (Bottom-Left) -->
+            <div class="wasd-cluster" title="Teclas W, A, S, D ou Setas para Mover">
+                <button class="wasd-btn btn-w" id="vbtn-w">
+                    <span class="key-letter">W</span>
+                    <span class="key-arrow">▲</span>
+                </button>
+                <button class="wasd-btn btn-a" id="vbtn-a">
+                    <span class="key-letter">A</span>
+                    <span class="key-arrow">◀</span>
+                </button>
+                <button class="wasd-btn btn-s" id="vbtn-s">
+                    <span class="key-letter">S</span>
+                    <span class="key-arrow">▼</span>
+                </button>
+                <button class="wasd-btn btn-d" id="vbtn-d">
+                    <span class="key-letter">D</span>
+                    <span class="key-arrow">▶</span>
+                </button>
+            </div>
+
+            <!-- Mini-Map Radar (Bottom-Center) -->
+            <div class="radar-container" title="Clique no radar para trocar de jogador">
+                <canvas id="radar-canvas" width="220" height="140"></canvas>
+            </div>
+
+            <!-- Action Buttons (Bottom-Right: SWITCH, PASS, SHOOT, RUN with keyboard keys listed) -->
+            <div class="actions-cluster">
+                <button class="action-btn action-switch" id="vbtn-switch" title="Trocar Jogador (Tecla Q / 1 a 5 / Clique no jogador)">
+                    <span class="action-key">Q / 1-5</span>
+                    <span class="action-icon">🔁</span>
+                    <span class="action-text">SWITCH</span>
+                </button>
+                <button class="action-btn action-pass" id="vbtn-pass" title="Toque de Bola / Passe (Tecla K ou X)">
+                    <span class="action-key">K / X</span>
+                    <span class="action-icon">◀</span>
+                    <span class="action-text">PASS</span>
+                </button>
+                <button class="action-btn action-shoot" id="vbtn-shoot" title="Chutar ao Gol (Barra de Espaço ou J)">
+                    <span class="action-key">ESPAÇO</span>
+                    <span class="action-icon">▲</span>
+                    <span class="action-text">SHOOT</span>
+                </button>
+                <button class="action-btn action-run" id="vbtn-run" title="Correr / Sprint (Tecla SHIFT ou C)">
+                    <span class="action-key">SHIFT</span>
+                    <span class="action-icon">▶</span>
+                    <span class="action-text">RUN</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Interactive HUD Overlay (Modo Pênaltis) -->
+    <div id="hud-overlay">
+        <!-- Top Header Navigation & Match Scoreboard -->
+        <header class="top-bar" style="margin-top: 40px;">
+            <!-- Brand & Mode Controls -->
+            <div class="brand-group interactive">
+                <h1 class="game-title">
+                    <span>PENALTI PRO</span>
+                    <span class="title-badge">3D</span>
+                </h1>
+                <div class="mode-selector">
+                    <button class="mode-btn active" id="btn-mode-classic" onclick="setMode('classic')">
+                        <span>🏆</span> Disputa 5
+                    </button>
+                    <button class="mode-btn" id="btn-mode-streak" onclick="setMode('streak')">
+                        <span>🔥</span> Streak
+                    </button>
+                    <button class="mode-btn" id="btn-mode-targets" onclick="setMode('targets')">
+                        <span>🎯</span> Alvos
+                    </button>
+                    <button class="mode-btn" id="btn-mode-keeper" onclick="setMode('keeper')">
+                        <span>🧤</span> Seja o Goleiro
+                    </button>
+                </div>
+            </div>
+
+            <!-- Central Match Scoreboard -->
+            <div class="scoreboard-container interactive">
+                <div class="team player">
+                    <span class="team-name">VOCÊ</span>
+                    <div class="penalty-dots" id="player-dots"></div>
+                </div>
+
+                <div class="score-display">
+                    <span class="score-num" id="player-score">0</span>
+                    <span class="score-divider">x</span>
+                    <span class="score-num" id="cpu-score">0</span>
+                </div>
+
+                <div class="team cpu">
+                    <span class="team-name">GOLEIRO AI</span>
+                    <div class="penalty-dots" id="cpu-dots"></div>
+                </div>
+            </div>
+
+            <!-- Stats & Settings -->
+            <div class="stats-group interactive">
+                <div class="stat-chip" title="Quadros por segundo em tempo real">
+                    <span class="chip-label">FPS</span>
+                    <span class="chip-val" id="fps-counter" style="color: var(--neon-green)">60 FPS</span>
+                </div>
+                <div class="stat-chip">
+                    <span class="chip-label">STREAK 🔥</span>
+                    <span class="chip-val" id="streak-count">0</span>
+                </div>
+                <div class="stat-chip">
+                    <span class="chip-label">RECORDE 👑</span>
+                    <span class="chip-val" id="best-streak">0</span>
+                </div>
+                <div class="stat-chip">
+                    <span class="chip-label">PONTOS</span>
+                    <span class="chip-val" id="total-points">0</span>
+                </div>
+                <button class="icon-btn" id="quality-toggle" onclick="toggleQuality()" title="Modo Turbo 60 FPS / Alta Resolução">
+                    ⚡
+                </button>
+                <button class="icon-btn" id="sound-toggle" onclick="toggleAudio()" title="Ligar/Desligar Som">
+                    🔊
+                </button>
+            </div>
+        </header>
+
+        <!-- Shot Speed Radar Gauge -->
+        <div class="radar-box">
+            <div class="radar-label">VELOCIDADE DO CHUTE</div>
+            <div class="radar-value" id="radar-speed">-- km/h</div>
+        </div>
+
+        <!-- Bottom Guidance & Difficulty Bar -->
+        <footer class="bottom-area">
+            <div class="swipe-hint" id="swipe-hint">
+                <span class="swipe-icon">👆</span>
+                <span id="hint-text">Arraste para cima para chutar! Dê curva com efeito!</span>
+            </div>
+
+            <div class="difficulty-bar interactive">
+                <button class="diff-btn" id="diff-easy" onclick="setDifficulty('easy')">Fácil</button>
+                <button class="diff-btn active" id="diff-medium" onclick="setDifficulty('medium')">Médio</button>
+                <button class="diff-btn" id="diff-hard" onclick="setDifficulty('hard')">Difícil</button>
+                <button class="diff-btn" id="diff-legendary" onclick="setDifficulty('legendary')">Lendário</button>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Animated Big Result Banner Overlay -->
+    <div id="result-banner" class="hidden">
+        <h2 class="result-text" id="result-title">GOLAAAAÇO!</h2>
+        <p class="result-sub" id="result-desc">Bola na gaveta onde a coruja dorme!</p>
+    </div>
+
+    <!-- Match Over Victory Modal -->
+    <div id="gameover-modal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <div class="modal-trophy">🏆</div>
+            <h2 class="modal-title" id="modal-winner">VOCÊ É O CAMPEÃO!</h2>
+            <div class="modal-score" id="modal-score">5 x 3</div>
+            <button class="btn-primary" onclick="restartGame()">
+                <span>🔄</span> Jogar Novamente
+            </button>
+        </div>
+    </div>
+
+    <!-- Game Scripts -->
+    <script src="js/audio.js"></script>
+    <script src="js/stadium.js"></script>
+    <script src="js/ball.js"></script>
+    <script src="js/goalkeeper.js"></script>
+    <script src="js/player.js"></script>
+    <script src="js/match.js"></script>
+    <script src="js/game.js"></script>
+
+    <script>
+        function switchMainGame(mode) {
+            document.querySelectorAll('.master-tab').forEach(t => t.classList.remove('active'));
+            const tab = document.getElementById(`tab-${mode}`);
+            if (tab) tab.classList.add('active');
+
+            const matchHud = document.getElementById('match-hud');
+            const penaltyHud = document.getElementById('hud-overlay');
+            const trailCanvas = document.getElementById('trail-canvas');
+
+            if (mode === 'match') {
+                matchHud.classList.remove('hidden');
+                penaltyHud.classList.add('hidden');
+                if (trailCanvas) trailCanvas.style.display = 'none';
+                if (window.game) window.game.setMasterMode('match');
+            } else {
+                matchHud.classList.add('hidden');
+                penaltyHud.classList.remove('hidden');
+                if (trailCanvas) trailCanvas.style.display = 'block';
+                if (window.game) window.game.setMasterMode('penalties');
+            }
+        }
+
+        // Setup Virtual Controls for Full Match (matching reference screenshot)
+        window.addEventListener('DOMContentLoaded', () => {
+            const bindBtn = (id, onDown, onUp) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const down = (e) => { e.preventDefault(); el.classList.add('pressed'); onDown(); };
+                const up = (e) => { e.preventDefault(); el.classList.remove('pressed'); if (onUp) onUp(); };
+                el.addEventListener('pointerdown', down);
+                el.addEventListener('pointerup', up);
+                el.addEventListener('pointercancel', up);
+                el.addEventListener('pointerleave', up);
+            };
+
+            // Virtual Directional D-Pad
+            let curDx = 0;
+            let curDz = 0;
+            const updateDir = () => {
+                if (window.game && window.game.matchEngine) {
+                    window.game.matchEngine.setVirtualDirection(curDx, curDz);
+                }
+            };
+
+            bindBtn('vbtn-w', () => { curDz = -1; updateDir(); }, () => { curDz = 0; updateDir(); });
+            bindBtn('vbtn-s', () => { curDz = 1; updateDir(); }, () => { curDz = 0; updateDir(); });
+            bindBtn('vbtn-a', () => { curDx = -1; updateDir(); }, () => { curDx = 0; updateDir(); });
+            bindBtn('vbtn-d', () => { curDx = 1; updateDir(); }, () => { curDx = 0; updateDir(); });
+
+            // Virtual Action Buttons
+            bindBtn('vbtn-switch', () => {
+                if (window.game && window.game.matchEngine) window.game.matchEngine.switchActivePlayer();
+            });
+            bindBtn('vbtn-shoot', () => {
+                if (window.game && window.game.matchEngine) window.game.matchEngine.actionShoot();
+            });
+            bindBtn('vbtn-pass', () => {
+                if (window.game && window.game.matchEngine) window.game.matchEngine.actionPass();
+            });
+            bindBtn('vbtn-run', () => {
+                if (window.game && window.game.matchEngine) window.game.matchEngine.setVirtualSprint(true);
+            }, () => {
+                if (window.game && window.game.matchEngine) window.game.matchEngine.setVirtualSprint(false);
+            });
+        });
+
+        function toggleMatchPause() {
+            if (window.game && window.game.matchEngine) {
+                window.game.matchEngine.isPaused = !window.game.matchEngine.isPaused;
+                const btn = document.getElementById('match-pause-btn');
+                btn.textContent = window.game.matchEngine.isPaused ? '▶' : '⏸';
+            }
+        }
+
+        function setMode(mode) {
+            document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+            const btn = document.getElementById(`btn-mode-${mode}`);
+            if (btn) btn.classList.add('active');
+
+            const hint = document.getElementById('hint-text');
+            if (mode === 'keeper') {
+                hint.textContent = 'Clique na tela para pular e defender o pênalti!';
+            } else if (mode === 'targets') {
+                hint.textContent = 'Acerte os alvos na gaveta para pontuação máxima!';
+            } else if (mode === 'streak') {
+                hint.textContent = 'Acerte o máximo de gols seguidos sem errar!';
+            } else {
+                hint.textContent = 'Disputa clássica de 5 pênaltis! Vença o goleiro!';
+            }
+
+            if (window.game) {
+                window.game.setGameMode(mode);
+            }
+        }
+
+        function setDifficulty(diff) {
+            document.querySelectorAll('.diff-btn').forEach(b => b.classList.remove('active'));
+            const btn = document.getElementById(`diff-${diff}`);
+            if (btn) btn.classList.add('active');
+
+            if (window.game) {
+                window.game.setDifficulty(diff);
+            }
+        }
+
+        function toggleAudio() {
+            if (window.soundFX) {
+                const enabled = window.soundFX.toggle();
+                const btn = document.getElementById('sound-toggle');
+                btn.textContent = enabled ? '🔊' : '🔇';
+            }
+        }
+
+        function toggleQuality() {
+            if (window.game) {
+                const newMode = (window.game.quality === 'turbo') ? 'high' : 'turbo';
+                window.game.setQuality(newMode);
+                const btn = document.getElementById('quality-toggle');
+                btn.textContent = (newMode === 'turbo') ? '⚡' : '✨';
+                btn.title = (newMode === 'turbo') ? 'Modo Turbo 60 FPS (Ativado)' : 'Modo Alta Resolução (Ativado)';
+            }
+        }
+
+        function restartGame() {
+            if (window.game) {
+                window.game.restartMatch();
+            }
+        }
+    </script>
+</body>
+</html>

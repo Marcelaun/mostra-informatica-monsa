@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/projeto-luiz-felipe-cardoso/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Golaço 3D - Disputa de Pênaltis & Faltas</title>
+    <!-- Modern Sports Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Teko:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Three.js (r128) via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <div id="game-container"></div>
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Top Scoreboard & HUD -->
+    <header id="hud-top">
+        <div class="hud-card scoreboard">
+            <div class="score-label">PONTUAÇÃO</div>
+            <div id="score-val" class="score-number">0</div>
+        </div>
+
+        <div class="hud-center">
+            <div class="round-title">DISPUTA DE PÊNALTIS</div>
+            <div id="shots-indicator" class="shots-container">
+                <!-- 5 dots generated dynamically -->
+            </div>
+        </div>
+
+        <div class="hud-card streak-card">
+            <div class="score-label">STREAK</div>
+            <div id="streak-val" class="streak-number">0x</div>
+        </div>
+    </header>
+
+    <!-- Game Mode Selector -->
+    <nav id="mode-bar">
+        <button class="mode-btn" data-mode="match">🏆 PARTIDA (3v3)</button>
+        <button class="mode-btn active" data-mode="penalty">⚽ PÊNALTI</button>
+        <button class="mode-btn" data-mode="foul">🧱 FALTA COM BARREIRA</button>
+        <button class="mode-btn" data-mode="targets">🎯 DESAFIO NO ÂNGULO</button>
+    </nav>
+
+    <!-- Floating Dynamic Banner (GOOOL, TRAVE, DEFESA) -->
+    <div id="floating-banner" class="floating-banner">
+        <div class="banner-title">GOOOOL!</div>
+        <div class="banner-subtitle">+500 PONTOS</div>
+    </div>
+
+    <!-- Power & Curve Meters HUD -->
+    <aside id="meters-hud">
+        <div class="power-meter-container">
+            <div class="meter-label">FORÇA</div>
+            <div class="power-track">
+                <div id="power-bar" class="power-fill"></div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Curve Selector HUD -->
+    <div id="curve-bar">
+        <div class="curve-title">EFEITO / CURVA</div>
+        <div class="curve-buttons">
+            <button class="curve-btn" data-curve="-0.85" title="Curvar para Esquerda (Tecla A)">↺ Esquerda (A)</button>
+            <button class="curve-btn active" data-curve="0" title="Chute Reto (Tecla W)">⚪ Reto (W)</button>
+            <button class="curve-btn" data-curve="0.85" title="Curvar para Direita (Tecla D)">↻ Direita (D)</button>
+        </div>
+    </div>
+
+    <!-- Action Toolbar (Wall, Sound, Restart, Help) -->
+    <footer id="hud-bottom">
+        <button id="btn-wall" class="toolbar-btn" title="Alternar Barreira">🧱 Barreira: ATIVA</button>
+        <button id="btn-sound" class="toolbar-btn" title="Alternar Som">🔊 Som: LIGADO</button>
+        <button id="btn-restart" class="toolbar-btn" title="Reiniciar Rodada">🔄 Reiniciar</button>
+        <button id="btn-help" class="toolbar-btn" title="Como Jogar">❓ Como Jogar</button>
+    </footer>
+
+    <!-- Match Mode Action Buttons -->
+    <div id="match-controls" class="match-controls hidden">
+        <button id="btn-match-shoot" class="match-action-btn shoot-btn">⚡ CHUTAR (ESPAÇO)</button>
+        <button id="btn-match-pass" class="match-action-btn pass-btn">👟 PASSAR (X)</button>
+        <div class="match-hint">Use <strong>W A S D</strong> ou Setas para se mover</div>
+    </div>
+
+    <!-- Help & Instructions Modal -->
+    <div id="instructions-modal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <h2>⚽ Como Jogar Golaço 3D</h2>
+            <div class="instruction-step">
+                <span class="step-num">1</span>
+                <div>
+                    <strong>Chute com Swipe / Arrasto:</strong>
+                    <p>Clique ou toque na bola, arraste para cima e solte em direção ao gol.</p>
+                </div>
+            </div>
+            <div class="instruction-step">
+                <span class="step-num">2</span>
+                <div>
+                    <strong>Força e Altura:</strong>
+                    <p>A velocidade e extensão do arrasto determinam a potência e a altura do chute.</p>
+                </div>
+            </div>
+            <div class="instruction-step">
+                <span class="step-num">3</span>
+                <div>
+                    <strong>Efeito de Curva (Magnus):</strong>
+                    <p>Faça uma curva com o mouse ou dedo durante o movimento para colocar efeito na bola e enganar o goleiro!</p>
+                </div>
+            </div>
+            <div class="instruction-step">
+                <span class="step-num">4</span>
+                <div>
+                    <strong>Modos de Cobrança:</strong>
+                    <p>Alterne entre <strong>Pênalti clássico</strong>, <strong>Falta com barreira</strong> ou <strong>Desafio de alvos no ângulo</strong>!</p>
+                </div>
+            </div>
+            <div class="instruction-step">
+                <span class="step-num">5</span>
+                <div>
+                    <strong>🏆 Modo Partida Completa (3v3):</strong>
+                    <p>Corra pelo gramado com <strong>W A S D</strong> ou Setas. Pressione <strong>X</strong> para passar a bola e <strong>Espaço</strong> para chutar a gol!</p>
+                </div>
+            </div>
+            <button id="btn-close-modal" class="modal-close-btn">VAMOS AO JOGO!</button>
+        </div>
+    </div>
+
+    <!-- Game Scripts Loaded Sequentially -->
+    <script src="js/audio.js"></script>
+    <script src="js/stadium.js"></script>
+    <script src="js/ball.js"></script>
+    <script src="js/kicker.js"></script>
+    <script src="js/goalkeeper.js"></script>
+    <script src="js/wall.js"></script>
+    <script src="js/targets.js"></script>
+    <script src="js/match.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

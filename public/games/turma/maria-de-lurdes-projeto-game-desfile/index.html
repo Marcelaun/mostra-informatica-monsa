@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/maria-de-lurdes-projeto-game-desfile/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Jogo de Desfile de Moda 3D: Troque cada elemento da sua modelo (cabelo, blusa, saia, sapato, batom, pele) e desfile na passarela de Paris com Three.js!">
+    <title>Desfile de Moda 3D • Monte Seu Look Peça por Peça</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,400;1,700&display=swap" rel="stylesheet">
+    
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 3D WebGL Canvas Container for Runway -->
+    <div id="canvas-container"></div>
+
+    <!-- UI Overlay System -->
+    <div id="ui-container">
+
+        <!-- ==========================================
+             TELA 1: CAMARIM GLAM GIRL (TROQUE CADA ELEMENTO)
+             ========================================== -->
+        <main id="screen-dressing" class="interactive">
+            <div class="promenade-overlay"></div>
+
+            <!-- Top Glam Header -->
+            <header class="glam-top-header">
+                <div class="brand-badge">
+                    <span class="brand-logo-icon">✨</span>
+                    <div>
+                        <h1 class="brand-title">DESFILE DE MODA</h1>
+                        <div class="brand-subtitle">MONTE CADA PEÇA DO LOOK & DESFILE EM 3D</div>
+                    </div>
+                </div>
+            </header>
+
+            <button id="btn-toggle-sound" class="btn-sound-pill" title="Ligar/Desligar Música e Sons">
+                <span>🔊</span> <span>Música & Efeitos</span>
+            </button>
+
+            <!-- Center Stage: High-DPI Interactive Layered Doll Canvas -->
+            <div class="model-stage" id="model-stage-box">
+                <canvas id="doll-canvas" width="640" height="920"></canvas>
+                <div class="sparkle-particle" style="top:25%; left:30%;">✨</div>
+                <div class="sparkle-particle" style="top:45%; right:28%; animation-delay: 0.8s;">⭐</div>
+                <div class="sparkle-particle" style="top:65%; left:25%; animation-delay: 1.4s;">✨</div>
+            </div>
+
+            <!-- Bottom Left: Pink Reset Button (matching reference) -->
+            <button id="btn-reset-look" class="btn-back-circle" title="Resetar para o look inicial">
+                <span>↺</span>
+            </button>
+
+            <!-- Bottom Right: Big Green READY / DESFILAR Button (matching reference) -->
+            <button id="btn-start-runway" class="btn-ready-glam">
+                <span>DESFILAR</span>
+                <span>👠</span>
+            </button>
+
+            <!-- Right Sidebar: Modular Category Icons & Swappable Shelf -->
+            <aside class="glam-sidebar-container" aria-label="Guarda-roupa">
+                <!-- Column of Pink Circular Category Buttons -->
+                <nav class="category-icons-column" id="category-nav">
+                    <button class="circle-cat-btn" data-cat="hair" title="Cortes de Cabelo">
+                        <span>💇‍♀️</span>
+                    </button>
+                    <button class="circle-cat-btn" data-cat="haircolor" title="Cores de Cabelo">
+                        <span>🎨</span>
+                    </button>
+                    <button class="circle-cat-btn" data-cat="tops" title="Blusas e Tops">
+                        <span>👚</span>
+                    </button>
+                    <button class="circle-cat-btn active" data-cat="bottoms" title="Saias e Calças">
+                        <span>👖</span>
+                    </button>
+                    <button class="circle-cat-btn" data-cat="dresses" title="Vestidos Inteiros">
+                        <span>👗</span>
+                    </button>
+                    <button class="circle-cat-btn" data-cat="shoes" title="Sapatos e Saltos">
+                        <span>👠</span>
+                    </button>
+                    <button class="circle-cat-btn" data-cat="lips" title="Batons e Maquiagem">
+                        <span>💄</span>
+                    </button>
+                    <button class="circle-cat-btn" data-cat="eyes" title="Cor dos Olhos">
+                        <span>👁️</span>
+                    </button>
+                    <button class="circle-cat-btn" data-cat="jewelry" title="Joias e Acessórios">
+                        <span>👑</span>
+                    </button>
+                    <button class="circle-cat-btn" data-cat="wings" title="Asas de Passarela">
+                        <span>🪽</span>
+                    </button>
+                    <button class="circle-cat-btn" data-cat="skin" title="Tom de Pele">
+                        <span>👤</span>
+                    </button>
+                </nav>
+
+                <!-- Items Shelf Box (with 🔼 and 🔽 arrows) -->
+                <div class="items-shelf">
+                    <button class="shelf-arrow-btn" id="shelf-up" title="Rolar para cima">▲</button>
+                    
+                    <div class="shelf-cards-container" id="shelf-items-list">
+                        <!-- Populated dynamically by game.js -->
+                    </div>
+
+                    <button class="shelf-arrow-btn" id="shelf-down" title="Rolar para baixo">▼</button>
+
+                    <!-- Bottom Utility Tools (Dice & Camera matching reference) -->
+                    <div class="shelf-bottom-tools">
+                        <button class="tool-circle-btn" id="btn-random-look" title="Gerar Look Surpresa">🎲</button>
+                        <button class="tool-circle-btn" id="btn-quick-photo" title="Tirar Foto Rápida">📷</button>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- ==========================================
+             TELA 2: A PASSARELA (THE RUNWAY SHOW 3D)
+             ========================================== -->
+        <section id="screen-runway" class="hidden">
+            <!-- Top HUD -->
+            <div class="runway-hud-top interactive">
+                <div class="score-badge">
+                    <span>⭐</span>
+                    <span id="runway-score-display">FASHION SCORE: 200</span>
+                </div>
+            </div>
+
+            <!-- Floating Feedback Alert -->
+            <div id="runway-floating-alert" class="opacity-0">
+                ✨ POSE PERFEITA! +150 PTS ✨
+            </div>
+
+            <!-- Camera Angles Selector -->
+            <div class="camera-selector interactive">
+                <button class="cam-btn active" data-cam="front">
+                    <span>📸</span> <span>Frontal Telephoto</span>
+                </button>
+                <button class="cam-btn" data-cam="side">
+                    <span>🎥</span> <span>Lateral Dolly</span>
+                </button>
+                <button class="cam-btn" data-cam="close">
+                    <span>💎</span> <span>Close-up Diva</span>
+                </button>
+                <button class="cam-btn" data-cam="press">
+                    <span>🌟</span> <span>Pit dos Fotógrafos</span>
+                </button>
+            </div>
+
+            <!-- Interactive Pose Prompt Bar -->
+            <div id="pose-prompt-bar" class="hidden interactive">
+                <div class="pose-prompt-header">
+                    <div id="pose-prompt-title">📸 PIT STOP DOS FOTÓGRAFOS! ESCOLHA SUA POSE:</div>
+                </div>
+                <div class="pose-buttons-grid">
+                    <button class="btn-pose-action" data-pose="pose_hip">
+                        <span class="pose-key-badge">[1]</span>
+                        <span style="font-size:24px;">💃</span>
+                        <span class="pose-name">Mão na Cintura</span>
+                    </button>
+                    <button class="btn-pose-action" data-pose="pose_spin">
+                        <span class="pose-key-badge">[2]</span>
+                        <span style="font-size:24px;">🔄</span>
+                        <span class="pose-name">Giro 360° Fashion</span>
+                    </button>
+                    <button class="btn-pose-action" data-pose="pose_kiss">
+                        <span class="pose-key-badge">[3]</span>
+                        <span style="font-size:24px;">💋</span>
+                        <span class="pose-name">Beijo Diva</span>
+                    </button>
+                    <button class="btn-pose-action" data-pose="pose_power">
+                        <span class="pose-key-badge">[4]</span>
+                        <span style="font-size:24px;">👑</span>
+                        <span class="pose-name">Power Stance</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==========================================
+             TELA 3: RESULTADOS & CAPA DA REVISTA VOGUE
+             ========================================== -->
+        <section id="screen-results" class="hidden interactive">
+            <div class="results-modal">
+                <div class="results-header">
+                    <h2 class="results-main-title">SUCESSO ABSOLUTO NA PASSARELA!</h2>
+                    <div class="results-subtitle">A CRÍTICA ESPECIALIZADA SE ENCANTOU COM SEU LOOK</div>
+                </div>
+
+                <div class="results-content-grid">
+                    <!-- Left: Magazine Mockup -->
+                    <div class="magazine-cover-container">
+                        <div id="magazine-cover-box">
+                            <img id="magazine-model-photo" alt="Foto da Modelo na Passarela" src="">
+                            <div class="mag-overlay">
+                                <div class="mag-header">
+                                    <div class="mag-logo">VOGUE</div>
+                                    <div class="mag-sublogo">HAUTE COUTURE PARIS • EDIÇÃO ESPECIAL</div>
+                                </div>
+                                <div class="mag-footer">
+                                    <div class="mag-headline" id="mag-outfit-title">IMPERIAL GOLD COUTURE</div>
+                                    <div class="mag-story">O LOOK QUE PAROU O DESFILE DE PARIS!</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button id="btn-download-mag" class="btn-result btn-result-gold" style="width: 320px;">
+                            <span>📸</span> <span>BAIXAR CAPA DA REVISTA (PNG)</span>
+                        </button>
+                    </div>
+
+                    <!-- Right: VIP Judges Panel -->
+                    <div class="judges-column">
+                        <div class="judges-banner-card">
+                            <img class="judges-banner-img" src="assets/images/judges_panel.jpg" alt="Painel dos Jurados de Moda">
+                            <div class="judges-banner-overlay">
+                                <div class="judges-banner-title">MESA OFICIAL DOS JURADOS DE PARIS</div>
+                            </div>
+                        </div>
+
+                        <!-- Paddle Scores -->
+                        <div class="scores-grid">
+                            <div class="score-card">
+                                <div class="judge-name">ANNA W.</div>
+                                <div class="paddle-score" id="score-anna">10</div>
+                                <div class="judge-role">Editora-Chefe</div>
+                            </div>
+                            <div class="score-card">
+                                <div class="judge-name">ADUT A.</div>
+                                <div class="paddle-score" id="score-adut">10</div>
+                                <div class="judge-role">Supermodel</div>
+                            </div>
+                            <div class="score-card">
+                                <div class="judge-name">STELLA M.</div>
+                                <div class="paddle-score" id="score-stella">9.9</div>
+                                <div class="judge-role">Estilista Chefe</div>
+                            </div>
+                        </div>
+
+                        <!-- Total Fashion Points -->
+                        <div class="total-points-card">
+                            <div>
+                                <div class="total-label">PONTUAÇÃO DE GLAMOUR</div>
+                                <div style="font-size:11px; color:#b8b8cc;">Poses perfeitas + Harmonia do look</div>
+                            </div>
+                            <div id="final-fashion-score">950 pts</div>
+                        </div>
+
+                        <!-- Results Navigation Buttons -->
+                        <div class="results-buttons-row">
+                            <button id="btn-replay-runway" class="btn-result btn-result-gold">
+                                <span>✨</span> <span>Desfilar Novamente</span>
+                            </button>
+                            <button id="btn-back-dressing" class="btn-result btn-result-outline">
+                                <span>👗</span> <span>Criar Novo Look</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Scripts (Ordered for Dependencies) -->
+    <script src="js/three.min.js"></script>
+    <script src="js/OrbitControls.js"></script>
+    <script src="js/audio.js"></script>
+    <script src="js/doll_renderer.js"></script>
+    <script src="js/model3d.js"></script>
+    <script src="js/runway3d.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

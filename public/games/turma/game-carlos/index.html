@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/game-carlos/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MARVEL: Guerra Infinita - Batalha de Super-Heróis</title>
+  <meta name="description" content="Jogo de ação épico com heróis da Marvel. Lute com Homem de Ferro, Homem-Aranha, Thor, Feiticeira Escarlate e Capitão América contra Thanos e a Manopla do Infinito!">
+  
+  <!-- Google Fonts: Bangers (Comic style) and Rajdhani/Outfit (Futuristic hero UI) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Outfit:wght@400;600;800;900&family=Rajdhani:wght@500;700;900&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Container Principal -->
+  <div id="game-app">
+    
+    <!-- Top Bar Global -->
+    <header id="global-header">
+      <div class="brand">
+        <span class="marvel-tag">MARVEL</span>
+        <span class="sub-title">BATALHA INFINITA</span>
+      </div>
+      <div class="header-controls">
+        <button id="btn-sound" class="btn-icon" title="Ativar/Desativar Som" aria-label="Som">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button id="btn-fullscreen" class="btn-icon" title="Tela Cheia" aria-label="Tela Cheia">
+          ⛶
+        </button>
+        <button id="btn-help" class="btn-icon" title="Instruções e Controles" aria-label="Ajuda">
+          ❓
+        </button>
+      </div>
+    </header>
+
+    <!-- Tela 1: MENU PRINCIPAL -->
+    <section id="screen-menu" class="screen active">
+      <div class="menu-hero-showcase">
+        <div class="comic-halftone-bg"></div>
+        <div class="floating-avenger-cards">
+          <div class="hero-teaser iron-man"></div>
+          <div class="hero-teaser thor"></div>
+          <div class="hero-teaser spiderman"></div>
+          <div class="hero-teaser scarlet"></div>
+          <div class="hero-teaser cap"></div>
+          <div class="hero-teaser hulk"></div>
+          <div class="hero-teaser strange"></div>
+        </div>
+      </div>
+      
+      <div class="menu-content">
+        <div class="logo-box">
+          <div class="marvel-brick">MARVEL</div>
+          <h1 class="game-main-title">GUERRA INFINITA</h1>
+          <p class="tagline">UNA OS VINGADORES E IMPEÇA O ESTALO DE THANOS!</p>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-quick-play" class="btn-primary pulse-btn">
+            <span class="btn-glow"></span>
+            <span class="btn-text">⚡ JOGAR AGORA (BATALHA DIRETA)</span>
+          </button>
+          <button id="btn-play-game" class="btn-secondary">
+            🦸 ESCOLHER VINGADOR
+          </button>
+        </div>
+
+        <div class="high-score-tag">
+          RECORD MUNDIAL: <span id="menu-high-score">0</span> PTS
+        </div>
+      </div>
+    </section>
+
+    <!-- Tela 2: SELEÇÃO DE HERÓIS -->
+    <section id="screen-select" class="screen">
+      <div class="select-container">
+        <div class="select-header">
+          <button id="btn-back-menu" class="btn-back">⬅ VOLTAR</button>
+          <h2>ESCOLHA SEU VINGADOR</h2>
+          <p class="select-subtitle">Cada herói possui atributos, ataques e super poderes cósmicos únicos</p>
+        </div>
+
+        <div class="hero-selection-grid" id="hero-cards-container">
+          <!-- Gerado dinamicamente via JS com detalhes, avatares e barras de status -->
+        </div>
+
+        <div class="hero-preview-panel" id="hero-preview-panel">
+          <div class="preview-avatar-wrapper">
+            <div id="preview-avatar" class="avatar-large"></div>
+            <div class="avatar-ring"></div>
+          </div>
+          <div class="preview-info">
+            <h3 id="preview-name">HOMEM DE FERRO</h3>
+            <span id="preview-alias" class="preview-alias">Tony Stark • O Vingador Blindado</span>
+            <p id="preview-desc">Armadura de nanotecnologia com disparos de repulsores precisos e feixe Unibeam avassalador.</p>
+            
+            <div class="preview-stats">
+              <div class="stat-bar-group">
+                <span class="stat-label">Poder de Fogo</span>
+                <div class="stat-bar"><div id="stat-power" class="stat-fill power" style="width: 90%;"></div></div>
+              </div>
+              <div class="stat-bar-group">
+                <span class="stat-label">Velocidade</span>
+                <div class="stat-bar"><div id="stat-speed" class="stat-fill speed" style="width: 85%;"></div></div>
+              </div>
+              <div class="stat-bar-group">
+                <span class="stat-label">Resistência</span>
+                <div class="stat-bar"><div id="stat-defense" class="stat-fill defense" style="width: 75%;"></div></div>
+              </div>
+            </div>
+
+            <div class="preview-abilities">
+              <div class="ability-card">
+                <span class="ability-key">LMB / Espaço</span>
+                <strong id="preview-skill-basic">Repulsor Estável</strong>
+                <small>Disparo contínuo de energia</small>
+              </div>
+              <div class="ability-card">
+                <span class="ability-key">Q / RMB</span>
+                <strong id="preview-skill-special">Micro-Mísseis</strong>
+                <small>Projéteis teleguiados em área</small>
+              </div>
+              <div class="ability-card ult">
+                <span class="ability-key">E / F</span>
+                <strong id="preview-skill-ult">Unibeam Total</strong>
+                <small>Raio laser massivo de destruição</small>
+              </div>
+            </div>
+
+            <button id="btn-confirm-hero" class="btn-confirm-selection">
+              ENTRAR NA BATALHA COM ESTE HERÓI
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tela 3: ARENA DE JOGO (CANVAS) -->
+    <section id="screen-game" class="screen">
+      <!-- HUD Superior do Jogo -->
+      <div id="game-hud">
+        <!-- Hero Status Box -->
+        <div class="hud-hero-box">
+          <div class="hud-avatar-circle" id="hud-avatar"></div>
+          <div class="hud-bars">
+            <div class="hud-name-row">
+              <span id="hud-hero-name" class="hud-name">HOMEM DE FERRO</span>
+              <span class="hud-level-badge">LVL <span id="hud-hero-lvl">1</span></span>
+            </div>
+            
+            <!-- Barra de Vida -->
+            <div class="bar-wrapper hp-wrapper">
+              <div id="hud-hp-bar" class="bar-fill hp" style="width: 100%;"></div>
+              <span id="hud-hp-text" class="bar-text">100 / 100 HP</span>
+            </div>
+            
+            <!-- Barra de Ultimate / Especial -->
+            <div class="bar-wrapper ult-wrapper">
+              <div id="hud-ult-bar" class="bar-fill ult" style="width: 0%;"></div>
+              <span id="hud-ult-text" class="bar-text">SUPER: 0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thanos Snap Threat (Perigo da Manopla) -->
+        <div class="hud-boss-threat" id="hud-boss-threat">
+          <div class="threat-title">
+            <span class="threat-skull">⚠️</span>
+            <span>AMEAÇA DE THANOS</span>
+            <span id="threat-percent">0%</span>
+          </div>
+          <div class="threat-bar-bg">
+            <div id="threat-bar-fill" class="threat-bar-fill" style="width: 0%;"></div>
+          </div>
+          <div class="threat-hint">Derrote inimigos para evitar o Estalo Cósmico!</div>
+        </div>
+
+        <!-- Wave e Placar -->
+        <div class="hud-score-box">
+          <div class="wave-indicator">
+            ONDA <span id="hud-wave" class="gold-text">1</span>/5
+          </div>
+          <div class="score-indicator">
+            <span id="hud-score">000000</span> PTS
+          </div>
+          <div class="combo-indicator" id="hud-combo-box">
+            <span id="hud-combo-num">0</span>x COMBO!
+          </div>
+        </div>
+      </div>
+
+      <!-- Cooldowns e Habilidades Flutuantes -->
+      <div class="hud-skills-dock">
+        <div class="skill-dock-item" id="dock-skill-basic">
+          <span class="dock-key">LMB</span>
+          <div class="dock-icon" id="dock-icon-basic">💥</div>
+          <span class="dock-label">Ataque</span>
+        </div>
+
+        <div class="skill-dock-item" id="dock-skill-special">
+          <span class="dock-key">Q</span>
+          <div class="dock-icon" id="dock-icon-special">🎯</div>
+          <div class="dock-cooldown-overlay" id="dock-special-cd"></div>
+          <span class="dock-label">Especial</span>
+        </div>
+
+        <div class="skill-dock-item" id="dock-skill-dash">
+          <span class="dock-key">SPACE / SHIFT</span>
+          <div class="dock-icon" id="dock-icon-dash">⚡</div>
+          <div class="dock-cooldown-overlay" id="dock-dash-cd"></div>
+          <span class="dock-label">Esquiva</span>
+        </div>
+
+        <div class="skill-dock-item ult-dock" id="dock-skill-ult">
+          <span class="dock-key">E</span>
+          <div class="dock-icon" id="dock-icon-ult">⭐</div>
+          <div class="dock-cooldown-overlay" id="dock-ult-cd"></div>
+          <span class="dock-label">SUPER VINGADOR</span>
+          <div class="ult-ready-glow" id="ult-ready-glow"></div>
+        </div>
+      </div>
+
+      <!-- Canvas de Renderização da Batalha -->
+      <div id="canvas-container">
+        <canvas id="battleCanvas"></canvas>
+      </div>
+
+      <!-- Notificações no Jogo (Comic Banner e Alertas de Chefe) -->
+      <div id="comic-announcer" class="comic-announcer">
+        <div id="announcer-text" class="announcer-text">ONDA 1: DRONES DE ULTRON!</div>
+      </div>
+
+      <!-- Mobile Touch On-Screen Controls (para dispositivos móveis/telas touch) -->
+      <div id="mobile-controls" class="mobile-controls">
+        <div id="touch-joystick-zone">
+          <div id="touch-joystick-base">
+            <div id="touch-joystick-stick"></div>
+          </div>
+        </div>
+        <div class="touch-action-buttons">
+          <button id="touch-btn-special" class="touch-btn special">Q</button>
+          <button id="touch-btn-dash" class="touch-btn dash">⚡</button>
+          <button id="touch-btn-ult" class="touch-btn ult">SUPER</button>
+          <button id="touch-btn-attack" class="touch-btn attack">ATACAR</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Modal 1: LABORATÓRIO STARK (UPGRADES ENTRE ONDAS) -->
+    <div id="modal-upgrade" class="modal-overlay">
+      <div class="modal-box stark-lab-modal">
+        <div class="modal-header">
+          <div class="stark-badge">STARK INDUSTRIES LAB</div>
+          <h2>UPGRADE DE VINGADOR</h2>
+          <p>Onda superada com sucesso! Escolha uma tecnologia Stark para fortalecer seu herói:</p>
+        </div>
+        <div class="upgrade-cards-grid" id="upgrade-options-container">
+          <!-- 3 opções aleatórias geradas por JS -->
+        </div>
+        <div class="modal-footer">
+          <span class="stark-quote">"Eu sou o Homem de Ferro. E você está prestes a ficar mais forte."</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 2: DERROTA (GAME OVER) -->
+    <div id="modal-gameover" class="modal-overlay">
+      <div class="modal-box defeat-modal">
+        <div class="thanos-laugh-icon">💀</div>
+        <h2 class="defeat-title">THANOS DIZIMOU O UNIVERSO</h2>
+        <p class="defeat-msg">O poder das Jóias do Infinito foi avassalador. Mas os heróis sempre se levantam!</p>
+        
+        <div class="results-stats">
+          <div class="result-stat">
+            <span>Inimigos Derrotados</span>
+            <strong id="result-kills">0</strong>
+          </div>
+          <div class="result-stat">
+            <span>Onda Alcançada</span>
+            <strong id="result-wave">1</strong>
+          </div>
+          <div class="result-stat">
+            <span>Pontuação Final</span>
+            <strong id="result-score" class="gold-text">0</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-retry" class="btn-primary pulse-btn">TENTAR NOVAMENTE</button>
+          <button id="btn-gameover-menu" class="btn-secondary">MENU PRINCIPAL</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 3: VITÓRIA ÉPICA (VICTORY) -->
+    <div id="modal-victory" class="modal-overlay">
+      <div class="modal-box victory-modal">
+        <div class="victory-trophy">🏆</div>
+        <h2 class="victory-title">UNIVERSO SALVO!</h2>
+        <p class="victory-msg">Você derrotou Thanos, destruiu a Manopla do Infinito e salvou toda a galáxia!</p>
+        
+        <div class="results-stats">
+          <div class="result-stat">
+            <span>Herói Campeão</span>
+            <strong id="victory-hero-name">Thor</strong>
+          </div>
+          <div class="result-stat">
+            <span>Combo Máximo</span>
+            <strong id="victory-max-combo">0x</strong>
+          </div>
+          <div class="result-stat">
+            <span>Pontuação Épica</span>
+            <strong id="victory-score" class="gold-text">0</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="btn-victory-replay" class="btn-primary pulse-btn">JOGAR COM OUTRO HERÓI</button>
+          <button id="btn-victory-menu" class="btn-secondary">MENU PRINCIPAL</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal 4: AJUDA & CONTROLES -->
+    <div id="modal-help" class="modal-overlay">
+      <div class="modal-box help-modal">
+        <div class="modal-header">
+          <h2>COMO JOGAR & CONTROLES</h2>
+          <button id="btn-close-help" class="btn-close">✖</button>
+        </div>
+        <div class="help-content">
+          <div class="help-section">
+            <h3>🎮 Controles de Teclado & Mouse</h3>
+            <div class="controls-list">
+              <div class="ctrl-row"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> ou <kbd>Setas</kbd> <span>Mover o Herói na arena</span></div>
+              <div class="ctrl-row"><kbd>Mouse</kbd> <span>Mirar na direção do cursor</span></div>
+              <div class="ctrl-row"><kbd>Botão Esquerdo</kbd> ou <kbd>Espaço</kbd> <span>Ataque Básico</span></div>
+              <div class="ctrl-row"><kbd>Q</kbd> ou <kbd>Botão Direito</kbd> <span>Habilidade Especial com Recarga</span></div>
+              <div class="ctrl-row"><kbd>Shift</kbd> ou <kbd>Barra de Espaço + W/A/S/D</kbd> <span>Esquiva / Dash Rápido</span></div>
+              <div class="ctrl-row"><kbd>E</kbd> ou <kbd>F</kbd> <span>SUPER PODER / ULTIMATE (quando 100%)</span></div>
+            </div>
+          </div>
+          
+          <div class="help-section">
+            <h3>📱 Dispositivos Móveis & Touch</h3>
+            <p>Use o analógico virtual no canto esquerdo da tela para se movimentar e os botões de ação à direita para atirar, esquivar e liberar seu Super Poder!</p>
+          </div>
+
+          <div class="help-section">
+            <h3>⚡ Dicas dos Vingadores</h3>
+            <ul>
+              <li><strong>Colete Cristais Cósmicos:</strong> Inimigos derrotados dropam orbes que restauram vida e enchem sua barra de Super Poder.</li>
+              <li><strong>Mantenha o Combo:</strong> Acertos contínuos sem levar dano multiplicam sua pontuação!</li>
+              <li><strong>Cuidado com o Estalo:</strong> Não deixe os lacaios de Thanos acumularem; se a Ameaça chegar a 100%, Thanos causará um terremoto cósmico!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Scripts do Jogo Modularizados -->
+  <script src="js/audio.js"></script>
+  <script src="js/avatars.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/heroes.js"></script>
+  <script src="js/enemies.js"></script>
+  <script src="js/upgrades.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/helloa-game-boneca/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helloa Doll Studio 3D ✨ - Jogo de Boneca & Moda</title>
+    <meta name="description" content="Crie, personalize e vista sua bonequinha 3D dos sonhos com roupas kawaii, maquiagem, penteados e tire fotos estilo Polaroid!">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- FontAwesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Three.js, OrbitControls & Confetti (Local files for 100% offline support!) -->
+    <script src="libs/three.min.js"></script>
+    <script src="libs/OrbitControls.js"></script>
+    <script src="libs/confetti.browser.min.js"></script>
+</head>
+<body>
+
+    <!-- 3D Canvas Viewport -->
+    <div id="canvas-container"></div>
+
+    <!-- UI Overlay Layer -->
+    <div class="ui-overlay">
+        <!-- Top Navigation & Room Switcher -->
+        <header class="top-bar interactive">
+            <div class="brand-badge">
+                <i class="fa-solid fa-sparkles sparkle-icon"></i>
+                <h1>Helloa Doll Studio ✨</h1>
+            </div>
+
+            <!-- 3D Environment Rooms -->
+            <div class="top-controls">
+                <div class="room-selector">
+                    <button class="room-btn active" data-room="bedroom">
+                        <i class="fa-solid fa-bed"></i> Quarto
+                    </button>
+                    <button class="room-btn" data-room="garden">
+                        <i class="fa-solid fa-clover"></i> Jardim
+                    </button>
+                    <button class="room-btn" data-room="runway">
+                        <i class="fa-solid fa-gem"></i> Passarela
+                    </button>
+                    <button class="room-btn" data-room="studio">
+                        <i class="fa-solid fa-camera"></i> Estúdio
+                    </button>
+                </div>
+
+                <!-- Sound & Settings Buttons -->
+                <button class="icon-btn" id="sound-toggle" title="Efeitos Sonoros">
+                    <i class="fa-solid fa-volume-high"></i>
+                </button>
+                <button class="icon-btn" id="music-toggle" title="Música Fofa de Fundo">
+                    <i class="fa-solid fa-music"></i>
+                </button>
+                <button class="icon-btn" id="fullscreen-toggle" title="Tela Cheia">
+                    <i class="fa-solid fa-expand"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Camera Views Toolbar (Left) -->
+        <nav class="camera-toolbar interactive" aria-label="Controles de Câmera">
+            <button class="cam-btn active" data-view="full" title="Corpo Inteiro">
+                <i class="fa-solid fa-person"></i>
+                <span class="cam-tooltip">Corpo Inteiro</span>
+            </button>
+            <button class="cam-btn" data-view="face" title="Rosto & Make">
+                <i class="fa-solid fa-face-smile"></i>
+                <span class="cam-tooltip">Rosto & Make</span>
+            </button>
+            <button class="cam-btn" data-view="shoes" title="Sapatos & Look">
+                <i class="fa-solid fa-shoe-prints"></i>
+                <span class="cam-tooltip">Sapatos & Look</span>
+            </button>
+        </nav>
+
+        <!-- Action Floating Buttons (Right) -->
+        <aside class="action-toolbar interactive">
+            <button class="action-pill-btn btn-photo" id="btn-photo">
+                <i class="fa-solid fa-camera-retro"></i>
+                <span>Tirar Foto</span>
+            </button>
+            <button class="action-pill-btn btn-random" id="btn-random">
+                <i class="fa-solid fa-dice"></i>
+                <span>Look Aleatório</span>
+            </button>
+            <button class="action-pill-btn" id="btn-save">
+                <i class="fa-solid fa-bookmark" style="color: #FF6584;"></i>
+                <span>Salvar Closet</span>
+            </button>
+        </aside>
+
+        <!-- Bottom Wardrobe Drawer -->
+        <main class="wardrobe-panel interactive">
+            <!-- Categories Navigation -->
+            <div class="category-tabs" id="category-tabs"></div>
+
+            <!-- Content Area (Grid + Color Picker) -->
+            <div class="wardrobe-content" id="wardrobe-content"></div>
+        </main>
+    </div>
+
+    <!-- Photo Studio Polaroid Modal -->
+    <div class="modal-backdrop" id="photo-modal">
+        <div class="polaroid-container">
+            <div class="polaroid-img-wrapper">
+                <img id="photo-canvas-preview" alt="Foto da Bonequinha Helloa">
+            </div>
+            <div class="polaroid-caption">✨ Helloa Doll Studio ✨</div>
+            <div class="polaroid-actions">
+                <button class="btn-download" id="btn-download-photo">
+                    <i class="fa-solid fa-download"></i> Baixar Foto Polaroid
+                </button>
+                <button class="btn-close-modal" id="btn-close-modal">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Scripts -->
+    <script src="audio.js"></script>
+    <script src="doll.js"></script>
+    <script src="scene.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

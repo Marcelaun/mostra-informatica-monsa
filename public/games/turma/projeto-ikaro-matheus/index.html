@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/projeto-ikaro-matheus/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Moto Entrega 3D - Simulador Urbano em 1ª Pessoa</title>
+  <meta name="description" content="Jogo 3D de moto em primeira pessoa na cidade aberta com missões de entrega, manobras de grau, tráfego dinâmico e nitro!">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/style.css">
+  
+  <!-- Three.js Local Module with Import Map -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./js/three.module.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- 3D WebGL Canvas Container -->
+  <div id="game-container"></div>
+
+  <!-- HUD Interface Layer -->
+  <div id="hud">
+    <!-- Top Status Bar -->
+    <header class="hud-top">
+      <div class="hud-brand">
+        <span class="brand-badge">MOTO 3D</span>
+        <span class="brand-title">ENTREGA URBANA</span>
+        <span id="fps-counter" class="fps-badge">60 FPS</span>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-card money-card">
+          <span class="stat-icon">💵</span>
+          <div class="stat-info">
+            <span class="stat-label">CARTEIRA</span>
+            <span class="stat-value" id="hud-money">R$ 0,00</span>
+          </div>
+        </div>
+
+        <div class="stat-card deliveries-card">
+          <span class="stat-icon">📦</span>
+          <div class="stat-info">
+            <span class="stat-label">ENTREGAS</span>
+            <span class="stat-value" id="hud-deliveries">0</span>
+          </div>
+        </div>
+
+        <div class="stat-card rating-card">
+          <span class="stat-icon">⭐</span>
+          <div class="stat-info">
+            <span class="stat-label">AVALIAÇÃO</span>
+            <span class="stat-value" id="hud-rating">5.0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-quality" class="hud-btn" title="Alternar Modo Desempenho (60 FPS)">
+          <span class="btn-icon">⚡</span> <span class="btn-text">DESEMPENHO</span>
+        </button>
+        <button id="btn-camera" class="hud-btn" title="Alternar Câmera (Tecla C)">
+          <span class="btn-icon">🎥</span> <span class="btn-text">1ª PESSOA</span>
+        </button>
+        <button id="btn-time-of-day" class="hud-btn" title="Alternar Horário (Dia/Pôr do Sol/Noite)">
+          <span class="btn-icon">🌆</span> <span class="btn-text">TARDE</span>
+        </button>
+        <button id="btn-garage" class="hud-btn highlight-btn" title="Oficina de Upgrades (Tecla G)">
+          <span class="btn-icon">🔧</span> <span class="btn-text">OFICINA</span>
+        </button>
+        <button id="btn-audio" class="hud-btn icon-only" title="Som (Tecla M)">
+          <span id="audio-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Active Mission Card (Floating GPS Alert) -->
+    <div id="mission-hud" class="mission-hud">
+      <div class="mission-header">
+        <span class="mission-tag" id="mission-step-tag">RETIRAR PEDIDO</span>
+        <span class="mission-timer" id="mission-timer">02:30</span>
+      </div>
+      <div class="mission-body">
+        <div class="mission-icon" id="mission-icon">🍕</div>
+        <div class="mission-details">
+          <h4 id="mission-title">Pizzaria Bella Roma</h4>
+          <p id="mission-address">Avenida Central, 120</p>
+        </div>
+        <div class="mission-reward">
+          <span class="reward-label">PAGAMENTO</span>
+          <span class="reward-val" id="mission-reward">R$ 45</span>
+        </div>
+      </div>
+      <div class="mission-progress-bar">
+        <div class="progress-fill" id="mission-time-bar" style="width: 100%;"></div>
+      </div>
+      <div class="mission-dist">
+        <span>Distância: <strong id="mission-distance">280m</strong></span>
+        <span id="mission-target-hint">Siga o sinal luminoso no céu</span>
+      </div>
+    </div>
+
+    <!-- Grau / Wheelie Special Banner -->
+    <div id="grau-banner" class="grau-banner">
+      <div class="grau-fire">🔥</div>
+      <div class="grau-text">
+        <span class="grau-title">NO GRAU!</span>
+        <span class="grau-score" id="grau-score">0 pts</span>
+      </div>
+      <div class="grau-multiplier" id="grau-mult">1.5x</div>
+    </div>
+
+    <!-- Near Miss / Fina Bonus Notification -->
+    <div id="near-miss-notice" class="near-miss-notice">
+      <span>⚡ FINA NO TRÂNSITO! +R$ 15</span>
+    </div>
+
+    <!-- Center Crosshair / Horizon line for 1st person steering -->
+    <div id="cockpit-reticle" class="cockpit-reticle">
+      <div class="reticle-center"></div>
+    </div>
+
+    <!-- Speed & Tachometer Digital Cockpit HUD (Bottom Center) -->
+    <div class="digital-gauge-cluster">
+      <!-- RPM Bar -->
+      <div class="rpm-container">
+        <div class="rpm-bar-fill" id="rpm-bar"></div>
+        <div class="rpm-indicators">
+          <span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span><span class="redline">12k</span>
+        </div>
+      </div>
+
+      <div class="gauge-main">
+        <!-- Gear indicator -->
+        <div class="gear-badge">
+          <span class="gauge-sub">MARCHA</span>
+          <span class="gear-num" id="gauge-gear">N</span>
+        </div>
+
+        <!-- Big Digital Speedometer -->
+        <div class="speed-readout">
+          <span class="speed-num" id="gauge-speed">0</span>
+          <span class="speed-unit">KM/H</span>
+        </div>
+
+        <!-- Nitro Boost Gauge -->
+        <div class="nitro-badge">
+          <span class="gauge-sub">NITRO</span>
+          <div class="nitro-tube">
+            <div class="nitro-fill" id="nitro-fill" style="width: 100%;"></div>
+          </div>
+          <span class="nitro-hint">TECLA [N]</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Handlebar Mini-Map (Bottom Right) -->
+    <div class="minimap-wrapper">
+      <div class="minimap-header">
+        <span>GPS RADAR</span>
+        <span class="gps-coords" id="gps-coords">ZONA 1</span>
+      </div>
+      <canvas id="minimap-canvas" width="180" height="180"></canvas>
+      <div class="minimap-legend">
+        <span><i class="dot player-dot"></i> Moto</span>
+        <span><i class="dot target-dot"></i> Entrega</span>
+        <span><i class="dot traffic-dot"></i> Tráfego</span>
+      </div>
+    </div>
+
+    <!-- Controls Helper Box (Bottom Left) -->
+    <div class="controls-card" id="controls-card">
+      <div class="controls-header">
+        <span>🎮 CONTROLES</span>
+        <button id="btn-toggle-controls" class="close-card-btn" title="Recolher">−</button>
+      </div>
+      <div class="controls-content" id="controls-content">
+        <div class="control-row"><kbd>W</kbd> ou <kbd>↑</kbd> <span>Acelerar</span></div>
+        <div class="control-row"><kbd>S</kbd> ou <kbd>↓</kbd> <span>Frear / Ré</span></div>
+        <div class="control-row"><kbd>A</kbd> <kbd>D</kbd> ou <kbd>←</kbd> <kbd>→</kbd> <span>Inclinar / Curva</span></div>
+        <div class="control-row"><kbd>ESPAÇO</kbd> <span>Dar Grau (Empinar) 🔥</span></div>
+        <div class="control-row"><kbd>N</kbd> ou <kbd>SHIFT</kbd> <span>Nitro Turbo ⚡</span></div>
+        <div class="control-row"><kbd>H</kbd> <span>Buzina 📢</span></div>
+        <div class="control-row"><kbd>C</kbd> <span>Alternar Câmera</span></div>
+        <div class="control-row"><kbd>G</kbd> <span>Oficina de Moto</span></div>
+      </div>
+    </div>
+
+    <!-- Mobile / Touch Controls Overlay -->
+    <div id="touch-controls" class="touch-controls">
+      <div class="touch-left">
+        <button id="touch-left" class="touch-btn steer-btn">◀</button>
+        <button id="touch-right" class="touch-btn steer-btn">▶</button>
+      </div>
+      <div class="touch-right">
+        <div class="touch-row">
+          <button id="touch-horn" class="touch-btn mini-btn">📢</button>
+          <button id="touch-nitro" class="touch-btn nitro-btn">⚡</button>
+          <button id="touch-grau" class="touch-btn grau-btn">🔥 GRAU</button>
+        </div>
+        <div class="touch-row">
+          <button id="touch-brake" class="touch-btn brake-btn">FREIO</button>
+          <button id="touch-gas" class="touch-btn gas-btn">ACELERA</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start Game / Audio Unlock Overlay -->
+  <div id="start-overlay" class="start-overlay">
+    <div class="start-modal">
+      <div class="start-hero-badge">SIMULADOR 3D DE MOTO</div>
+      <h1 class="start-title">MOTOQUEIRO URBANO</h1>
+      <p class="start-subtitle">Suba na moto, acelere pelas ruas da metrópole, desvie do trânsito, dê grau e faça entregas no prazo!</p>
+      
+      <div class="start-features">
+        <div class="feat-item">
+          <span class="feat-icon">🏍️</span>
+          <div>
+            <strong>Visão em 1ª Pessoa</strong>
+            <p>Cockpit realista com guidão esportivo, retrovisores e celular GPS.</p>
+          </div>
+        </div>
+        <div class="feat-item">
+          <span class="feat-icon">🔥</span>
+          <div>
+            <strong>Manobra do Grau</strong>
+            <p>Empine a moto segurando [ESPAÇO] e ganhe bônus de dinheiro e estilo!</p>
+          </div>
+        </div>
+        <div class="feat-item">
+          <span class="feat-icon">🏙️</span>
+          <div>
+            <strong>Cidade Aberta & Tráfego</strong>
+            <p>Ruas com carros dinâmicos, avenidas com prédios iluminados e rampas.</p>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-start-game" class="btn-play">
+        <span>LIGAR O MOTOR E JOGAR</span>
+        <span class="play-arrow">▶</span>
+      </button>
+
+      <span class="audio-notice">🔊 O áudio do motor e buzina é ativado ao clicar em Jogar</span>
+    </div>
+  </div>
+
+  <!-- Garage / Shop Modal -->
+  <div id="garage-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <span class="modal-icon">🔧</span>
+          <h2>OFICINA & GARAGEM</h2>
+        </div>
+        <div class="garage-wallet">
+          <span>SALDO:</span> <strong id="garage-money">R$ 0,00</strong>
+        </div>
+        <button id="btn-close-garage" class="btn-close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Upgrades Section -->
+        <div class="garage-section">
+          <h3>UPGRADES DE PERFORMANCE</h3>
+          <div class="upgrades-grid">
+            <!-- Engine Upgrade -->
+            <div class="upgrade-card" id="card-upgrade-speed">
+              <div class="upg-icon">🚀</div>
+              <div class="upg-info">
+                <h4>Motor & Velocidade</h4>
+                <p>Aumenta a velocidade máxima de ponta.</p>
+                <div class="level-dots" id="dots-speed"></div>
+              </div>
+              <button class="btn-buy" id="btn-buy-speed">
+                <span id="price-speed">R$ 100</span>
+              </button>
+            </div>
+
+            <!-- Acceleration Upgrade -->
+            <div class="upgrade-card" id="card-upgrade-accel">
+              <div class="upg-icon">⚡</div>
+              <div class="upg-info">
+                <h4>Torque & Aceleração</h4>
+                <p>Arrancada mais rápida de 0 a 100 km/h.</p>
+                <div class="level-dots" id="dots-accel"></div>
+              </div>
+              <button class="btn-buy" id="btn-buy-accel">
+                <span id="price-accel">R$ 80</span>
+              </button>
+            </div>
+
+            <!-- Nitro Upgrade -->
+            <div class="upgrade-card" id="card-upgrade-nitro">
+              <div class="upg-icon">💥</div>
+              <div class="upg-info">
+                <h4>Tanque de Nitro</h4>
+                <p>Maior duração e recarga acelerada do turbo.</p>
+                <div class="level-dots" id="dots-nitro"></div>
+              </div>
+              <button class="btn-buy" id="btn-buy-nitro">
+                <span id="price-nitro">R$ 90</span>
+              </button>
+            </div>
+
+            <!-- Brakes Upgrade -->
+            <div class="upgrade-card" id="card-upgrade-brakes">
+              <div class="upg-icon">🛑</div>
+              <div class="upg-info">
+                <h4>Freios Esportivos</h4>
+                <p>Frenagem mais precisa e controle nas curvas.</p>
+                <div class="level-dots" id="dots-brakes"></div>
+              </div>
+              <button class="btn-buy" id="btn-buy-brakes">
+                <span id="price-brakes">R$ 60</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bike Colors Section -->
+        <div class="garage-section">
+          <h3>CORES DA CARENAGEM</h3>
+          <div class="colors-palette">
+            <button class="color-btn active" data-color="#e62e00" style="background: #e62e00;" title="Vermelho Fúria"></button>
+            <button class="color-btn" data-color="#00e5ff" style="background: #00e5ff;" title="Ciano Cyber"></button>
+            <button class="color-btn" data-color="#ffcc00" style="background: #ffcc00;" title="Amarelo Sport"></button>
+            <button class="color-btn" data-color="#00ff66" style="background: #00ff66;" title="Verde Kawasaki"></button>
+            <button class="color-btn" data-color="#8800ff" style="background: #8800ff;" title="Roxo Meia-Noite"></button>
+            <button class="color-btn" data-color="#1a1a1a" style="background: #1a1a1a;" title="Preto Fosco Stealth"></button>
+            <button class="color-btn" data-color="#ff0077" style="background: #ff0077;" title="Pink Neon"></button>
+            <button class="color-btn" data-color="#ffffff" style="background: #ffffff;" title="Branco Pérola"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delivery Complete Feedback Banner -->
+  <div id="delivery-modal" class="delivery-modal hidden">
+    <div class="delivery-badge">ENTREGA ENTREGUE COM SUCESSO! 🎉</div>
+    <div class="delivery-stars">⭐⭐⭐⭐⭐</div>
+    <div class="delivery-payout">
+      <span class="payout-title">VALOR RECEBIDO:</span>
+      <span class="payout-amount" id="payout-amount">+ R$ 65,00</span>
+    </div>
+    <div class="delivery-breakdown" id="delivery-breakdown">
+      <div>Taxa Base: <span>R$ 45,00</span></div>
+      <div>Gorjeta Pontual: <span>R$ 15,00</span></div>
+      <div>Bônus Grau: <span>R$ 5,00</span></div>
+    </div>
+    <button id="btn-next-delivery" class="btn-continue">PRÓXIMA ENTREGA ➔</button>
+  </div>
+
+  <!-- Main Game Scripts -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/samuel-jogo-de-cavalo-de-corrida/" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hipismo 3D — Salto de Obstáculos</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="game-container"></div>
+
+  <!-- HUD durante o jogo -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-card score-card">
+        <div class="label">PONTUAÇÃO</div>
+        <div class="value" id="score-val">0</div>
+        <div class="sub" id="best-val">Recorde: 0</div>
+      </div>
+
+      <div class="hud-center-badges">
+        <div class="hud-card lives-card" id="lives-display" title="Ferraduras restantes">
+          <span class="horseshoe">🧲</span>
+          <span class="horseshoe">🧲</span>
+          <span class="horseshoe">🧲</span>
+        </div>
+        <div class="combo-pill hidden" id="combo-pill">COMBO x1</div>
+      </div>
+
+      <div class="hud-card speed-card">
+        <div class="speed-row">
+          <div>
+            <div class="label">VELOCIDADE</div>
+            <div class="value"><span id="speed-val">32</span> <small>km/h</small></div>
+          </div>
+          <div class="jumps-box">
+            <div class="label">SALTOS</div>
+            <div class="value" id="jumps-val">0</div>
+          </div>
+        </div>
+        <div class="stamina-wrap">
+          <div class="stamina-label">
+            <span>ESTAMINA</span>
+            <span id="gait-label">Galope</span>
+          </div>
+          <div class="stamina-bar">
+            <div class="stamina-fill" id="stamina-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mensagem de feedback de salto -->
+    <div id="feedback-banner" class="feedback-banner"></div>
+
+    <!-- Botões de utilidade no canto inferior -->
+    <div class="hud-bottom">
+      <div class="controls-hint">
+        <span><kbd>ESPAÇO</kbd> Pular</span>
+        <span><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> Direção</span>
+        <span><kbd>W</kbd>/<kbd>S</kbd> Velocidade</span>
+        <span><kbd>C</kbd> Câmera</span>
+      </div>
+      <div class="hud-actions">
+        <button id="btn-camera" class="icon-btn" title="Trocar câmera (C)">🎥 <span id="cam-name">3ª Pessoa</span></button>
+        <button id="btn-mute" class="icon-btn" title="Som (M)">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="Pausar (P)">⏸️</button>
+      </div>
+    </div>
+
+    <!-- Controles touch para celular/tablet -->
+    <div class="touch-controls" id="touch-controls">
+      <div class="touch-left-group">
+        <button class="touch-btn" id="touch-left">◀</button>
+        <button class="touch-btn" id="touch-right">▶</button>
+      </div>
+      <button class="touch-btn touch-jump" id="touch-jump">PULAR</button>
+    </div>
+  </div>
+
+  <!-- Tela Inicial -->
+  <div id="start-overlay" class="overlay">
+    <div class="modal-card">
+      <div class="badge-top">THREE.JS • REALISTA 3D</div>
+      <h1>HIPISMO 3D</h1>
+      <p class="subtitle">Salto de Obstáculos &amp; Cross-Country</p>
+
+      <div class="section-label">ESCOLHA A PELAGEM DO CAVALO</div>
+      <div class="coat-picker" id="coat-picker">
+        <button class="coat-btn active" data-coat="bay">
+          <span class="swatch" style="background: linear-gradient(135deg, #7c3f1d, #4a220e);"></span>
+          <span>Castanho</span>
+        </button>
+        <button class="coat-btn" data-coat="chestnut">
+          <span class="swatch" style="background: linear-gradient(135deg, #b55424, #7c3211);"></span>
+          <span>Alazão</span>
+        </button>
+        <button class="coat-btn" data-coat="grey">
+          <span class="swatch" style="background: linear-gradient(135deg, #e5e7eb, #9ca3af);"></span>
+          <span>Tordilho</span>
+        </button>
+        <button class="coat-btn" data-coat="black">
+          <span class="swatch" style="background: linear-gradient(135deg, #2d2d34, #0f0f13);"></span>
+          <span>Frísio Preto</span>
+        </button>
+      </div>
+
+      <div class="instructions-grid">
+        <div class="inst-item">
+          <kbd>ESPAÇO</kbd> ou <strong>Clique</strong>
+          <span>Pular obstáculos</span>
+        </div>
+        <div class="inst-item">
+          <kbd>A</kbd> <kbd>D</kbd> ou <kbd>←</kbd> <kbd>→</kbd>
+          <span>Controlar direção</span>
+        </div>
+        <div class="inst-item">
+          <kbd>W</kbd> / <kbd>S</kbd> ou <kbd>↑</kbd> / <kbd>↓</kbd>
+          <span>Acelerar / Controlar ritmo</span>
+        </div>
+        <div class="inst-item">
+          <kbd>C</kbd>
+          <span>Trocar câmera 3D</span>
+        </div>
+      </div>
+
+      <p class="tip-text">Dica: Pule na faixa branca antes do obstáculo para fazer um <strong>Salto Perfeito</strong> e multiplicar pontos! Pegue 🍎 maçãs na pista para recuperar estamina.</p>
+
+      <button id="btn-start" class="primary-btn">MONTAR E CORRER</button>
+    </div>
+  </div>
+
+  <!-- Tela de Pausa -->
+  <div id="pause-overlay" class="overlay hidden">
+    <div class="modal-card compact">
+      <h2>JOGO PAUSADO</h2>
+      <p class="subtitle">Respire fundo e prepare o próximo salto.</p>
+      <div class="btn-row">
+        <button id="btn-resume" class="primary-btn">CONTINUAR</button>
+        <button id="btn-restart-pause" class="secondary-btn">REINICIAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tela de Fim de Prova -->
+  <div id="gameover-overlay" class="overlay hidden">
+    <div class="modal-card compact">
+      <div class="badge-top danger">FIM DA PROVA</div>
+      <h2 id="gameover-title">Cavalo Derrubou o Obstáculo!</h2>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="stat-label">Pontuação</span>
+          <strong id="final-score">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Recorde</span>
+          <strong id="final-best">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Obstáculos</span>
+          <strong id="final-jumps">0</strong>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Saltos Perfeitos</span>
+          <strong id="final-perfects">0</strong>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-restart" class="primary-btn">CORRER NOVAMENTE</button>
+        <button id="btn-menu" class="secondary-btn">TROCAR CAVALO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js UMD (funciona tanto em localhost quanto abrindo o arquivo direto) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

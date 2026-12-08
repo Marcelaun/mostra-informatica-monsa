@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/luiz-felipe-game/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>X1 Futebol 3D - 2 Linha e 2 no Gol</title>
+    <meta name="description" content="Jogo de futebol X1 3D realista desenvolvido em Three.js com 2 jogadores de linha e 2 goleiros no gol, física de bola, inteligência artificial e torcida!">
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Import Map to resolve Three.js cleanly -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "./libs/three.module.js"
+        }
+    }
+    </script>
+</head>
+<body>
+    <div id="game-container">
+        <!-- Main 3D Canvas -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- HUD Layer -->
+        <div id="hud-overlay">
+            <!-- Top Broadcast Scoreboard -->
+            <div class="scoreboard-wrapper">
+                <!-- Team A (Brasil / Azul) -->
+                <div class="team-badge team-a">
+                    <div class="team-icon">🇧🇷</div>
+                    <span class="team-name">Brasil</span>
+                </div>
+
+                <!-- Placar -->
+                <div class="score-display">
+                    <span class="score-num" id="score-a">0</span>
+                    <span class="score-sep">X</span>
+                    <span class="score-num" id="score-b">0</span>
+                </div>
+
+                <!-- Team B (Adversário / Vermelho) -->
+                <div class="team-badge team-b">
+                    <span class="team-name">Rival</span>
+                    <div class="team-icon">⚡</div>
+                </div>
+
+                <!-- Timer -->
+                <div class="timer-box">
+                    <span>⏱️</span>
+                    <span id="match-timer">03:00</span>
+                </div>
+            </div>
+
+            <!-- Top Right: Minimap Radar & Settings Buttons -->
+            <div class="top-right-hud">
+                <div class="minimap-card">
+                    <canvas id="minimap-canvas" width="160" height="100"></canvas>
+                </div>
+                <div class="hud-buttons">
+                    <button class="hud-btn" id="btn-cam" title="Alternar Câmera (Tecla C)">📹 TV Transmissão</button>
+                    <button class="hud-btn" id="btn-sound" title="Ligar/Desligar Som">🔊 Som: ON</button>
+                </div>
+            </div>
+
+            <!-- Goal Celebration Banner -->
+            <div id="goal-banner">
+                <div class="goal-banner-content">
+                    <div id="goal-banner-text">⚽ GOLAÇO!</div>
+                </div>
+            </div>
+
+            <!-- Bottom HUD: Controls & Shot Power Bar -->
+            <div class="bottom-hud">
+                <!-- Controls Legend -->
+                <div class="controls-legend">
+                    <div class="legend-title">🎮 Controles (X1 com 2 no Gol)</div>
+                    <div class="legend-row">
+                        <span class="key-badge">W A S D</span>
+                        <span>Mover Craque</span>
+                    </div>
+                    <div class="legend-row">
+                        <span class="key-badge">ESPAÇO</span>
+                        <span>Chutar (Segure para chutaço!)</span>
+                    </div>
+                    <div class="legend-row">
+                        <span class="key-badge">SHIFT</span>
+                        <span>Correr / Sprint</span>
+                    </div>
+                    <div class="legend-row">
+                        <span class="key-badge">E</span>
+                        <span>Dar Carrinho</span>
+                    </div>
+                    <div class="legend-row">
+                        <span class="key-badge">C</span>
+                        <span>Mudar Câmera | <span class="key-badge">ESC</span> Pausar</span>
+                    </div>
+                </div>
+
+                <!-- Center Power Meter -->
+                <div class="power-meter-container">
+                    <div class="power-meter-label">Força do Chute</div>
+                    <div class="power-bar-track">
+                        <div id="power-bar-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Mobile / Touch Controls -->
+                <div class="touch-controls">
+                    <button class="touch-btn" id="touch-sprint">⚡ CORRER</button>
+                    <button class="touch-btn" id="touch-tackle">🛡️ CARRINHO</button>
+                    <button class="touch-btn" id="touch-shoot">⚽ CHUTE</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pause Modal -->
+        <div id="pause-modal" class="modal-overlay">
+            <div class="modal-card">
+                <h2 class="modal-title">Jogo Pausado</h2>
+                <p class="modal-subtitle">X1 Futebol 3D (2 Linha + 2 no Gol)</p>
+
+                <!-- Game Mode Selector -->
+                <div class="setting-group">
+                    <label class="setting-label">Modo de Jogo</label>
+                    <div class="segmented-control">
+                        <button class="seg-btn active" id="mode-vs-cpu">1P vs Computador</button>
+                        <button class="seg-btn" id="mode-2p">2 Jogadores (Local)</button>
+                    </div>
+                </div>
+
+                <!-- Difficulty Selector -->
+                <div class="setting-group">
+                    <label class="setting-label">Dificuldade da IA</label>
+                    <div class="segmented-control">
+                        <button class="seg-btn diff-btn" data-diff="easy">Fácil</button>
+                        <button class="seg-btn diff-btn active" data-diff="normal">Normal</button>
+                        <button class="seg-btn diff-btn" data-diff="hard">Lenda</button>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="btn-secondary btn-restart">Reiniciar Partida</button>
+                    <button class="btn-primary" id="btn-resume">Continuar Jogo</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Over Modal -->
+        <div id="gameover-modal" class="modal-overlay">
+            <div class="modal-card">
+                <h2 class="modal-title" id="gameover-title">Fim de Jogo!</h2>
+                <p class="modal-subtitle" id="gameover-subtitle">Partida finalizada!</p>
+                <div class="final-score-box" id="gameover-score">0 x 0</div>
+                <div class="modal-actions">
+                    <button class="btn-primary btn-restart">Jogar Novamente</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Entry Module -->
+    <script type="module" src="./src/game.js"></script>
+</body>
+</html>

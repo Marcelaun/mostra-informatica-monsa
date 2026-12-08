@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/jose-manuel-game/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>O Ladrão de Ovos 3D | The Egg Heist Adventure</title>
+  <meta name="description" content="Um jogo 3D furtivo e emocionante em Three.js onde você é uma raposa ladra tentando roubar os ovos místicos dos guardiões gigantes!">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Container do Jogo 3D -->
+  <div id="game-container"></div>
+
+  <!-- HUD Principal do Jogo -->
+  <div id="hud-overlay" class="hud-overlay">
+    <!-- Barra Superior -->
+    <header class="hud-top">
+      <div class="hud-badge hud-score-box">
+        <span class="hud-icon">🏆</span>
+        <div class="hud-stat-info">
+          <span class="hud-label">PONTOS</span>
+          <span id="score-display" class="hud-value">0</span>
+        </div>
+      </div>
+
+      <!-- Medidor Central de Alerta do Guardião -->
+      <div class="hud-detection-container">
+        <div class="detection-header">
+          <span id="detection-icon" class="detection-icon">👁️</span>
+          <span id="detection-status-text" class="detection-status-text">DESPERCEBIDO</span>
+          <span id="detection-percent" class="detection-percent">0%</span>
+        </div>
+        <div class="detection-bar-bg">
+          <div id="detection-bar-fill" class="detection-bar-fill"></div>
+        </div>
+        <div id="hiding-badge" class="hiding-badge hidden">
+          🌿 <span>ESCONDIDO NA MOITA</span>
+        </div>
+      </div>
+
+      <!-- Status do Nível & Ovos Coletados -->
+      <div class="hud-badge hud-level-box">
+        <span class="hud-icon">🥚</span>
+        <div class="hud-stat-info">
+          <span id="level-name-display" class="hud-label">FASE 1</span>
+          <span id="eggs-count-display" class="hud-value">0 / 4</span>
+        </div>
+      </div>
+
+      <!-- Minimapa / Radar -->
+      <div class="minimap-wrapper">
+        <canvas id="minimap-canvas" width="130" height="130"></canvas>
+        <span class="minimap-label">RADAR TÁTICO</span>
+      </div>
+    </header>
+
+    <!-- Indicador de Alerta na Borda da Tela (Efeito Vinheta de Tensão) -->
+    <div id="danger-vignette" class="danger-vignette"></div>
+
+    <!-- Mensagens Dinâmicas Flutuantes (Tutorial, Dicas, Interação) -->
+    <div id="interaction-prompt" class="interaction-prompt hidden">
+      <div class="prompt-key">ESPAÇO</div>
+      <span id="prompt-text">Roubar Ovo do Ninho</span>
+    </div>
+
+    <div id="floating-banner" class="floating-banner hidden">
+      <span id="floating-banner-text">OBJETIVO ATUALIZADO!</span>
+    </div>
+
+    <!-- Barra Inferior do Jogador -->
+    <footer class="hud-bottom">
+      <!-- Status do Jogador: Vigor (Stamina) & Ruído -->
+      <div class="player-meters">
+        <div class="meter-group">
+          <div class="meter-labels">
+            <span>⚡ ENERGIA</span>
+            <span id="stamina-text">100%</span>
+          </div>
+          <div class="meter-bg">
+            <div id="stamina-bar" class="meter-fill stamina-fill"></div>
+          </div>
+        </div>
+
+        <div class="meter-group">
+          <div class="meter-labels">
+            <span>🔊 RUÍDO</span>
+            <span id="noise-text">SILENCIOSO</span>
+          </div>
+          <div class="noise-waves" id="noise-waves">
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+            <span class="wave-bar"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mochila de Ovos Carregados -->
+      <div class="backpack-panel">
+        <div class="backpack-title">
+          <span>🎒 MOCHILA</span>
+          <span id="backpack-weight-text">0/2 Ovos</span>
+        </div>
+        <div class="backpack-slots" id="backpack-slots">
+          <div class="egg-slot empty" id="slot-0"></div>
+          <div class="egg-slot empty" id="slot-1"></div>
+        </div>
+      </div>
+
+      <!-- Barra de Habilidades / Atalhos -->
+      <div class="skills-bar">
+        <button id="btn-ability-distract" class="skill-btn" title="Lançar Isca (Atalho: Q ou Botão Direito)">
+          <div class="skill-key">Q</div>
+          <span class="skill-icon">🌽</span>
+          <span class="skill-name">Distração</span>
+          <span id="distract-cooldown" class="skill-cooldown hidden">3s</span>
+        </button>
+
+        <button id="btn-ability-smoke" class="skill-btn" title="Bomba de Fumaça (Atalho: F)">
+          <div class="skill-key">F</div>
+          <span class="skill-icon">💨</span>
+          <span class="skill-name">Fumaça</span>
+          <span id="smoke-count" class="skill-badge">1</span>
+        </button>
+
+        <button id="btn-ability-crouch" class="skill-btn" title="Agachar / Esgueirar (Atalho: C ou Ctrl)">
+          <div class="skill-key">C</div>
+          <span class="skill-icon">🐾</span>
+          <span class="skill-name">Furtivo</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Controles Virtuais Touch (Mobile / Tablet) -->
+  <div id="touch-controls" class="touch-controls">
+    <div id="joystick-zone" class="joystick-zone">
+      <div id="joystick-base" class="joystick-base">
+        <div id="joystick-thumb" class="joystick-thumb"></div>
+      </div>
+    </div>
+    <div class="touch-action-buttons">
+      <button id="touch-sprint-btn" class="touch-btn sprint-btn">⚡ CORRER</button>
+      <button id="touch-interact-btn" class="touch-btn interact-btn">🥚 PEGAR</button>
+      <button id="touch-distract-btn" class="touch-btn distract-btn">🌽 ISCA</button>
+      <button id="touch-crouch-btn" class="touch-btn crouch-btn">🐾 AGACHAR</button>
+    </div>
+  </div>
+
+  <!-- Botão de Pause Rápido -->
+  <button id="btn-pause-toggle" class="btn-pause-toggle" aria-label="Pausar Jogo">⏸️</button>
+
+  <!-- Telas de Menu e Diálogos (Modais) -->
+
+  <!-- 1. Tela Inicial / Menu Principal -->
+  <div id="menu-modal" class="modal-backdrop active">
+    <div class="modal-card menu-card">
+      <div class="menu-banner-container">
+        <img src="assets/cover.jpg" alt="The Egg Heist Cover" class="menu-cover-img" id="menu-cover-art" onerror="this.style.display='none'">
+        <div class="menu-title-overlay">
+          <h1 class="game-main-title">O LADRÃO DE OVOS</h1>
+          <p class="game-subtitle">THE EGG HEIST: AVENTURA FURTIVA 3D</p>
+        </div>
+      </div>
+
+      <div class="menu-content">
+        <p class="menu-intro-text">
+          O Guardião Titã adormeceu sobre os ninhos da floresta mística. Infiltre-se com a raposa Finn, roube os ovos lendários e entregue-os no Carrinho de Fuga sem ser apanhado!
+        </p>
+
+        <!-- Seleção de Modo / Fase -->
+        <div class="level-selection">
+          <div class="level-card selected" data-level="1">
+            <span class="level-tag">NÍVEL 1</span>
+            <h4>O Ninho da Fazenda</h4>
+            <p>1 Guardião sonolento • 4 Ovos</p>
+          </div>
+          <div class="level-card" data-level="2">
+            <span class="level-tag">NÍVEL 2</span>
+            <h4>O Pátio das Sombras</h4>
+            <p>2 Guardiões ativos • 5 Ovos</p>
+          </div>
+          <div class="level-card" data-level="3">
+            <span class="level-tag">NÍVEL 3</span>
+            <h4>O Altar do Ovo de Ouro</h4>
+            <p>O Guardião Desperto • Ovo Ancestral!</p>
+          </div>
+          <div class="level-card" data-level="infinite">
+            <span class="level-tag special">MODO CAOS</span>
+            <h4>Roubo Infinito</h4>
+            <p>Ovos infinitos & Guardião mais rápido!</p>
+          </div>
+        </div>
+
+        <!-- Instruções Rápidas -->
+        <div class="controls-guide-bar">
+          <div class="guide-item"><span>W A S D</span> Mover</div>
+          <div class="guide-item"><span>SHIFT</span> Correr (Faz barulho!)</div>
+          <div class="guide-item"><span>C</span> Agachar (Silencioso)</div>
+          <div class="guide-item"><span>ESPAÇO</span> Roubar / Entregar</div>
+          <div class="guide-item"><span>Q</span> Jogar Isca</div>
+          <div class="guide-item"><span>F</span> Fumaça</div>
+        </div>
+
+        <div class="menu-action-buttons">
+          <button id="btn-start-game" class="btn-primary-glow">🎮 COMEÇAR ROUBO</button>
+          <button id="btn-open-settings" class="btn-secondary">⚙️ OPÇÕES</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Tela de Vitória de Fase -->
+  <div id="victory-modal" class="modal-backdrop hidden">
+    <div class="modal-card victory-card">
+      <div class="victory-header">
+        <span class="trophy-bounce">🌟</span>
+        <h2>ROUBO BEM-SUCEDIDO!</h2>
+        <p class="victory-subtitle">Você escapou com os ovos sem virar almoço!</p>
+      </div>
+
+      <div class="stats-summary-grid">
+        <div class="stat-pill">
+          <span class="stat-title">Ovos Entregues</span>
+          <span id="vic-eggs" class="stat-num">4 / 4</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-title">Pontos da Fase</span>
+          <span id="vic-score" class="stat-num">+1,200</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-title">Bônus Furtivo</span>
+          <span id="vic-stealth" class="stat-num">+500</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-title">Tempo</span>
+          <span id="vic-time" class="stat-num">01:15</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-next-level" class="btn-primary-glow">PRÓXIMO NÍVEL ➔</button>
+        <button id="btn-retry-victory" class="btn-secondary">JOGAR NOVAMENTE ↺</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Tela de Captura / Game Over -->
+  <div id="gameover-modal" class="modal-backdrop hidden">
+    <div class="modal-card gameover-card">
+      <div class="gameover-header">
+        <span class="busted-icon">🚨</span>
+        <h2>VOCÊ FOI PEGO!</h2>
+        <p id="gameover-quote">"O Guardião Titã bicou a sua cauda e recuperou os ovos!"</p>
+      </div>
+
+      <div class="stats-summary-grid">
+        <div class="stat-pill">
+          <span class="stat-title">Ovos Salvos</span>
+          <span id="go-eggs" class="stat-num">2</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-title">Pontuação Final</span>
+          <span id="go-score" class="stat-num">650</span>
+        </div>
+      </div>
+
+      <p class="gameover-tip">
+        💡 <strong>Dica do Mestre Ladrão:</strong> Correr com [Shift] gera anéis sonoros visíveis que chamam a atenção do monstro. Agache em [C] ou esconda-se em moitas para despistá-lo!
+      </p>
+
+      <div class="modal-actions">
+        <button id="btn-try-again" class="btn-primary-glow">TENTAR DE NOVO ↺</button>
+        <button id="btn-back-menu" class="btn-secondary">MENU PRINCIPAL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Tela de Pausa / Configurações -->
+  <div id="pause-modal" class="modal-backdrop hidden">
+    <div class="modal-card pause-card">
+      <h2>JOGO PAUSADO</h2>
+      <div class="settings-list">
+        <div class="setting-row">
+          <span>Efeitos Sonoros (SFX)</span>
+          <button id="btn-toggle-sfx" class="toggle-btn active">LIGADO</button>
+        </div>
+        <div class="setting-row">
+          <span>Música & Tensão</span>
+          <button id="btn-toggle-music" class="toggle-btn active">LIGADO</button>
+        </div>
+        <div class="setting-row">
+          <span>Sombras Realistas 3D</span>
+          <button id="btn-toggle-shadows" class="toggle-btn active">ALTO</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-resume-game" class="btn-primary-glow">CONTINUAR ▶</button>
+        <button id="btn-restart-from-pause" class="btn-secondary">REINICIAR FASE ↺</button>
+        <button id="btn-exit-to-menu" class="btn-secondary">SAIR PARA O MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts: Three.js local + Módulos do Jogo -->
+  <script src="js/three.min.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/models.js"></script>
+  <script src="js/guard.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/game-vitor/" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Projeto Grau 2 — Realista 3D</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Three.js Canvas Container -->
+  <div id="game-container"></div>
+
+  <!-- Flash / Vignette / Speed Lines Overlay -->
+  <div id="fx-overlay">
+    <div id="vignette"></div>
+    <div id="scrape-glow"></div>
+    <div id="crash-flash"></div>
+  </div>
+
+  <!-- Main Menu / Title Overlay -->
+  <div id="menu-overlay" class="overlay active">
+    <div class="menu-layout">
+      <div class="brand-header">
+        <div class="brand-badge">SIMULADOR 3D REALISTA</div>
+        <h1 class="brand-title">PROJETO <span>GRAU 2</span></h1>
+        <p class="brand-sub">Física real de embreagem, freio no pé, corte de giro e raspão na rabeta</p>
+      </div>
+
+      <div class="menu-panels">
+        <div class="menu-card">
+          <div class="money-pill">
+            <span class="label">SALDO</span>
+            <span class="value" id="menu-money">R$ 0</span>
+          </div>
+          <div class="selected-bike-preview">
+            <div class="bike-class" id="menu-bike-class">STREET 160CC</div>
+            <div class="bike-name" id="menu-bike-name">CG 160 Titan</div>
+            <div class="bike-stats-mini">
+              <div class="stat-row"><span>Potência</span><div class="bar"><div id="stat-power"></div></div></div>
+              <div class="stat-row"><span>Torque Grau</span><div class="bar"><div id="stat-torque"></div></div></div>
+              <div class="stat-row"><span>Controle</span><div class="bar"><div id="stat-control"></div></div></div>
+            </div>
+          </div>
+
+          <div class="quick-options">
+            <div class="opt-group">
+              <label>CENÁRIO</label>
+              <div class="pill-row" id="mode-selector">
+                <button class="pill active" data-mode="avenida">Avenida + Trânsito</button>
+                <button class="pill" data-mode="retao">Retão Livre</button>
+              </div>
+            </div>
+            <div class="opt-group">
+              <label>HORÁRIO</label>
+              <div class="pill-row" id="time-selector">
+                <button class="pill active" data-time="sunset">Pôr do Sol</button>
+                <button class="pill" data-time="day">Dia</button>
+                <button class="pill" data-time="night">Noite</button>
+              </div>
+            </div>
+            <div class="opt-group">
+              <label>CÂMBIO</label>
+              <div class="pill-row" id="gearbox-selector">
+                <button class="pill active" data-gearbox="auto">Automático</button>
+                <button class="pill" data-gearbox="manual">Manual (E / Q)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="menu-actions">
+            <button id="btn-play" class="btn-primary">ACELERAR NA PISTA</button>
+            <button id="btn-garage" class="btn-secondary">GARAGEM &amp; PEÇAS</button>
+          </div>
+        </div>
+
+        <div class="controls-card">
+          <h3>CONTROLES REALISTAS</h3>
+          <div class="control-grid">
+            <div class="ctrl"><kbd>W</kbd> / <kbd>↑</kbd><span>Acelerar</span></div>
+            <div class="ctrl"><kbd>S</kbd> / <kbd>↓</kbd><span>Freio Traseiro (Segura Grau)</span></div>
+            <div class="ctrl"><kbd>ESPAÇO</kbd><span>Embreagem / Puxar Grau</span></div>
+            <div class="ctrl"><kbd>A</kbd> <kbd>D</kbd><span>Curva / Corredor</span></div>
+            <div class="ctrl"><kbd>F</kbd><span>Freio Dianteiro (RL / Stoppie)</span></div>
+            <div class="ctrl"><kbd>R</kbd><span>Corte de Giro (Randandan)</span></div>
+            <div class="ctrl"><kbd>G</kbd> / <kbd>H</kbd><span>Sem Mão / Em Pé no Banco</span></div>
+            <div class="ctrl"><kbd>C</kbd><span>Câmera (3ª Pessoa / Capacete / Lateral)</span></div>
+            <div class="ctrl"><kbd>E</kbd> / <kbd>Q</kbd><span>Subir / Descer Marcha</span></div>
+            <div class="ctrl"><kbd>ESC</kbd><span>Pausar / Garagem</span></div>
+          </div>
+          <div class="pro-tip">
+            <strong>Dica do Grau Real:</strong> Acelere (<kbd>W</kbd>) e dê um toque no <kbd>ESPAÇO</kbd> para empinar. Quando passar de 65°, controle no freio traseiro (<kbd>S</kbd>) para segurar no ponto zero ou raspar a placa!
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Garage Overlay -->
+  <div id="garage-overlay" class="overlay">
+    <div class="garage-topbar">
+      <button id="btn-garage-back" class="btn-ghost">← VOLTAR</button>
+      <div class="garage-title">GARAGEM &amp; OFICINA</div>
+      <div class="money-pill">
+        <span class="label">SALDO</span>
+        <span class="value" id="garage-money">R$ 0</span>
+      </div>
+    </div>
+
+    <div class="garage-sidebar">
+      <div class="garage-section">
+        <h4>MOTOS</h4>
+        <div id="garage-bike-list" class="bike-list"></div>
+      </div>
+
+      <div class="garage-section">
+        <h4>PINTURA METÁLICA</h4>
+        <div id="garage-paint-list" class="color-swatches"></div>
+      </div>
+
+      <div class="garage-section">
+        <h4>ESCAPAMENTO (MUDA O RONCO!)</h4>
+        <div id="garage-exhaust-list" class="pill-col"></div>
+      </div>
+
+      <div class="garage-section">
+        <h4>ESTILO DE RUA</h4>
+        <div class="toggle-row">
+          <label><input type="checkbox" id="opt-mirrors" /> Retrovisores</label>
+          <label><input type="checkbox" id="opt-plate-up" /> Placa Levantada</label>
+        </div>
+      </div>
+
+      <button id="btn-garage-action" class="btn-primary full">SELECIONADA — IR PRA PISTA</button>
+    </div>
+
+    <div class="garage-hint">Arraste o mouse na moto para girar a câmera • Clique em "Testar Ronco" para cortar giro</div>
+    <button id="btn-test-rev" class="btn-rev">🔊 TESTAR RONCO / CORTE</button>
+  </div>
+
+  <!-- In-Game HUD -->
+  <div id="hud" class="hidden">
+    <!-- Top Left: Score, Combo, Money -->
+    <div class="hud-top-left">
+      <div class="hud-score-box">
+        <div class="score-label">PONTUAÇÃO</div>
+        <div class="score-value" id="hud-score">0</div>
+        <div class="money-earned" id="hud-money">R$ 0</div>
+      </div>
+      <div class="hud-record">RECORDE: <span id="hud-best">0</span></div>
+    </div>
+
+    <!-- Top Center: Active Trick & Combo Banner -->
+    <div class="hud-top-center">
+      <div id="combo-box" class="combo-box hidden">
+        <div class="combo-trick" id="combo-trick">GRAU LIMPO</div>
+        <div class="combo-metrics">
+          <span id="combo-points">+0</span>
+          <span class="combo-mult" id="combo-mult">x1.0</span>
+        </div>
+        <div class="combo-sub" id="combo-sub">0m • 0.0s</div>
+      </div>
+      <div id="event-toast" class="event-toast"></div>
+    </div>
+
+    <!-- Top Right: Camera, Audio, Pause -->
+    <div class="hud-top-right">
+      <button id="btn-cam" class="hud-btn" title="Trocar Câmera (C)">📷 <span id="hud-cam-name">3ª PESSOA</span></button>
+      <button id="btn-touch-toggle" class="hud-btn" title="Controles na Tela">🎮</button>
+      <button id="btn-mute" class="hud-btn" title="Som (M)">🔊</button>
+      <button id="btn-pause" class="hud-btn" title="Pausar (ESC)">⏸</button>
+    </div>
+
+    <!-- Bottom Left: Wheelie Angle & Balance Meter -->
+    <div class="hud-bottom-left">
+      <div class="angle-gauge">
+        <div class="angle-header">
+          <span>INCLINAÇÃO / GRAU</span>
+          <span id="hud-angle-val" class="angle-num">0°</span>
+        </div>
+        <div class="angle-track">
+          <div class="zone-normal"></div>
+          <div class="zone-sweet" title="Ponto Doce"></div>
+          <div class="zone-scrape" title="Raspão!"></div>
+          <div class="zone-danger"></div>
+          <div id="angle-needle" class="angle-needle"></div>
+        </div>
+        <div class="angle-labels">
+          <span>0°</span>
+          <span>PONTO ZERO (62°)</span>
+          <span>RASPÃO</span>
+          <span>90°</span>
+        </div>
+        <div class="status-pills">
+          <span id="pill-clutch" class="status-pill">EMBREAGEM</span>
+          <span id="pill-rbrake" class="status-pill">FREIO PÉ</span>
+          <span id="pill-limiter" class="status-pill danger">CORTE</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Right: Realistic Motorsport Cluster (RPM + Speed + Gear) -->
+    <div class="hud-bottom-right">
+      <div class="cluster">
+        <div class="shift-lights" id="shift-lights">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div class="cluster-main">
+          <div class="rpm-arc-wrap">
+            <svg viewBox="0 0 180 110" class="rpm-svg">
+              <path d="M 20 95 A 70 70 0 0 1 160 95" class="rpm-bg" />
+              <path d="M 20 95 A 70 70 0 0 1 160 95" id="rpm-fill" class="rpm-fill" />
+            </svg>
+            <div class="speed-readout">
+              <div id="hud-speed" class="speed-num">0</div>
+              <div class="speed-unit">KM/H</div>
+            </div>
+          </div>
+          <div class="gear-box">
+            <div class="gear-label">MARCHA</div>
+            <div id="hud-gear" class="gear-num">1</div>
+            <div id="hud-rpm-text" class="rpm-small">1.4k RPM</div>
+          </div>
+        </div>
+        <div class="cluster-footer">
+          <span id="hud-bike-label">CG 160 Titan</span>
+          <span id="hud-dist">0.0 km</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Optional On-Screen Touch Controls -->
+    <div id="touch-controls" class="touch-controls hidden">
+      <div class="touch-left">
+        <button class="t-btn" data-key="left">◀</button>
+        <button class="t-btn" data-key="right">▶</button>
+        <button class="t-btn small" data-key="hand">SEM MÃO</button>
+        <button class="t-btn small" data-key="stand">EM PÉ</button>
+      </div>
+      <div class="touch-right">
+        <button class="t-btn accent" data-key="clutch">GRAU</button>
+        <button class="t-btn danger" data-key="rbrake">FREIO PÉ</button>
+        <button class="t-btn warn" data-key="rev">CORTE</button>
+        <button class="t-btn go" data-key="throttle">ACELERAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Crash / Wipeout Overlay -->
+  <div id="crash-overlay" class="overlay">
+    <div class="modal-card crash-card">
+      <div class="crash-badge">TOMBO!</div>
+      <h2 id="crash-reason">VIROU DE COSTAS</h2>
+      <p id="crash-detail">Segurou demais no acelerador sem dar toque no freio traseiro.</p>
+      <div class="crash-stats">
+        <div><span>Combo Perdido</span><strong id="crash-lost">0 pts</strong></div>
+        <div><span>Ganho na Sessão</span><strong id="crash-earned">R$ 0</strong></div>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-respawn" class="btn-primary">LEVANTAR MOTO (ESPAÇO)</button>
+        <button id="btn-crash-garage" class="btn-secondary">IR PRA GARAGEM</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Overlay -->
+  <div id="pause-overlay" class="overlay">
+    <div class="modal-card">
+      <h2>PAUSADO</h2>
+      <div class="modal-actions vertical">
+        <button id="btn-resume" class="btn-primary">CONTINUAR</button>
+        <button id="btn-pause-restart" class="btn-secondary">REINICIAR PISTA</button>
+        <button id="btn-pause-garage" class="btn-secondary">GARAGEM &amp; MOTOS</button>
+        <button id="btn-pause-menu" class="btn-ghost">MENU PRINCIPAL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Three.js r128 UMD (works on both http:// and file://) with fallback CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"
+          onerror="this.onerror=null;this.src='https://unpkg.com/three@0.128.0/build/three.min.js'"></script>
+
+  <!-- Game Modules -->
+  <script src="js/config.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/bikeModel.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <base href="/games/turma/arthur-oliveira-game/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cyber Overdrive - Corrida Turbo 3D</title>
+  <meta name="description"
+    content="Um jogo de corrida arcade eletrizante estilo cyberpunk com turbo, tráfego intenso, garagem de carros e efeitos visuais incríveis.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div id="game-container">
+    <!-- Canvas do Jogo -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Overlay de Efeitos Visuais (Vignette, Speed Warp, Flash) -->
+    <div id="fx-overlay"></div>
+    <div id="
+
+    <!-- HUD Durante a Corrida -->
+    <div id=" hud" class="ui-screen hidden">
+      <!-- Topo: Distância, Pontuação e Moedas -->
+      <div class="hud-top">
+        <div class="hud-card sc
+          <span class=" hud-label">PONTUAÇÃO</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+
+        <div class="hud-card near-miss-box" id="near-miss-indicator">
+          <span class="near-miss-text">QUASE LÁ!</span>
+          <span class="near-miss-combo" id="near-miss-combo">x2</span>
+        </div>
+
+        <div class="hud-card coins-card">
+          <span class="coin-icon">🟡</span>
+          <span id="hud-coins" class="hud-value">0</span>
+        </div>
+      </div>
+
+      <!-- Notificações de Power-ups Ativos -->
+      <div id="active-powerups"></div>
+
+      <!-- Fundo: Painel de Instrumentos (Velocímetro, Nitro, etc.) -->
+      <div class="hud-bottom">
+        <!-- Barra de Nitro -->
+        <div class="gauge-container nitro-gauge">
+          <div class="gauge-label-row">
+            <span>NITRO BOOST [ESPAÇO]</span>
+            <span id="nitro-percent">100%</span>
+          </div>
+          <div class="gauge-bar-bg">
+            <div id="nitro-bar" class="gauge-bar-fill"></div>
+          </div>
+        </div>
+
+        <!-- Velocímetro Digital Circular -->
+        <div class="speedometer">
+          <div class="speed-value" id="hud-speed">0</div>
+          <div class="speed-unit">KM/H</div>
+          <div class="speed-gear" id="hud-gear">GEAR 1</div>
+        </div>
+
+        <!-- Distância Percorrida -->
+        <div class="gauge-container distance-gauge">
+          <div class="gauge-label-row">
+            <span>DISTÂNCIA</span>
+            <span id="hud-distance">0.0 km</span>
+          </div>
+          <div class="multiplier-tag" id="hud-multiplier">COMBO 1.0x</div>
+        </div>
+      </div>
+
+      <!-- Botão de Pausa Rápida -->
+      <button id="btn-pause-toggle" class="btn-icon" title="Pausar Jogo (ESC / P)">⏸</button>
+
+      <!-- Controles Virtuais Touch / Mobile -->
+      <div id="touch-controls">
+        <div class="touch-left-col">
+          <button id="touch-left" class="touch-btn">◀</button>
+          <button id="touch-right" class="touch-btn">▶</button>
+        </div>
+        <div class="touch-right-col">
+          <button id="touch-brake" class="touch-btn btn-brake">FREIO</button>
+          <button id="touch-nitro" class="touch-btn btn-nitro">NITRO</button>
+          <button id="touch-gas" class="touch-btn btn-gas">ACELERAR</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tela de Início / Menu Principal -->
+    <div id="main-menu" class="ui-screen">
+      <div class="menu-backdrop"></div>
+      <div class="menu-content">
+        <div class="logo-container">
+          <div class="logo-sub">NEON HIGHWAY OVERDRIVE</div>
+          <h1 class="game-title">CYBER<span class="title-highlight">TURBO</span></h1>
+          <p class="tagline">Desvie do trânsito em alta velocidade, use o nitro e domine o asfalto!</p>
+        </div>
+
+        <!-- Pré-visualização do Carro Selecionado -->
+        <div class="car-preview-card">
+          <div class="car-preview-canvas-box">
+            <canvas id="previewCanvas" width="220" height="140"></canvas>
+          </div>
+          <div class="car-info">
+            <h3 id="menu-car-name">Viper Neon GT</h3>
+            <div class="car-stats-bars">
+              <div class="stat-row">
+                <span>Velocidade</span>
+                <div class="stat-track">
+                  <div id="stat-speed" class="stat-fill"></div>
+                </div>
+              </div>
+              <div class="stat-row">
+                <span>Aceleração</span>
+                <div class="stat-track">
+                  <div id="stat-accel" class="stat-fill"></div>
+                </div>
+              </div>
+              <div class="stat-row">
+                <span>Controle</span>
+                <div class="stat-track">
+                  <div id="stat-handling" class="stat-fill"></div>
+                </div>
+              </div>
+              <div class="stat-row">
+                <span>Nitro</span>
+                <div class="stat-track">
+                  <div id="stat-nitro" class="stat-fill"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-start" class="btn-primary pulse-btn">INICIAR CORRIDA</button>
+          <div class="secondary-btns">
+            <button id="btn-open-garage" class="btn-secondary">GARAGEM DE CARROS</button>
+            <button id="btn-open-howtoplay" class="btn-secondary">COMO JOGAR</button>
+          </div>
+        </div>
+
+        <!-- Rodapé do Menu: Recorde e Áudio -->
+        <div class="menu-footer">
+          <div class="best-score-badge">
+            <span>MELHOR RECORDE:</span>
+            <strong id="menu-best-score">0 PTS</strong>
+          </div>
+          <div class="audio-toggles">
+            <button id="btn-sound-toggle" class="btn-toggle active" title="Alternar Som">🔊 EFEITOS</button>
+            <button id="btn-music-toggle" class="btn-toggle active" title="Alternar Música">🎵 MÚSICA</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tela da Garagem (Seleção e Upgrade de Carros) -->
+    <div id="garage-modal" class="ui-screen hidden modal">
+      <div class="modal-card garage-card">
+        <div class="modal-header">
+          <h2>GARAGEM CYBERPUNK</h2>
+          <div class="player-bank">
+            <span>🟡 SUAS MOEDAS:</span>
+            <strong id="garage-coins">0</strong>
+          </div>
+          <button id="btn-close-garage" class="btn-close">✕</button>
+        </div>
+
+        <div class="garage-body">
+          <!-- Carrossel de Carros -->
+          <div class="garage-selector">
+            <button id="btn-car-prev" class="btn-nav">◀</button>
+            <div class="garage-car-display">
+              <canvas id="garageCanvas" width="280" height="180"></canvas>
+              <h3 id="garage-car-title">Viper Neon GT</h3>
+              <p id="garage-car-desc" class="car-desc">Carro equilibrado com tração traseira e turbo duplo.</p>
+            </div>
+            <button id="btn-car-next" class="btn-nav">▶</button>
+          </div>
+
+          <!-- Estatísticas e Melhorias -->
+          <div class="garage-stats-panel">
+            <h4>DESEMPENHO DO VEÍCULO</h4>
+            <div class="stat-upgrade-row">
+              <div class="stat-info-col">
+                <span>Velocidade Máxima</span>
+                <div class="stat-track">
+                  <div id="garage-stat-speed" class="stat-fill"></div>
+                </div>
+              </div>
+              <button id="btn-upgrade-speed" class="btn-upgrade">UPGRADE (200 🟡)</button>
+            </div>
+
+            <div class="stat-upgrade-row">
+              <div class="stat-info-col">
+                <span>Aceleração Turbo</span>
+                <div class="stat-track">
+                  <div id="garage-stat-accel" class="stat-fill"></div>
+                </div>
+              </div>
+              <button id="btn-upgrade-accel" class="btn-upgrade">UPGRADE (200 🟡)</button>
+            </div>
+
+            <div class="stat-upgrade-row">
+              <div class="stat-info-col">
+                <span>Manobrabilidade</span>
+                <div class="stat-track">
+                  <div id="garage-stat-handling" class="stat-fill"></div>
+                </div>
+              </div>
+              <button id="btn-upgrade-handling" class="btn-upgrade">UPGRADE (200 🟡)</button>
+            </div>
+
+            <div class="stat-upgrade-row">
+              <div class="stat-info-col">
+                <span>Capacidade de Nitro</span>
+                <div class="stat-track">
+                  <div id="garage-stat-nitro" class="stat-fill"></div>
+                </div>
+              </div>
+              <button id="btn-upgrade-nitro" class="btn-upgrade">UPGRADE (200 🟡)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="garage-footer">
+          <button id="btn-select-car" class="btn-primary">SELECIONAR ESTE CARRO</button>
+          <button id="btn-buy-car" class="btn-buy hidden">COMPRAR CARRO (1000 🟡)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Como Jogar / Controles -->
+    <div id="howtoplay-modal" class="ui-screen hidden modal">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2>CONTROLES & DICAS</h2>
+          <button id="btn-close-howtoplay" class="btn-close">✕</button>
+        </div>
+        <div class="instructions-content">
+          <div class="instructions-grid">
+            <div class="instruction-box">
+              <span class="key-badge">A / ◀</span>
+              <span class="key-badge">D / ▶</span>
+              <p>Mudar de faixa e manobrar o carro no trânsito</p>
+            </div>
+            <div class="instruction-box">
+              <span class="key-badge">W / ▲</span>
+              <p>Acelerar até a velocidade máxima</p>
+            </div>
+            <div class="instruction-box">
+              <span class="key-badge">S / ▼</span>
+              <p>Frear rapidamente para evitar colisões</p>
+            </div>
+            <div class="instruction-box">
+              <span class="key-badge">ESPAÇO</span>
+              <p>Ativar <strong>NITRO BOOST</strong> para velocidade supersônica</p>
+            </div>
+            <div class="instruction-box">
+              <span class="key-badge">SHIFT</span>
+              <p>Drift e manobras precisas em alta velocidade</p>
+            </div>
+          </div>
+
+          <h3 class="tip-heading">DICAS DE PONTUAÇÃO & SOBREVIVÊNCIA</h3>
+          <ul class="tips-list">
+            <li>🔥 <strong>Finuras / Near Miss:</strong> Passe raspando perto de outros carros para ganhar
+              multiplicadores de combo e recarregar seu Nitro!</li>
+            <li>🟡 <strong>Moedas Douradas:</strong> Colete moedas para desbloquear e turbinar novos supercarros na
+              Garagem.</li>
+            <li>🛡️ <strong>Escudo de Energia:</strong> Protege você contra 1 batida letal!</li>
+            <li>⚡ <strong>Ímã de Moedas:</strong> Atrai automaticamente todas as moedas ao seu redor.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tela de Pausa -->
+    <div id="pause-modal" class="ui-screen hidden modal">
+      <div class="modal-card pause-card">
+        <h2>JOGO PAUSADO</h2>
+        <div class="pause-actions">
+          <button id="btn-resume" class="btn-primary">CONTINUAR CORRIDA</button>
+          <button id="btn-restart-pause" class="btn-secondary">REINICIAR</button>
+          <button id="btn-quit-to-menu" class="btn-secondary">MENU PRINCIPAL</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tela de Fim de Jogo (Game Over) -->
+    <div id="gameover-modal" class="ui-screen hidden modal">
+      <div class="modal-card gameover-card">
+        <div class="gameover-header">
+          <h2 class="crash-title">BATIDA CRÍTICA!</h2>
+          <p id="new-record-alert" class="new-record-text hidden">🏆 NOVO RECORDE ALCANÇADO!</p>
+        </div>
+
+        <div class="gameover-stats">
+          <div class="gameover-stat-item">
+            <span>Pontuação Total:</span>
+            <strong id="final-score">0</strong>
+          </div>
+          <div class="gameover-stat-item">
+            <span>Distância Percorrida:</span>
+            <strong id="final-distance">0.0 km</strong>
+          </div>
+          <div class="gameover-stat-item">
+            <span>Finuras (Near Miss):</span>
+            <strong id="final-nearmisses">0</strong>
+          </div>
+          <div class="gameover-stat-item">
+            <span>Moedas Coletadas:</span>
+            <strong id="final-coins">0 🟡</strong>
+          </div>
+          <div class="gameover-stat-item highlight">
+            <span>Seu Melhor Recorde:</span>
+            <strong id="final-best">0</strong>
+          </div>
+        </div>
+
+        <div class="gameover-actions">
+          <button id="btn-retry" class="btn-primary pulse-btn">JOGAR NOVAMENTE</button>
+          <button id="btn-gameover-garage" class="btn-secondary">IR PARA GARAGEM</button>
+          <button id="btn-gameover-menu" class="btn-secondary">MENU INICIAL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts do Jogo -->
+  <script src="js/audio.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/road.js"></script>
+  <script src="js/car.js"></script>
+  <script src="js/game.js"></script>
+</body>
+
+</html>

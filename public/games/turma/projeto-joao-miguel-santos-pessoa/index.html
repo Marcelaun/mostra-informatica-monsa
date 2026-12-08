@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/projeto-joao-miguel-santos-pessoa/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Free Fire 2D: Ilha da Sobrevivência - Mini Jogo de Ação Battle Royale</title>
+    <meta name="description" content="Jogue o mini-jogo 2D de sobrevivência no estilo Free Fire. Colete armas como AK47, MP40, AWM, fuja do gás tóxico, suba capa e conquiste o tão sonhado BOOYAH!">
+    <meta name="keywords" content="Free Fire, Battle Royale, Jogo 2D, Tiro, BOOYAH, Jogo no Navegador, Mini Jogo">
+    <meta name="theme-color" content="#ff5500">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Canvas Principal do Jogo -->
+        <canvas id="game-canvas"></canvas>
+
+        <!-- Botão de Alternar Som -->
+        <button id="sound-toggle-btn" class="sound-toggle-btn" title="Alternar Som" aria-label="Ligar ou desligar som">
+            🔊
+        </button>
+
+        <!-- HUD do Jogo (Sobreposto em partida) -->
+        <div id="hud-overlay">
+            <!-- Barra Superior: Minimapa, Contadores e Alerta da Safe Zone -->
+            <header class="hud-top-bar">
+                <div class="minimap-wrapper" id="minimap-container">
+                    <canvas id="minimap-canvas" width="140" height="140"></canvas>
+                </div>
+
+                <div class="top-center-stats">
+                    <div class="match-counters">
+                        <div class="counter-item alive" title="Jogadores Vivos">
+                            <span class="icon">👥</span>
+                            <span id="alive-count">20</span> VIVOS
+                        </div>
+                        <div class="counter-item kills" title="Seus Abates">
+                            <span class="icon">☠️</span>
+                            <span id="kill-count">0</span> ABATES
+                        </div>
+                    </div>
+
+                    <div class="safezone-banner" id="safezone-banner">
+                        <span>⚠️</span>
+                        <span id="safezone-status">Zona Segura Estável (0:40)</span>
+                    </div>
+                </div>
+
+                <!-- Feed de Mortes (Kill Feed) -->
+                <div class="kill-feed" id="kill-feed"></div>
+            </header>
+
+            <!-- Alertas Centrais de Capa / Headshot -->
+            <div class="combat-alerts">
+                <div id="capudo-alert" class="capudo-alert">🔥 CAPUDO! 🔥</div>
+            </div>
+
+            <!-- Dicas de Teclas -->
+            <div class="control-hints">
+                WASD: Mover | MOUSE: Mirar/Atirar | R: Recarregar | E: Usar Kit | G: Parede de Gelo | F / ESPAÇO: Habilidade | 1-3: Trocar Arma
+            </div>
+
+            <!-- Barra Inferior: Habilidade, Vida/Colete, Armas e Inventário -->
+            <footer class="hud-bottom-bar">
+                <!-- Habilidade Ativa do Personagem -->
+                <div class="skill-container">
+                    <div class="skill-btn ready" id="skill-btn" title="Usar Habilidade Ativa (F ou ESPAÇO)">
+                        <div class="skill-icon" id="skill-icon">🎵</div>
+                        <div class="skill-key">F / ESPAÇO</div>
+                        <div class="skill-cooldown-overlay" id="skill-cooldown-overlay">0</div>
+                    </div>
+                </div>
+
+                <!-- Status do Jogador: HP, Escudo e Cogumelo (EP) -->
+                <div class="player-status-container">
+                    <!-- Itens Rápidos: Kit Médico e Parede de Gelo -->
+                    <div class="quick-items-row">
+                        <div class="quick-item-btn medkit-slot" id="medkit-slot" title="Usar Kit Médico (E)">
+                            <span>🩹 Kit (E):</span>
+                            <span class="count" id="medkit-count">x2</span>
+                        </div>
+                        <div class="quick-item-btn gloo-slot" id="gloo-slot" title="Lançar Parede de Gelo (G)">
+                            <span>🛡️ Gelo (G):</span>
+                            <span class="count" id="gloo-count">x2</span>
+                        </div>
+                    </div>
+
+                    <!-- Escudo / Colete -->
+                    <div class="status-bar-wrapper">
+                        <div class="bar-label">
+                            <span>COLETE (ARMOR)</span>
+                            <span id="armor-text">100 / 100</span>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill shield" id="armor-bar" style="width: 100%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Vida (HP) -->
+                    <div class="status-bar-wrapper">
+                        <div class="bar-label">
+                            <span>VIDA (HP)</span>
+                            <span id="hp-text">200 / 200</span>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill hp" id="hp-bar" style="width: 100%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Cogumelo (EP) -->
+                    <div class="status-bar-wrapper">
+                        <div class="bar-label">
+                            <span>COGUMELO (EP)</span>
+                            <span id="ep-text">150 / 200</span>
+                        </div>
+                        <div class="bar-track">
+                            <div class="bar-fill ep" id="ep-bar" style="width: 75%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Arsenal de Armas e Munição -->
+                <div class="weapon-arsenal">
+                    <div class="weapon-slot active" id="weapon-slot-1" data-slot="0">
+                        <div class="slot-header">
+                            <span>[1] PRIMÁRIA</span>
+                        </div>
+                        <div class="weapon-name" id="weapon-1-name">AK47</div>
+                        <div class="weapon-ammo" id="weapon-1-ammo">30/90</div>
+                    </div>
+
+                    <div class="weapon-slot" id="weapon-slot-2" data-slot="1">
+                        <div class="slot-header">
+                            <span>[2] SECUNDÁRIA</span>
+                        </div>
+                        <div class="weapon-name" id="weapon-2-name">MP40</div>
+                        <div class="weapon-ammo" id="weapon-2-ammo">32/120</div>
+                    </div>
+
+                    <div class="weapon-slot" id="weapon-slot-3" data-slot="2">
+                        <div class="slot-header">
+                            <span>[3] PISTOLA</span>
+                        </div>
+                        <div class="weapon-name" id="weapon-3-name">DESERT EAGLE</div>
+                        <div class="weapon-ammo" id="weapon-3-ammo">7/35</div>
+                    </div>
+
+                    <button class="reload-btn" id="reload-btn" title="Recarregar Munição (R)">
+                        RECARREGAR (R)
+                    </button>
+                </div>
+            </footer>
+        </div>
+
+        <!-- Tela Inicial: Menu Principal e Seleção de Personagem -->
+        <div id="start-screen" class="screen-overlay">
+            <div class="screen-modal">
+                <div class="game-logo">
+                    <span class="logo-tag">BATTLE ROYALE 2D</span>
+                    <h1 class="logo-title">FREE FIRE</h1>
+                    <p class="logo-sub">ILHA DA SOBREVIVÊNCIA</p>
+                </div>
+
+                <!-- Seleção de Personagem -->
+                <div class="char-selection-container">
+                    <h2 class="char-title">Escolha seu Personagem</h2>
+                    <div class="char-grid">
+                        <div class="char-card selected" data-char="alok">
+                            <div class="char-avatar">🎵</div>
+                            <div class="char-name">ALOK</div>
+                            <div class="char-skill-desc">"Som na Caixa": Cria aura que cura HP e aumenta a velocidade por 5s.</div>
+                        </div>
+
+                        <div class="char-card" data-char="kelly">
+                            <div class="char-avatar">⚡</div>
+                            <div class="char-name">KELLY</div>
+                            <div class="char-skill-desc">"Velocidade Fatal": Corre 25% mais rápido e primeiro tiro tem mais dano.</div>
+                        </div>
+
+                        <div class="char-card" data-char="hayato">
+                            <div class="char-avatar">⚔️</div>
+                            <div class="char-name">HAYATO</div>
+                            <div class="char-skill-desc">"Bushido": Quanto menos vida você tiver, maior será a penetração de armadura.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seleção de Dificuldade da IA dos Bots -->
+                <div class="mode-selection-container">
+                    <h2 class="char-title">Inteligência dos Bots (Dificuldade)</h2>
+                    <div class="mode-grid">
+                        <div class="mode-card" data-difficulty="classico">
+                            <div class="mode-badge">EQUILIBRADO</div>
+                            <div class="mode-name">🛡️ Clássico</div>
+                            <div class="mode-desc">Combate padrão: bots reagem com strafe e táticas normais de sobrevivência.</div>
+                        </div>
+
+                        <div class="mode-card selected" data-difficulty="ranqueado">
+                            <div class="mode-badge apelao">🔥 MESTRE / PRO</div>
+                            <div class="mode-name">💀 Ranqueado Apelão</div>
+                            <div class="mode-desc">IA Profissional: sobem capa veloz, colocam gelo instantâneo ao tomar tiro e rusham forte!</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Guia Rápido de Controles -->
+                <div class="controls-guide">
+                    <span><b>WASD</b>: Andar e esquivar</span>
+                    <span><b>MOUSE</b>: Mirar & Botão Esquerdo atirar</span>
+                    <span><b>R</b>: Recarregar munição</span>
+                    <span><b>E</b>: Usar Kit Médico</span>
+                    <span><b>G</b>: Parede de Gelo (Gloo Wall)</span>
+                    <span><b>F / ESPAÇO</b>: Habilidade Especial</span>
+                    <span><b>1, 2, 3</b>: Trocar de Arma</span>
+                </div>
+
+                <button id="start-game-btn" class="ff-button">
+                    INICIAR PARTIDA
+                </button>
+            </div>
+        </div>
+
+        <!-- Tela de Vitória: BOOYAH! -->
+        <div id="booyah-screen" class="screen-overlay">
+            <div class="screen-modal">
+                <div class="booyah-banner">
+                    <h1 class="booyah-title">BOOYAH!</h1>
+                    <p style="font-size: 1.2rem; color: #ffd000; font-weight: 700; letter-spacing: 2px;">
+                        CAMPEÃO DA ILHA
+                    </p>
+                </div>
+
+                <div class="match-stats-grid">
+                    <div class="stat-box">
+                        <span class="stat-value" id="win-kills">0</span>
+                        <span class="stat-title">Abates (Kills)</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-value" id="win-headshots">0</span>
+                        <span class="stat-title">Capas (Headshots)</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-value" id="win-damage">0</span>
+                        <span class="stat-title">Dano Total</span>
+                    </div>
+                </div>
+
+                <p style="color: #00ffaa; font-weight: 600;">Classificação: Mestre ★★★★★</p>
+
+                <button id="restart-win-btn" class="ff-button">
+                    JOGAR NOVAMENTE
+                </button>
+            </div>
+        </div>
+
+        <!-- Tela de Derrota: Eliminado -->
+        <div id="defeat-screen" class="screen-overlay">
+            <div class="screen-modal">
+                <h1 class="defeat-title">ELIMINADO</h1>
+                <div class="defeat-rank" id="defeat-rank">POSIÇÃO: #12</div>
+
+                <div class="match-stats-grid">
+                    <div class="stat-box">
+                        <span class="stat-value" id="defeat-kills">0</span>
+                        <span class="stat-title">Abates</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-value" id="defeat-headshots">0</span>
+                        <span class="stat-title">Capas</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-value" id="defeat-damage">0</span>
+                        <span class="stat-title">Dano Total</span>
+                    </div>
+                </div>
+
+                <button id="restart-defeat-btn" class="ff-button">
+                    TENTAR NOVAMENTE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts de Lógica e Áudio -->
+    <script src="audio.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

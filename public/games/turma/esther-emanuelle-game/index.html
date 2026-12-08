@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/esther-emanuelle-game/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>BlockParkour 3D - Parkour dos Mini Bloquinhos</title>
+  <link rel="stylesheet" href="./style.css">
+  
+  <!-- Import Map do Three.js para módulos ES padrão -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Canvas 3D WebGL -->
+  <div id="canvas-container">
+    <canvas id="game-canvas"></canvas>
+  </div>
+
+  <!-- Mira para modo travado do mouse (Pointer Lock) -->
+  <div id="crosshair"></div>
+
+  <!-- Notificação Flutuante (Toast) -->
+  <div id="toast-notification"></div>
+
+  <!-- HUD Principal -->
+  <div id="hud">
+    <!-- Topo: Nível, Moedas, Checkpoints e Cronômetro -->
+    <div class="hud-top">
+      <div class="hud-pill">
+        <span class="level-tag">Parkour</span>
+        <span id="hud-level-name" class="level-badge">Fase 1: Primeiros Passos</span>
+      </div>
+
+      <div class="stats-container">
+        <div class="hud-pill stat-item coin-counter">
+          <span class="stat-icon">⭐</span>
+          <span id="hud-coins">0 / 5</span>
+        </div>
+        <div class="hud-pill stat-item checkpoint-counter">
+          <span class="stat-icon">🚩</span>
+          <span id="hud-checkpoints">1 / 2</span>
+        </div>
+        <div class="hud-pill timer-box">
+          <span id="hud-timer">00:00.00</span>
+        </div>
+      </div>
+
+      <div class="top-buttons">
+        <button id="sound-toggle-btn" class="icon-btn" title="Ativar/Desativar Som">🔊</button>
+        <button id="camera-toggle-btn" class="icon-btn" title="Alternar Câmera (3ª/1ª Pessoa)">🎥</button>
+        <button id="pause-btn" class="icon-btn" title="Pausar Jogo (ESC)">⏸️</button>
+      </div>
+    </div>
+
+    <!-- Base: Guia de Controles e Dicas -->
+    <div class="hud-bottom">
+      <div class="controls-hint">
+        <div class="key-hint"><span class="key-badge">W A S D</span> Mover</div>
+        <div class="key-hint"><span class="key-badge">ESPAÇO</span> Pular</div>
+        <div class="key-hint"><span class="key-badge">SHIFT</span> Correr</div>
+        <div class="key-hint"><span class="key-badge">C</span> Câmera: <span id="camera-mode-badge" class="camera-mode-badge">3ª Pessoa</span></div>
+        <div class="key-hint"><span class="key-badge">R</span> Respawn</div>
+        <div class="key-hint"><span class="key-badge">MOUSE</span> Olhar / Girar</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Controles Touch para Mobile / Tablet -->
+  <div id="touch-controls">
+    <div id="touch-stick-zone" class="touch-stick-zone">
+      <div id="touch-stick-thumb" class="touch-stick-thumb"></div>
+    </div>
+    <div class="touch-buttons">
+      <div id="touch-sprint-btn" class="touch-btn sprint-btn">⚡ CORRER</div>
+      <div id="touch-jump-btn" class="touch-btn">PULAR</div>
+    </div>
+  </div>
+
+  <!-- TELA INICIAL (START SCREEN) -->
+  <div id="start-screen" class="modal-overlay active">
+    <div class="modal-card">
+      <div class="game-logo">
+        <div class="logo-icon">🧱✨</div>
+        <h1>Block<span>Parkour</span> 3D</h1>
+      </div>
+      <p class="modal-subtitle">O desafio supremo de parkour com mini bloquinhos no céu!</p>
+
+      <div class="instructions-card">
+        <div class="instr-row">
+          <span class="instr-icon">⌨️</span>
+          <span><b>W, A, S, D</b> ou <b>Setas</b> para se movimentar</span>
+        </div>
+        <div class="instr-row">
+          <span class="instr-icon">🚀</span>
+          <span><b>ESPAÇO</b> para pular (segure para saltos maiores!)</span>
+        </div>
+        <div class="instr-row">
+          <span class="instr-icon">⚡</span>
+          <span><b>SHIFT</b> para correr rápido com impulso</span>
+        </div>
+        <div class="instr-row">
+          <span class="instr-icon">🖱️</span>
+          <span><b>Arraste o Mouse</b> para girar a câmera (ou clique para travar)</span>
+        </div>
+        <div class="instr-row">
+          <span class="instr-icon">🟡</span>
+          <span>Blocos amarelos são <b>Molas</b> e blocos azuis são <b>Nitro</b>!</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="start-btn" class="btn-primary">▶ COMEÇAR JOGO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE PAUSA -->
+  <div id="pause-modal" class="modal-overlay">
+    <div class="modal-card">
+      <h2 class="modal-title">Jogo <span>Pausado</span></h2>
+      <p class="modal-subtitle">Respire fundo antes do próximo salto</p>
+
+      <div class="modal-actions">
+        <button id="resume-btn" class="btn-primary">▶ CONTINUAR</button>
+        <button id="restart-btn" class="btn-secondary">↺ REINICIAR FASE</button>
+        <button id="select-level-btn" class="btn-secondary">🗺️ ESCOLHER FASE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE VITÓRIA (LEVEL COMPLETE) -->
+  <div id="victory-modal" class="modal-overlay">
+    <div class="modal-card">
+      <h2 id="victory-level-name" class="modal-title">Fase <span>Concluída!</span></h2>
+      <p class="modal-subtitle">Incrível! Você dominou o percurso dos bloquinhos!</p>
+
+      <!-- Estrelas conquistadas -->
+      <div id="victory-stars" class="stars-display">
+        <span class="star-elem filled">★</span>
+        <span class="star-elem filled">★</span>
+        <span class="star-elem filled">★</span>
+      </div>
+
+      <!-- Resumo de estatísticas -->
+      <div class="stats-summary">
+        <div class="summary-item">
+          <span class="summary-label">Seu Tempo</span>
+          <span id="victory-time" class="summary-value">00:24.12</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Tempo Alvo (3★)</span>
+          <span id="victory-par-time" class="summary-value">00:35.00</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Estrelas Coletadas</span>
+          <span id="victory-coins" class="summary-value">5/5</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-label">Quedas</span>
+          <span id="victory-falls" class="summary-value">0</span>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="next-level-btn" class="btn-primary">PRÓXIMA FASE ➔</button>
+        <button id="replay-level-btn" class="btn-secondary">↺ JOGAR NOVAMENTE</button>
+        <button id="victory-select-level-btn" class="btn-secondary">🗺️ ESCOLHER FASE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE SELEÇÃO DE FASES -->
+  <div id="level-select-modal" class="modal-overlay">
+    <div class="modal-card">
+      <h2 class="modal-title">Escolher <span>Fase</span></h2>
+      <p class="modal-subtitle">Selecione qualquer desafio da lista abaixo</p>
+
+      <div id="levels-grid-container" class="level-grid">
+        <!-- Gerado dinamicamente pelo JavaScript -->
+      </div>
+
+      <div class="modal-actions">
+        <button id="close-level-select-btn" class="btn-secondary">FECHAR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Script Principal do Jogo -->
+  <script type="module" src="./js/game.js"></script>
+</body>
+</html>

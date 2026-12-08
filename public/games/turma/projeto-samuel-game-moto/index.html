@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/projeto-samuel-game-moto/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CyberMoto 3D - Neon Highway Rush</title>
+    <meta name="description" content="Um eletrizante jogo de corrida de moto 3D em Three.js. Desvie do tráfego em alta velocidade, faça finas, ative o nitro e customize suas supermotos!">
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Three.js Import Map -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"
+        }
+    }
+    </script>
+</head>
+<body>
+    <!-- 3D WebGL Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- In-Game UI Overlay -->
+    <div id="game-hud" class="ui-overlay hidden">
+        <!-- Top Stats Bar -->
+        <header class="top-hud-bar">
+            <div class="hud-stat-box glass-panel gold-stat">
+                <span class="icon">🪙</span>
+                <div>
+                    <div class="label">Moedas</div>
+                    <div id="hud-coins" class="value">0</div>
+                </div>
+            </div>
+
+            <div id="hud-timer-container" class="hud-stat-box glass-panel" style="display: none;">
+                <span class="icon">⏱️</span>
+                <div>
+                    <div class="label">Tempo</div>
+                    <div id="hud-timer-digits" class="value">60s</div>
+                </div>
+            </div>
+
+            <div class="hud-stat-box glass-panel">
+                <div>
+                    <div class="label">Pontuação</div>
+                    <div id="hud-score" class="value">0</div>
+                </div>
+            </div>
+
+            <div class="hud-stat-box glass-panel">
+                <div>
+                    <div class="label">Distância</div>
+                    <div id="hud-distance" class="value">0m</div>
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 8px;">
+                <button id="btn-cam-switch" class="btn-cyber" style="padding: 8px 14px; font-size: 0.85rem;" title="Mudar Câmera (Tecla C)">📷 CÂM</button>
+                <button id="btn-audio-toggle" class="btn-cyber" style="padding: 8px 14px; font-size: 0.85rem;">🔊 AUDIO</button>
+            </div>
+        </header>
+
+        <!-- Near-miss / Combo Floating Toast -->
+        <div id="hud-toast" class="hud-toast-banner">🔥 CLOSE CALL! +250</div>
+
+        <!-- Cockpit Dashboard Gauge -->
+        <div class="cockpit-dashboard glass-panel">
+            <div class="gear-badge">
+                <span>MARCHA</span>
+                <strong id="hud-gear">1</strong>
+            </div>
+
+            <div class="speed-display-wrap">
+                <div id="hud-speed-digits">0</div>
+                <div class="speed-unit">KM/H</div>
+            </div>
+
+            <!-- RPM Gauge -->
+            <div class="gauge-bar-wrap">
+                <div class="gauge-label">
+                    <span>RPM x1000</span>
+                    <span style="color: #ff0055;">REDLINE 14k</span>
+                </div>
+                <div class="bar-track">
+                    <div id="hud-rpm-fill"></div>
+                </div>
+            </div>
+
+            <!-- Nitro Gauge -->
+            <div class="gauge-bar-wrap" style="margin-top: 8px;">
+                <div class="gauge-label">
+                    <span>NITRO BOOST</span>
+                    <span style="color: #00f0ff;">PRONTO (SHIFT)</span>
+                </div>
+                <div class="bar-track">
+                    <div id="hud-nitro-fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Touch Controls for Mobile Devices -->
+        <div class="mobile-controls">
+            <div class="touch-cluster">
+                <button id="btn-left" class="touch-btn">◀</button>
+                <button id="btn-right" class="touch-btn">▶</button>
+            </div>
+            <div class="touch-cluster">
+                <button id="btn-wheelie" class="touch-btn" style="border-color: #ff007f;">🚀</button>
+                <button id="btn-nitro" class="touch-btn nitro-btn">⚡</button>
+                <button id="btn-brake" class="touch-btn brake-btn">🛑</button>
+                <button id="btn-gas" class="touch-btn" style="width: 78px; height: 78px; background: rgba(0, 240, 255, 0.25);">💨</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Menu Screen -->
+    <div id="main-menu" class="menu-screen">
+        <div class="menu-title-wrap">
+            <div class="title-sub">NEO TOKYO HIGHWAY RUSH</div>
+            <h1 class="game-title">CYBER<span>MOTO</span> 3D</h1>
+        </div>
+
+        <div class="menu-buttons">
+            <button id="btn-start-game" class="btn-cyber primary">⚡ MODO TRÁFEGO</button>
+            <button id="btn-time-attack" class="btn-cyber">⏱️ TIME ATTACK</button>
+            <button id="btn-free-ride" class="btn-cyber">🛣️ PASSEIO LIVRE</button>
+            <button id="btn-open-garage" class="btn-cyber">🏍️ GARAGEM & CUSTOMIZAÇÃO</button>
+        </div>
+
+        <div class="controls-hint">
+            <span><kbd>↑</kbd> ou <kbd>W</kbd> Acelerar</span>
+            <span><kbd>↓</kbd> ou <kbd>S</kbd> Frear</span>
+            <span><kbd>←</kbd> <kbd>→</kbd> Inclinar/Curvar</span>
+            <span><kbd>SHIFT</kbd> Nitro</span>
+            <span><kbd>SPACE</kbd> Grau / Wheelie</span>
+            <span><kbd>C</kbd> Câmera</span>
+        </div>
+    </div>
+
+    <!-- Garage & Customization Modal -->
+    <div id="garage-modal" class="menu-screen hidden">
+        <div class="garage-modal-content glass-panel">
+            <div class="garage-header">
+                <div>
+                    <h2>OFICINA & GARAGEM</h2>
+                    <span class="garage-subtitle">Personalize a pintura, rodas, neon e aprimore as especificações</span>
+                </div>
+                <div class="hud-stat-box gold-stat" style="padding: 6px 16px;">
+                    <span class="icon">🪙</span>
+                    <div>
+                        <div class="label">Saldo</div>
+                        <div id="garage-coin-count" class="value">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Garage Navigation Tabs -->
+            <div class="garage-tabs">
+                <button id="tab-btn-bikes" class="garage-tab-btn active">🏍️ MOTOS</button>
+                <button id="tab-btn-custom" class="garage-tab-btn">🎨 PINTURA & ESTILO</button>
+                <button id="tab-btn-upgrades" class="garage-tab-btn">⚡ UPGRADES & TUNING</button>
+            </div>
+
+            <!-- Tab 1: Bikes List -->
+            <div id="garage-tab-bikes" class="tab-pane active">
+                <div id="garage-bikes-list" class="garage-bikes-grid">
+                    <!-- Dynamically populated by game.js -->
+                </div>
+            </div>
+
+            <!-- Tab 2: Visual Customization (Paints, Rims, Underglow) -->
+            <div id="garage-tab-custom" class="tab-pane">
+                <div class="custom-panel-grid">
+                    <div class="custom-section">
+                        <h3>🎨 Pintura da Carenagem</h3>
+                        <div id="palette-body-colors" class="palette-swatches"></div>
+                    </div>
+
+                    <div class="custom-section">
+                        <h3>🛞 Cor das Rodas & Aros</h3>
+                        <div id="palette-rim-colors" class="palette-swatches"></div>
+                    </div>
+
+                    <div class="custom-section">
+                        <h3>✨ Fita de Neon Sob a Moto (Underglow)</h3>
+                        <div id="palette-neon-colors" class="palette-swatches"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Performance Upgrades -->
+            <div id="garage-tab-upgrades" class="tab-pane">
+                <div id="upgrades-list" class="upgrades-container">
+                    <!-- Dynamically populated by game.js -->
+                </div>
+            </div>
+
+            <!-- Interactive Rotate Hint & Return -->
+            <div class="garage-footer">
+                <div class="rotate-hint">🔄 Arraste com o mouse / toque para inspecionar a moto em 360°</div>
+                <button id="btn-close-garage" class="btn-cyber">VOLTAR AO MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pause Modal -->
+    <div id="pause-modal" class="menu-screen hidden">
+        <div class="gameover-box glass-panel">
+            <h2>PAUSADO</h2>
+            <div class="reason-text">Respire fundo antes de acelerar a 300 km/h</div>
+            <div class="menu-buttons" style="width: 100%;">
+                <button id="btn-resume" class="btn-cyber primary">CONTINUAR</button>
+                <button id="btn-menu" class="btn-cyber">SAIR PARA O MENU</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="game-over-modal" class="menu-screen hidden">
+        <div class="gameover-box glass-panel">
+            <h2>FIM DE CORRIDA</h2>
+            <div id="go-reason" class="reason-text">COLISÃO FATAL!</div>
+
+            <div class="stats-summary">
+                <div class="summary-row">
+                    <span>Pontuação:</span>
+                    <strong id="go-score">0</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Distância percorrida:</span>
+                    <strong id="go-distance">0 m</strong>
+                </div>
+                <div class="summary-row">
+                    <span>Recorde:</span>
+                    <strong id="go-highscore" style="color: var(--gold);">0</strong>
+                </div>
+            </div>
+
+            <div class="menu-buttons" style="width: 100%;">
+                <button id="btn-restart" class="btn-cyber primary">JOGAR NOVAMENTE</button>
+                <button onclick="window.game.returnToMenu()" class="btn-cyber">MENU PRINCIPAL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Game Script -->
+    <script type="module" src="js/game.js"></script>
+</body>
+</html>

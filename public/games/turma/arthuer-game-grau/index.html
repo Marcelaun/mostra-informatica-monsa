@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/arthuer-game-grau/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Game de Grau 3D Brasil - Cidade e Quebrada</title>
+    <link rel="stylesheet" href="css/style.css">
+    <!-- Three.js r128 com Fallback inteligente -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        if (typeof THREE === 'undefined') {
+            document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\\/script>');
+        }
+    </script>
+</head>
+<body>
+
+    <!-- Container da Cena 3D Three.js -->
+    <div id="game-container"></div>
+
+    <!-- HUD / Interface Gráfica -->
+    <div id="hud-overlay">
+        <!-- Barra Superior -->
+        <div class="top-bar">
+            <!-- Pontuação e Combo -->
+            <div class="score-box">
+                <div class="score-label">Pontos de Grau</div>
+                <div id="score-value" class="score-number">0</div>
+                <div id="combo-value" class="combo-badge">x1 COMBO</div>
+            </div>
+
+            <!-- Botões de Ação Rápida -->
+            <div class="top-actions">
+                <button id="garage-btn" class="icon-btn" title="Garagem da Moto">
+                    <span>🏍️</span> Garagem
+                </button>
+                <button id="camera-btn" class="icon-btn" title="Trocar Câmera (C)">
+                    <span>📹</span> Câmera
+                </button>
+                <button id="time-btn" class="icon-btn" title="Trocar Horário (T)">
+                    <span>🌅</span> Clima
+                </button>
+                <button id="radio-btn" class="icon-btn" title="Rádio Mandrake (M)">
+                    <span>📻</span> Rádio
+                </button>
+                <button id="touch-toggle-btn" class="icon-btn" title="Alternar Botões Touch na Tela">
+                    <span>📱</span> Touch
+                </button>
+                <button id="mute-btn" class="icon-btn" title="Silenciar">
+                    <span>🔊</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Banner de Manobras no Centro -->
+        <div class="center-area">
+            <div id="trick-banner">NO GRAU!</div>
+        </div>
+
+        <!-- Barra Inferior: Guia de Teclado e Cockpit Digital -->
+        <div class="bottom-bar">
+            <!-- Dicas de Teclado no PC -->
+            <div class="controls-hint" id="controls-hint">
+                <div><kbd>W</kbd> / <kbd>▲</kbd> Acelerar</div>
+                <div><kbd>Espaço</kbd> Pé no Freio (Grau)</div>
+                <div><kbd>Shift</kbd> Chamar no Grau</div>
+                <div><kbd>X</kbd> Corta o Giro</div>
+                <div><kbd>E</kbd> Sem uma Mão</div>
+                <div><kbd>C</kbd> Câmera MotoVlog</div>
+                <div><kbd>R</kbd> Renascer</div>
+            </div>
+
+            <!-- Painel Cockpit da Moto -->
+            <div class="gauge-cluster" id="gauge-cluster">
+                <!-- Medidor de Grau -->
+                <div class="grau-meter" title="Equilíbrio do Grau">
+                    <div class="meter-label">ÂNGULO DO GRAU</div>
+                    <div class="meter-arc">
+                        <div id="grau-needle" class="meter-needle"></div>
+                    </div>
+                </div>
+
+                <!-- Tacômetro / RPM -->
+                <div class="tach-cluster">
+                    <div class="rpm-text">
+                        <span>RPM</span>
+                        <span id="rpm-value" class="rpm-val">1200</span>
+                    </div>
+                    <div class="rpm-bar">
+                        <div id="rpm-bar-fill" class="rpm-bar-fill"></div>
+                    </div>
+                </div>
+
+                <!-- Marcha -->
+                <div class="gear-badge">
+                    <span class="label">MARCHA</span>
+                    <span id="gear-value" class="val">1</span>
+                </div>
+
+                <!-- Velocímetro Digital KM/H -->
+                <div class="speed-gauge">
+                    <div id="speed-value" class="val">0</div>
+                    <div class="unit">KM/H</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controles Virtuais Touch para Celular / Tablet -->
+    <div class="touch-controls" id="touch-controls">
+        <!-- Esquerda: Direção e Manobra -->
+        <div class="touch-cluster">
+            <button id="btn-left" class="touch-btn" title="Virar Esquerda">
+                <span>◀</span>
+                <span class="btn-text">Esq</span>
+            </button>
+            <button id="btn-right" class="touch-btn" title="Virar Direita">
+                <span>▶</span>
+                <span class="btn-text">Dir</span>
+            </button>
+            <button id="btn-trick" class="touch-btn" title="Manobra sem uma mão">
+                <span>🖐️</span>
+                <span class="btn-text">1 Mão</span>
+            </button>
+        </div>
+
+        <!-- Direita: Acelerador, Freio Traseiro, Grau e Corte -->
+        <div class="touch-cluster">
+            <button id="btn-cut" class="touch-btn btn-cut" title="Corta o Giro">
+                <span>🔥</span>
+                <span class="btn-text">Corte</span>
+            </button>
+            <button id="btn-rear-brake" class="touch-btn btn-rear-brake" title="Freio Traseiro (Equilíbrio)">
+                <span>🛑</span>
+                <span class="btn-text">Pé Freio</span>
+            </button>
+            <button id="btn-wheelie" class="touch-btn" title="Puxar o Grau">
+                <span>⬆️</span>
+                <span class="btn-text">Grau</span>
+            </button>
+            <button id="btn-gas" class="touch-btn btn-gas" title="Acelerar">
+                <span>🚀</span>
+                <span class="btn-text">Acelerar</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal de Tombo / Crash -->
+    <div id="crash-modal">
+        <div class="crash-card">
+            <div class="crash-icon">💥</div>
+            <div class="crash-title">DEU RUIM!</div>
+            <p id="crash-text">CAPOTOU DE GRAU!</p>
+            <button id="modal-respawn-btn" class="respawn-btn">
+                VOLTAR PRA PISTA (R)
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal da Garagem (Customização) -->
+    <div id="garage-modal">
+        <div class="garage-card">
+            <div class="garage-title">GARAGEM DO GRAU</div>
+            <div class="garage-subtitle">Escolha a cor da sua motoca:</div>
+            <div class="colors-row">
+                <div class="color-pill selected" data-color="d62828" style="background: #d62828;" title="Vermelho Titan"></div>
+                <div class="color-pill" data-color="0055b3" style="background: #0055b3;" title="Azul Marinho Metálico"></div>
+                <div class="color-pill" data-color="1a1a1a" style="background: #1a1a1a;" title="Preto Black Piano"></div>
+                <div class="color-pill" data-color="06d6a0" style="background: #06d6a0;" title="Verde Racing"></div>
+                <div class="color-pill" data-color="ffd166" style="background: #ffd166;" title="Dourado Ouro"></div>
+            </div>
+            <button id="close-garage-btn" class="close-garage-btn">PRONTO</button>
+        </div>
+    </div>
+
+    <!-- Scripts do Jogo -->
+    <script>
+        // Modal da Garagem
+        const gBtn = document.getElementById('garage-btn');
+        const gModal = document.getElementById('garage-modal');
+        const cBtn = document.getElementById('close-garage-btn');
+        if (gBtn && gModal && cBtn) {
+            gBtn.addEventListener('click', () => { gModal.style.display = 'flex'; });
+            cBtn.addEventListener('click', () => { gModal.style.display = 'none'; });
+        }
+
+        // Alternar controles Touch
+        const touchBtn = document.getElementById('touch-toggle-btn');
+        const touchControls = document.getElementById('touch-controls');
+        const bottomBar = document.querySelector('.bottom-bar');
+        const controlsHint = document.getElementById('controls-hint');
+
+        // Se for dispositivo móvel, ativa touch automaticamente
+        const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        if (isTouchDevice && touchControls) {
+            touchControls.classList.add('visible');
+            if (bottomBar) bottomBar.classList.add('touch-mode');
+            if (touchBtn) touchBtn.classList.add('active');
+        }
+
+        if (touchBtn && touchControls) {
+            touchBtn.addEventListener('click', () => {
+                const isVis = touchControls.classList.toggle('visible');
+                touchBtn.classList.toggle('active', isVis);
+                if (bottomBar) bottomBar.classList.toggle('touch-mode', isVis);
+            });
+        }
+    </script>
+    <script src="js/audio.js"></script>
+    <script src="js/particles.js"></script>
+    <script src="js/bike.js"></script>
+    <script src="js/city.js"></script>
+    <script src="js/traffic.js"></script>
+    <script src="js/physics.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

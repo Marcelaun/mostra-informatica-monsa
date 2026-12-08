@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/projeto-arthuer-oliveira-santos/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Derby Champions 3D - Jogo de corrida e hipismo com saltos de obstáculos, Three.js, física procedural, inteligência artificial e sons realistas.">
+    <title>Derby Champions 3D - Corrida e Hipismo com Three.js</title>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Three.js Engine Oficial -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <!-- Canvas 3D do Jogo -->
+    <div id="game-container"></div>
+
+    <!-- Feedback Flutuante de Salto -->
+    <div id="jump-feedback" class="jump-feedback"></div>
+
+    <!-- Tela Inicial de Boas-Vindas -->
+    <div id="start-screen" class="overlay-screen">
+        <div class="menu-card">
+            <h1 class="game-title">Derby Champions 3D</h1>
+            <p class="game-subtitle">Grande Prêmio de Hipismo & Obstáculos • Three.js</p>
+
+            <div class="instructions-box">
+                <h3>Como Jogar & Controles</h3>
+                <div class="key-guide">
+                    <div class="key-item highlight">
+                        <span>🐎 SALTAR OBSTÁCULO</span>
+                        <span class="key-badge jump">ESPAÇO</span>
+                    </div>
+                    <div class="key-item">
+                        <span>Acelerar / Galopar</span>
+                        <span class="key-badge">W ou ↑</span>
+                    </div>
+                    <div class="key-item">
+                        <span>Trocar de Faixa / Direção</span>
+                        <span class="key-badge">A / D ou ← / →</span>
+                    </div>
+                    <div class="key-item">
+                        <span>Frear / Trote Leve</span>
+                        <span class="key-badge">S ou ↓</span>
+                    </div>
+                    <div class="key-item">
+                        <span>Impulso Turbo (Chicote)</span>
+                        <span class="key-badge">SHIFT ou E</span>
+                    </div>
+                    <div class="key-item">
+                        <span>Alternar Câmera</span>
+                        <span class="key-badge">TECLA C</span>
+                    </div>
+                </div>
+            </div>
+
+            <button id="start-race-btn" class="btn-primary">Iniciar Corrida com Saltos 🏇</button>
+        </div>
+    </div>
+
+    <!-- Contagem Regressiva na Tela -->
+    <div id="countdown-overlay" class="hidden">3</div>
+
+    <!-- HUD em Tempo Real -->
+    <div id="hud" class="hidden">
+        <div class="hud-top">
+            <!-- Posição da Corrida -->
+            <div class="hud-rank-card">
+                <div class="hud-rank-label">Posição</div>
+                <div id="hud-rank" class="hud-rank rank-1">1º</div>
+            </div>
+
+            <!-- Centro: Voltas e Cronômetro -->
+            <div class="hud-center-info">
+                <div class="hud-pill">
+                    <div class="hud-pill-label">Volta</div>
+                    <div id="hud-lap" class="hud-pill-value">1/2</div>
+                </div>
+                <div class="hud-pill">
+                    <div class="hud-pill-label">Tempo</div>
+                    <div id="hud-time" class="hud-pill-value">00:00.00</div>
+                </div>
+            </div>
+
+            <!-- Radar / Minimapa -->
+            <div class="hud-minimap-box">
+                <canvas id="minimap-canvas" width="140" height="90"></canvas>
+            </div>
+        </div>
+
+        <div class="hud-bottom">
+            <div class="hud-bottom-left">
+                <!-- Velocímetro -->
+                <div class="speedometer-card">
+                    <span id="hud-speed" class="speed-number">0</span>
+                    <span class="speed-unit">km/h</span>
+                </div>
+
+                <!-- Barra de Estamina / Turbo -->
+                <div class="stamina-card">
+                    <div class="stamina-header">
+                        <span>Estamina</span>
+                        <span id="hud-stamina-text">100%</span>
+                    </div>
+                    <div class="stamina-track">
+                        <div id="hud-stamina-bar" class="stamina-fill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alternar Câmera -->
+            <button id="btn-cam-switch" class="cam-btn">📷 Câmera (C)</button>
+        </div>
+    </div>
+
+    <!-- Controles Touch na Tela (Mobile / Telas Sensíveis ao Toque) -->
+    <div class="touch-controls">
+        <div class="touch-cluster">
+            <button id="btn-left" class="touch-btn" aria-label="Esquerda">◀</button>
+            <button id="btn-right" class="touch-btn" aria-label="Direita">▶</button>
+        </div>
+        <div class="touch-cluster">
+            <button id="btn-jump" class="touch-btn jump-btn" aria-label="Pular">🏇</button>
+            <button id="btn-brake" class="touch-btn" aria-label="Freio">▼</button>
+            <button id="btn-gas" class="touch-btn" aria-label="Acelerar">▲</button>
+            <button id="btn-boost" class="touch-btn boost-btn" aria-label="Turbo">⚡</button>
+        </div>
+    </div>
+
+    <!-- Tela Final de Pódio e Vitória -->
+    <div id="podium-screen" class="overlay-screen hidden">
+        <div class="menu-card">
+            <h2 id="podium-title" class="podium-title gold">🏆 GRANDE VENCEDOR! 🏆</h2>
+            <div id="podium-list" class="podium-list"></div>
+            <button id="restart-btn" class="btn-primary">Correr Novamente 🔄</button>
+        </div>
+    </div>
+
+    <!-- Scripts do Jogo em Ordem de Dependência -->
+    <script src="js/audio.js"></script>
+    <script src="js/particles.js"></script>
+    <script src="js/horse.js"></script>
+    <script src="js/track.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

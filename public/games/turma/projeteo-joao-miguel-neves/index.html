@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/projeteo-joao-miguel-neves/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Moto Xtreme 3D - Jogo de Moto</title>
+    <!-- Fontes Modernas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <div id="game-container">
+        <!-- 3D Canvas Render Area -->
+        <div id="canvas-container"></div>
+
+        <!-- HUD Superior -->
+        <header id="hud-top" class="hud-panel">
+            <div class="hud-group">
+                <span class="hud-label">DISTÂNCIA</span>
+                <span id="hud-distance" class="hud-value">0 <small>m</small></span>
+            </div>
+            <div class="hud-group score-group">
+                <span class="hud-label">PONTUAÇÃO</span>
+                <span id="hud-score" class="hud-value">0</span>
+            </div>
+            <div class="hud-group">
+                <span class="hud-label">MODO</span>
+                <span id="hud-mode-name" class="hud-value hud-accent">RODOVIA</span>
+            </div>
+            <div class="hud-buttons">
+                <button id="btn-camera" class="hud-btn" title="Mudar Câmera (Tecla C)">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                        <path d="M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm8 3a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/>
+                    </svg>
+                    <span>CAM</span>
+                </button>
+                <button id="btn-sound" class="hud-btn" title="Ligar/Desligar Som (Tecla M)">
+                    <span id="sound-icon">🔊</span>
+                </button>
+                <button id="btn-pause" class="hud-btn" title="Pausar (Tecla P)">
+                    <span>⏸</span>
+                </button>
+            </div>
+        </header>-
+
+        <!-- Notificação de Manobra / Bônus -->
+        <div id="stunt-toast" class="stunt-popup hidden">
+            <span id="stunt-title">WHEELIE!</span>
+            <span id="stunt-pts">+250 PTS</span>
+        </div>
+
+        <!-- Alerta de Colisão / Dano -->
+        <div id="crash-overlay"></div>
+
+        <!-- Efeito visual de Velocidade / Nitro -->
+        <div id="speed-lines"></div>
+
+        <!-- HUD Inferior: Velocímetro, RPM e Nitro -->
+        <footer id="hud-bottom">
+            <!-- Barra de Nitro -->
+            <div class="nitro-container">
+                <div class="nitro-header">
+                    <span>NITRO BOOST [SHIFT]</span>
+                    <span id="nitro-pct">100%</span>
+                </div>
+                <div class="nitro-bar-bg">
+                    <div id="nitro-bar-fill" class="nitro-bar-fill"></div>
+                </div>
+            </div>
+
+            <!-- Painel de Instrumentos Digital & Analógico -->
+            <div class="gauge-cluster">
+                <!-- Mostrador de Marcha -->
+                <div class="gear-display">
+                    <span class="gear-title">GEAR</span>
+                    <span id="gear-indicator">1</span>
+                </div>
+
+                <!-- Velocímetro Central -->
+                <div class="speed-gauge">
+                    <div class="speed-number-wrap">
+                        <span id="speed-indicator">0</span>
+                        <span class="speed-unit">KM/H</span>
+                    </div>
+                    <div class="rpm-bar-wrap">
+                        <div id="rpm-bar" class="rpm-bar"></div>
+                    </div>
+                </div>
+
+                <!-- Status de Moedas / Colecionáveis -->
+                <div class="coins-display">
+                    <span class="coins-icon">🪙</span>
+                    <span id="coins-count">0</span>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Controles Virtuais Touch (Mobile / Tablet) -->
+        <div id="touch-controls" class="touch-overlay">
+            <div class="touch-left">
+                <button id="touch-left-btn" class="touch-btn" aria-label="Virar Esquerda">◀</button>
+                <button id="touch-right-btn" class="touch-btn" aria-label="Virar Direita">▶</button>
+            </div>
+            <div class="touch-right">
+                <div class="touch-actions-row">
+                    <button id="touch-wheelie-btn" class="touch-btn touch-special" aria-label="Empinar">WHEELIE</button>
+                    <button id="touch-nitro-btn" class="touch-btn touch-nitro" aria-label="Nitro">NITRO</button>
+                </div>
+                <div class="touch-pedals-row">
+                    <button id="touch-brake-btn" class="touch-btn touch-brake" aria-label="Freio">FREIO</button>
+                    <button id="touch-gas-btn" class="touch-btn touch-gas" aria-label="Acelerar">ACELERA</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tela Inicial / Menu Principal -->
+        <div id="start-screen" class="menu-overlay">
+            <div class="menu-card glassmorphism">
+                <div class="brand-badge">PROJETO JOÃO MIGUEL NEVES</div>
+                <h1 class="game-title">MOTO XTREME <span>3D</span></h1>
+                <p class="game-subtitle">Pilote em alta velocidade, empine a moto, salte em rampas e desvie do tráfego!</p>
+
+                <!-- Escolha de Modo -->
+                <div class="mode-select-grid">
+                    <button class="mode-card active" data-mode="highway">
+                        <span class="mode-icon">🛣️</span>
+                        <span class="mode-name">Rodovia Expressa</span>
+                        <span class="mode-desc">Desvie do trânsito em alta velocidade e pegue moedas</span>
+                    </button>
+                    <button class="mode-card" data-mode="stunt">
+                        <span class="mode-icon">🎪</span>
+                        <span class="mode-name">Parque de Manobras</span>
+                        <span class="mode-desc">Rampas radicais, loops e saltos gigantes</span>
+                    </button>
+                    <button class="mode-card" data-mode="sunset">
+                        <span class="mode-icon">🌅</span>
+                        <span class="mode-name">Pôr do Sol Livre</span>
+                        <span class="mode-desc">Passeio relaxante em pista infinita</span>
+                    </button>
+                </div>
+
+                <!-- Escolha de Cor da Moto -->
+                <div class="color-select-wrap">
+                    <span class="color-label">COR DA SUA MOTO:</span>
+                    <div class="color-options">
+                        <button class="color-circle active" style="--c: #ff1053" data-color="#ff1053" title="Vermelho Fogo"></button>
+                        <button class="color-circle" style="--c: #00f0ff" data-color="#00f0ff" title="Ciano Neon"></button>
+                        <button class="color-circle" style="--c: #ffe600" data-color="#ffe600" title="Amarelo Corrida"></button>
+                        <button class="color-circle" style="--c: #39ff14" data-color="#39ff14" title="Verde Veneno"></button>
+                        <button class="color-circle" style="--c: #9d00ff" data-color="#9d00ff" title="Roxo Cyber"></button>
+                        <button class="color-circle" style="--c: #ffffff" data-color="#f0f0f0" title="Branco Pérola"></button>
+                    </div>
+                </div>
+
+                <!-- Teclas de Controle -->
+                <div class="instructions-panel">
+                    <h3>CONTROLES (TECLADO):</h3>
+                    <div class="keys-grid">
+                        <div class="key-item"><kbd>W</kbd> ou <kbd>▲</kbd> <span>Acelerar</span></div>
+                        <div class="key-item"><kbd>S</kbd> ou <kbd>▼</kbd> <span>Frear / Ré</span></div>
+                        <div class="key-item"><kbd>A</kbd> / <kbd>D</kbd> ou <kbd>◄</kbd> / <kbd>►</kbd> <span>Inclinar / Curvar</span></div>
+                        <div class="key-item"><kbd>ESPAÇO</kbd> <span>Empinar (Wheelie)</span></div>
+                        <div class="key-item"><kbd>SHIFT</kbd> <span>Turbo Nitro 🔥</span></div>
+                        <div class="key-item"><kbd>C</kbd> <span>Trocar Câmera</span></div>
+                    </div>
+                </div>
+
+                <button id="btn-start-game" class="btn-play-pulse">
+                    <span>LIGAR O MOTOR & ACELERAR</span>
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tela de Game Over / Reiniciar -->
+        <div id="game-over-screen" class="menu-overlay hidden">
+            <div class="menu-card glassmorphism game-over-card">
+                <h2 class="game-over-title">FIM DA CORRIDA!</h2>
+                <div class="crash-icon">💥</div>
+                <p id="game-over-reason">Você colidiu no trânsito!</p>
+
+                <div class="stats-summary-grid">
+                    <div class="stat-box">
+                        <span class="stat-label">Distância Percorrida</span>
+                        <span id="stat-final-distance" class="stat-val">0 m</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">Velocidade Máxima</span>
+                        <span id="stat-top-speed" class="stat-val">0 km/h</span>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">Moedas Coletadas</span>
+                        <span id="stat-coins" class="stat-val">0</span>
+                    </div>
+                    <div class="stat-box highlight">
+                        <span class="stat-label">Pontuação Total</span>
+                        <span id="stat-final-score" class="stat-val">0</span>
+                    </div>
+                </div>
+
+                <div class="game-over-actions">
+                    <button id="btn-restart" class="btn-play-pulse">
+                        <span>JOGAR NOVAMENTE</span>
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+                    </button>
+                    <button id="btn-menu" class="btn-secondary">
+                        <span>MENU PRINCIPAL</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tela de Pausa -->
+        <div id="pause-screen" class="menu-overlay hidden">
+            <div class="menu-card glassmorphism">
+                <h2>JOGO PAUSADO</h2>
+                <div class="pause-actions">
+                    <button id="btn-resume" class="btn-play-pulse">CONTINUAR</button>
+                    <button id="btn-pause-menu" class="btn-secondary">MENU PRINCIPAL</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts do Jogo -->
+    <script src="js/audio.js"></script>
+    <script src="js/bike.js"></script>
+    <script src="js/world.js"></script>
+    <script src="js/physics.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

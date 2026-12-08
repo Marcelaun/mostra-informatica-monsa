@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/game-enzogabriel/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Rancho do Boiadeiro 3D - Simulador de Fazenda</title>
+  <meta name="description" content="Simulador 3D de Fazenda de Gado com Three.js. Crie bois Nelore e Angus, toque a boiada com o berrante, alimente seu rebanho e prospere!">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Three.js & Controls -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+</head>
+<body>
+  <!-- Canvas 3D do Jogo -->
+  <div id="game-container"></div>
+
+  <!-- HUD Principal (Interface de Cima) -->
+  <header id="hud-top">
+    <div class="hud-brand">
+      <div class="logo-icon">🤠</div>
+      <div>
+        <h1 class="ranch-name" id="ranch-name-display">Rancho Boiadeiro</h1>
+        <div class="ranch-subtitle"><span id="hud-time-emoji">☀️</span> <span id="hud-time-text">Dia 1 - 08:00</span> • <span id="hud-reputation">⭐⭐⭐⭐☆</span></div>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <!-- Dinheiro -->
+      <div class="stat-pill money-pill">
+        <span class="pill-icon">💵</span>
+        <div class="pill-content">
+          <span class="pill-label">Caixa</span>
+          <span class="pill-value" id="hud-money">R$ 15.000</span>
+        </div>
+      </div>
+
+      <!-- Total de Cabeças de Gado -->
+      <div class="stat-pill cattle-pill">
+        <span class="pill-icon">🐂</span>
+        <div class="pill-content">
+          <span class="pill-label">Rebanho</span>
+          <span class="pill-value" id="hud-cattle-count">4 Bois</span>
+        </div>
+      </div>
+
+      <!-- Leite em Estoque -->
+      <div class="stat-pill milk-pill">
+        <span class="pill-icon">🥛</span>
+        <div class="pill-content">
+          <span class="pill-label">Leite</span>
+          <span class="pill-value" id="hud-milk-count">0 L</span>
+        </div>
+      </div>
+
+      <!-- Ração / Feno -->
+      <div class="stat-pill feed-pill">
+        <span class="pill-icon">🌾</span>
+        <div class="pill-content">
+          <span class="pill-label">Ração</span>
+          <span class="pill-value" id="hud-feed-count">10 sacos</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controles Rápidos do Topo -->
+    <div class="hud-actions">
+      <button id="btn-camera-toggle" class="hud-btn" title="Alternar Câmera (Peão / Drone)">
+        <span class="btn-icon">🎥</span>
+        <span class="btn-txt">Câmera</span>
+      </button>
+      <button id="btn-sound-toggle" class="hud-btn" title="Ligar/Desligar Sons">
+        <span class="btn-icon" id="sound-icon">🔊</span>
+      </button>
+      <button id="btn-help-modal" class="hud-btn" title="Ajuda e Teclas">
+        <span class="btn-icon">❓</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Notificação Flutuante / Alertas da Fazenda -->
+  <div id="toast-container"></div>
+
+  <!-- Prompt de Interação no Centro (ex: [E] Alimentar, [F] Tirar Leite) -->
+  <div id="interaction-prompt" class="hidden">
+    <div class="prompt-key" id="prompt-key">E</div>
+    <div class="prompt-message" id="prompt-message">Alimentar Cocho de Ração</div>
+  </div>
+
+  <!-- Alvo / Mira do Peão -->
+  <div id="crosshair"></div>
+
+  <!-- Cartão de Inspeção do Boi (Aparece ao olhar/clicar num boi) -->
+  <div id="cow-card" class="cow-card hidden">
+    <button class="cow-card-close" id="btn-close-cow-card">&times;</button>
+    <div class="cow-card-header">
+      <div class="cow-avatar" id="cow-avatar">🐂</div>
+      <div class="cow-info-text">
+        <h3 id="cow-name">Nelore Campeão</h3>
+        <span class="cow-breed-badge" id="cow-breed">Raça Nelore PO</span>
+      </div>
+    </div>
+    <div class="cow-card-body">
+      <div class="cow-stat-row">
+        <span>Peso Estimado:</span>
+        <strong id="cow-weight">480 kg (16 @)</strong>
+      </div>
+      <div class="cow-progress-wrap">
+        <div class="cow-progress-label">
+          <span>Engorda / Idade</span>
+          <span id="cow-growth-val">80%</span>
+        </div>
+        <div class="cow-progress-bar">
+          <div class="cow-progress-fill growth" id="cow-growth-bar" style="width: 80%"></div>
+        </div>
+      </div>
+      <div class="cow-progress-wrap">
+        <div class="cow-progress-label">
+          <span>Saciedade (Fome)</span>
+          <span id="cow-hunger-val">90%</span>
+        </div>
+        <div class="cow-progress-bar">
+          <div class="cow-progress-fill hunger" id="cow-hunger-bar" style="width: 90%"></div>
+        </div>
+      </div>
+      <div class="cow-progress-wrap">
+        <div class="cow-progress-label">
+          <span>Hidratação (Água)</span>
+          <span id="cow-thirst-val">85%</span>
+        </div>
+        <div class="cow-progress-bar">
+          <div class="cow-progress-fill thirst" id="cow-thirst-bar" style="width: 85%"></div>
+        </div>
+      </div>
+      <div class="cow-card-price">
+        <span>Valor de Venda Atual:</span>
+        <strong id="cow-price-val">R$ 5.200</strong>
+      </div>
+      <div class="cow-card-actions">
+        <button id="btn-pet-cow" class="action-btn-small">💖 Acariciar</button>
+        <button id="btn-feed-cow" class="action-btn-small">🌾 Dar Ração</button>
+        <button id="btn-milk-cow" class="action-btn-small hidden">🥛 Tirar Leite</button>
+        <button id="btn-lead-cow" class="action-btn-small highlight">🪢 Laçar / Conduzir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra de Ações Rápidas Inferior (Botões do Peão) -->
+  <footer id="hud-bottom">
+    <div class="action-bar">
+      <!-- Tocar Berrante -->
+      <button id="btn-action-berrante" class="big-action-btn primary" title="Chama todo o rebanho para perto de você [H]">
+        <div class="action-btn-inner">
+          <span class="btn-emoji">📯</span>
+          <div class="action-btn-text">
+            <strong>Berrante</strong>
+            <small>Chamar Gado (H)</small>
+          </div>
+        </div>
+      </button>
+
+      <!-- Abastecer Cocho -->
+      <button id="btn-action-fill-trough" class="big-action-btn secondary" title="Espalha ração nos cochos [E]">
+        <div class="action-btn-inner">
+          <span class="btn-emoji">🌾</span>
+          <div class="action-btn-text">
+            <strong>Tratar Cocho</strong>
+            <small>Abastecer (E)</small>
+          </div>
+        </div>
+      </button>
+
+      <!-- Montar a Cavalo -->
+      <button id="btn-action-horse" class="big-action-btn horse" title="Montar no Cavalo Crioulo para galopar rápido [R]">
+        <div class="action-btn-inner">
+          <span class="btn-emoji">🐎</span>
+          <div class="action-btn-text">
+            <strong id="btn-horse-text">Montar Cavalo</strong>
+            <small>Galopar (R)</small>
+          </div>
+        </div>
+      </button>
+
+      <!-- Abrir Loja da Agropecuária -->
+      <button id="btn-action-shop" class="big-action-btn shop" title="Comprar bezerros, sal mineral e benfeitorias [B]">
+        <div class="action-btn-inner">
+          <span class="btn-emoji">🏪</span>
+          <div class="action-btn-text">
+            <strong>Casa do Colono</strong>
+            <small>Mercado & Gado (B)</small>
+          </div>
+        </div>
+      </button>
+
+      <!-- Caminhão Boiadeiro / Venda -->
+      <button id="btn-action-truck" class="big-action-btn sell" title="Vender gado pronto no caminhão [V]">
+        <div class="action-btn-inner">
+          <span class="btn-emoji">🚛</span>
+          <div class="action-btn-text">
+            <strong>Embarcador</strong>
+            <small>Vender Gado (V)</small>
+          </div>
+        </div>
+      </button>
+    </div>
+
+    <!-- Painel de Missões e Metas -->
+    <div id="quest-pill" class="quest-pill">
+      <span class="quest-icon">🎯</span>
+      <div class="quest-content">
+        <span class="quest-title" id="quest-title">Missão: Alimente o rebanho</span>
+        <span class="quest-desc" id="quest-desc">Encha o cocho com ração para engordar os bois (0/2)</span>
+      </div>
+      <span class="quest-reward" id="quest-reward">+R$ 800</span>
+    </div>
+  </footer>
+
+  <!-- Controles Virtuais para Celular / Telas de Toque -->
+  <div id="mobile-controls" class="mobile-only">
+    <div id="joystick-zone">
+      <div id="joystick-knob"></div>
+    </div>
+    <div class="mobile-buttons">
+      <button id="m-btn-berrante" class="m-circle-btn">📯</button>
+      <button id="m-btn-interact" class="m-circle-btn">✋</button>
+      <button id="m-btn-jump" class="m-circle-btn">⬆️</button>
+    </div>
+  </div>
+
+  <!-- Modal: Casa do Colono / Loja da Fazenda -->
+  <div id="modal-shop" class="modal-overlay hidden">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-title-icon">🏪</span>
+          <div>
+            <h2>Agropecuária & Leilão de Gado</h2>
+            <p>Compre novos animais, suplementos e melhorias para seu rancho</p>
+          </div>
+        </div>
+        <button class="modal-close" id="btn-close-shop">&times;</button>
+      </div>
+
+      <!-- Abas da Loja -->
+      <div class="modal-tabs">
+        <button class="shop-tab active" data-tab="animals">🐂 Animais & Bezerros</button>
+        <button class="shop-tab" data-tab="feed">🌾 Ração & Sal Mineral</button>
+        <button class="shop-tab" data-tab="upgrades">🚜 Infraestrutura & Trator</button>
+      </div>
+
+      <!-- Conteúdo da Loja -->
+      <div class="modal-body">
+        <!-- Aba: Animais -->
+        <div class="shop-tab-pane active" id="tab-animals">
+          <div class="shop-grid">
+            <!-- Bezerro Nelore -->
+            <div class="shop-card">
+              <div class="shop-card-badge">Cresce Rápido</div>
+              <div class="shop-card-icon">🐂</div>
+              <h4>Bezerro Nelore Branco</h4>
+              <p>Ideal para engorda e corte. Robusto e resistente ao calor.</p>
+              <div class="shop-card-meta">
+                <span>Peso Inicial: 180kg</span>
+                <span class="price">R$ 2.800</span>
+              </div>
+              <button class="buy-btn" data-buy="calf_nelore">Comprar Bezerro</button>
+            </div>
+
+            <!-- Boi Angus -->
+            <div class="shop-card">
+              <div class="shop-card-badge premium">Carne Premium</div>
+              <div class="shop-card-icon">🐃</div>
+              <h4>Garrote Black Angus</h4>
+              <p>Carne nobre com alto marmoreio. Maior valor por arroba.</p>
+              <div class="shop-card-meta">
+                <span>Peso Inicial: 260kg</span>
+                <span class="price">R$ 4.200</span>
+              </div>
+              <button class="buy-btn" data-buy="steer_angus">Comprar Angus</button>
+            </div>
+
+            <!-- Vaca Leiteira Holandesa / Gir -->
+            <div class="shop-card">
+              <div class="shop-card-badge dairy">Produção Leiteira</div>
+              <div class="shop-card-icon">🐄</div>
+              <h4>Vaca Girolando Leiteira</h4>
+              <p>Produz leite fresco diariamente. Gera renda constante todo dia.</p>
+              <div class="shop-card-meta">
+                <span>Produz: 20L/dia</span>
+                <span class="price">R$ 3.500</span>
+              </div>
+              <button class="buy-btn" data-buy="cow_dairy">Comprar Vaca</button>
+            </div>
+
+            <!-- Grande Touro Reprodutor -->
+            <div class="shop-card">
+              <div class="shop-card-badge legendary">Campeão PO</div>
+              <div class="shop-card-icon">👑</div>
+              <h4>Touro Nelore Reprodutor</h4>
+              <p>Touro de elite com cupim avantajado. Atrai visitantes e aumenta o valor do rebanho!</p>
+              <div class="shop-card-meta">
+                <span>Peso Inicial: 750kg</span>
+                <span class="price">R$ 9.500</span>
+              </div>
+              <button class="buy-btn" data-buy="bull_champion">Comprar Touro</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aba: Ração -->
+        <div class="shop-tab-pane" id="tab-feed">
+          <div class="shop-grid">
+            <div class="shop-card">
+              <div class="shop-card-icon">🌾</div>
+              <h4>Fardo de Feno / Silagem (x5)</h4>
+              <p>Alimento volumoso para manter a saciedade e a saúde da boiada.</p>
+              <div class="shop-card-meta">
+                <span>5 Sacos</span>
+                <span class="price">R$ 350</span>
+              </div>
+              <button class="buy-btn" data-buy="feed_5">Comprar Feno</button>
+            </div>
+
+            <div class="shop-card">
+              <div class="shop-card-icon">🧂</div>
+              <h4>Sal Mineral com Ureia (x10)</h4>
+              <p>Acelera a engorda do gado em 1.5x e melhora a imunidade.</p>
+              <div class="shop-card-meta">
+                <span>10 Sacos</span>
+                <span class="price">R$ 800</span>
+              </div>
+              <button class="buy-btn" data-buy="feed_10">Comprar Sal</button>
+            </div>
+
+            <div class="shop-card">
+              <div class="shop-card-icon">🌽</div>
+              <h4>Ração Concentrada Super Grão (x25)</h4>
+              <p>Ração balanceada para engorda ultra rápida de confinamento!</p>
+              <div class="shop-card-meta">
+                <span>25 Sacos</span>
+                <span class="price">R$ 1.800</span>
+              </div>
+              <button class="buy-btn" data-buy="feed_25">Comprar Ração</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Aba: Benfeitorias -->
+        <div class="shop-tab-pane" id="tab-upgrades">
+          <div class="shop-grid">
+            <div class="shop-card" id="card-upgrade-windmill">
+              <div class="shop-card-icon">💨</div>
+              <h4>Moinho de Vento Turbinado</h4>
+              <p>Mantém os bebedouros de água dos animais sempre cheios automaticamente.</p>
+              <div class="shop-card-meta">
+                <span>Status: <span id="upgrade-windmill-status">Disponível</span></span>
+                <span class="price">R$ 3.000</span>
+              </div>
+              <button class="buy-btn" data-buy="upgrade_windmill" id="btn-buy-windmill">Instalar Moinho</button>
+            </div>
+
+            <div class="shop-card" id="card-upgrade-troughs">
+              <div class="shop-card-icon">🪵</div>
+              <h4>Cochos Cobertos Grandes</h4>
+              <p>Aumenta a capacidade de ração e protege o alimento da chuva.</p>
+              <div class="shop-card-meta">
+                <span>Status: <span id="upgrade-troughs-status">Disponível</span></span>
+                <span class="price">R$ 2.200</span>
+              </div>
+              <button class="buy-btn" data-buy="upgrade_troughs" id="btn-buy-troughs">Ampliar Cochos</button>
+            </div>
+
+            <div class="shop-card" id="card-upgrade-tractor">
+              <div class="shop-card-icon">🚜</div>
+              <h4>Trator Agrícola Fazendeiro</h4>
+              <p>Trator clássico que agiliza o transporte de insumos e decora seu rancho!</p>
+              <div class="shop-card-meta">
+                <span>Status: <span id="upgrade-tractor-status">Disponível</span></span>
+                <span class="price">R$ 7.500</span>
+              </div>
+              <button class="buy-btn" data-buy="upgrade_tractor" id="btn-buy-tractor">Comprar Trator</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Caminhão Boiadeiro / Embarque de Vendas -->
+  <div id="modal-truck" class="modal-overlay hidden">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-title-icon">🚛</span>
+          <div>
+            <h2>Embarque de Gado & Venda de Leite</h2>
+            <p>Venda seus animais prontos para o frigorífico ou escoe sua produção de leite!</p>
+          </div>
+        </div>
+        <button class="modal-close" id="btn-close-truck">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="market-rates">
+          <div class="rate-card">
+            <span>Cotação da Arroba do Boi:</span>
+            <strong class="rate-val">R$ 310,00 / @</strong>
+          </div>
+          <div class="rate-card">
+            <span>Preço do Litro de Leite:</span>
+            <strong class="rate-val">R$ 4,50 / L</strong>
+          </div>
+        </div>
+
+        <!-- Seção de Venda de Leite -->
+        <div class="sell-section">
+          <div class="sell-section-head">
+            <h3>🥛 Venda de Leite Fresco</h3>
+            <span id="truck-milk-stock">Disponível: 0 Litros</span>
+          </div>
+          <p>O laticínio recolhe todo o leite armazenado no tanque de resfriamento.</p>
+          <button id="btn-sell-milk" class="sell-action-btn">Vender Todo o Leite (<span id="truck-milk-payout">R$ 0</span>)</button>
+        </div>
+
+        <!-- Seção de Venda de Gado -->
+        <div class="sell-section">
+          <div class="sell-section-head">
+            <h3>🐂 Lista de Gado no Rancho</h3>
+            <span>Selecione os animais para embarcar no caminhão:</span>
+          </div>
+          <div id="truck-cows-list" class="truck-cows-grid">
+            <!-- Gerado via JavaScript -->
+          </div>
+          <div class="truck-footer">
+            <div class="truck-total-text">
+              <span>Total a Receber pelo Lote:</span>
+              <strong id="truck-total-payout">R$ 0</strong>
+            </div>
+            <button id="btn-confirm-truck-sale" class="sell-action-btn confirm" disabled>Embarcar e Receber Pagamento</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Ajuda e Como Jogar -->
+  <div id="modal-help" class="modal-overlay hidden">
+    <div class="modal-window help-window">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-title-icon">🤠</span>
+          <div>
+            <h2>Como Jogar o Rancho Boiadeiro 3D</h2>
+            <p>Guia do peão e comandos da fazenda</p>
+          </div>
+        </div>
+        <button class="modal-close" id="btn-close-help">&times;</button>
+      </div>
+
+      <div class="modal-body help-body">
+        <div class="help-section">
+          <h3>🎮 Controles do Teclado & Mouse</h3>
+          <ul class="help-keys-list">
+            <li><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> ou <kbd>Setas</kbd> <span>Mover o peão pela fazenda</span></li>
+            <li><kbd>Shift</kbd> <span>Correr mais rápido</span></li>
+            <li><kbd>R</kbd> ou Botão 🐎 <span><strong>Montar a Cavalo</strong> (Galopar em alta velocidade pelo pasto!)</span></li>
+            <li><kbd>Espaço</kbd> <span>Pular com o peão / Laçar</span></li>
+            <li><kbd>H</kbd> ou Botão 📯 <span><strong>Tocar o Berrante</strong> (Chama toda a boiada!)</span></li>
+            <li><kbd>E</kbd> ou Clique <span>Interagir (Abastecer cocho, acariciar boi)</span></li>
+            <li><kbd>F</kbd> <span>Tirar leite das vacas leiteiras</span></li>
+            <li><kbd>B</kbd> <span>Abrir a Casa do Colono (Loja)</span></li>
+            <li><kbd>V</kbd> <span>Ir até o Caminhão Boiadeiro (Vender gado)</span></li>
+            <li><kbd>C</kbd> <span>Alternar entre câmera em 3ª Pessoa e Modo Drone/Aéreo</span></li>
+            <li><kbd>Botão Direito / Arrastar</kbd> <span>Girar visão da câmera</span></li>
+          </ul>
+        </div>
+
+        <div class="help-section">
+          <h3>🌱 Ciclo da Fazenda & Dicas</h3>
+          <div class="tips-grid">
+            <div class="tip-card">
+              <span class="tip-icon">📯</span>
+              <h4>Use o Berrante</h4>
+              <p>O som do berrante atrai todos os bois para perto de você e do curral.</p>
+            </div>
+            <div class="tip-card">
+              <span class="tip-icon">🌾</span>
+              <h4>Alimente o Cocho</h4>
+              <p>Bois bem alimentados ganham peso mais rápido e atingem mais arrobas para venda nobre.</p>
+            </div>
+            <div class="tip-card">
+              <span class="tip-icon">💧</span>
+              <h4>Água Fresca</h4>
+              <p>Gado hidratado fica mais saudável. Instale o moinho de vento para automatizar!</p>
+            </div>
+            <div class="tip-card">
+              <span class="tip-icon">🚛</span>
+              <h4>Venda na Hora Certa</h4>
+              <p>Espere os bezerros atingirem peso adulto (mais de 450kg) para lucrar o dobro no caminhão!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts do Jogo -->
+  <script src="src/audio.js"></script>
+  <script src="src/models.js"></script>
+  <script src="src/farm.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>

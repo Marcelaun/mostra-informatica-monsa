@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ascensão Mística: O Despertar Humano - 3D Action RPG</title>
+    <meta name="description" content="Um RPG 3D de ação com Three.js onde você começa como um humano com poder fraco e evolui até desbloquear poderes divinos devastadores!">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚔️</text></svg>">
+</head>
+<body>
+    <!-- 3D WebGL Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- Center Reticle / Crosshair -->
+    <div id="crosshair">
+        <div class="dot"></div>
+    </div>
+
+    <!-- Screen Flash (Red when hurt, Green when healing in sanctuary) -->
+    <div id="screen-flash"></div>
+
+    <!-- Main UI HUD Overlay -->
+    <div id="ui-container">
+        <!-- Top Left: Player Status & Evolution Rank -->
+        <div class="hud-top-left">
+            <div class="player-identity">
+                <div class="player-title">
+                    ENZO <span id="player-rank-title">Humano Aspirante</span>
+                </div>
+                <div class="player-level-badge" id="player-level-badge">NÍV 1</div>
+            </div>
+
+            <!-- Realm / Dimension Indicator -->
+            <div class="realm-badge" id="realm-indicator">
+                <span class="realm-icon" id="realm-icon">🌿</span>
+                <span class="realm-name" id="realm-name">Vale Místico</span>
+            </div>
+
+            <div class="stat-bar-group">
+                <!-- Health (HP) -->
+                <div class="bar-wrapper">
+                    <span class="bar-label hp">HP</span>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill hp" id="hp-fill" style="width: 100%;"></div>
+                    </div>
+                    <span class="bar-values" id="hp-text">100 / 100</span>
+                </div>
+
+                <!-- Mana (MP) -->
+                <div class="bar-wrapper">
+                    <span class="bar-label mp">MP</span>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill mp" id="mp-fill" style="width: 100%;"></div>
+                    </div>
+                    <span class="bar-values" id="mp-text">60 / 60</span>
+                </div>
+
+                <!-- Experience (XP) -->
+                <div class="bar-wrapper">
+                    <span class="bar-label xp">XP</span>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill xp" id="xp-fill" style="width: 0%;"></div>
+                    </div>
+                    <span class="bar-values" id="xp-text">0 / 100</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Center: Boss Health Bar -->
+        <div id="boss-hud">
+            <div class="boss-title-row">
+                <span class="boss-name" id="boss-name-text">⚠️ CHEFE: GOLEM TITÂNICO ANCESTRAL</span>
+            </div>
+            <div class="boss-bar-bg">
+                <div class="boss-bar-fill" id="boss-fill" style="width: 100%;"></div>
+            </div>
+        </div>
+
+        <!-- Top Right: Quick Audio / Pause & Quest Log & Minimap -->
+        <div class="hud-quick-buttons">
+            <button class="hud-btn" id="btn-camera-mode" title="Alternar Câmera Livre (Tecla C)">🎥 Câmera [C]</button>
+            <button class="hud-btn" id="btn-inventory" title="Abrir Arsenal & Equipamentos (Tecla I ou TAB)">🎒 Arsenal [I]</button>
+            <button class="hud-btn" id="btn-skills" title="Árvore de Talentos Passivos (Tecla K)">🌳 Talentos [K]</button>
+            <button class="hud-btn" id="btn-top-grimorio" title="Abrir Grimório de Magias e Trocar Slots (Tecla G)">✨ Grimório [G]</button>
+            <button class="hud-btn" id="audio-toggle-btn" title="Ligar/Desligar Música e Efeitos">🔊</button>
+        </div>
+
+        <!-- Free Camera Banner -->
+        <div id="freecam-banner">
+            <div class="cam-dot"></div>
+            <span>🎥 CÂMERA LIVRE ATIVADA — [WASD = Voar | Espaço = Subir | Shift/Q = Descer | C = Voltar]</span>
+        </div>
+
+        <div class="hud-top-right">
+            <!-- Minimap -->
+            <div class="minimap-wrapper" title="Minimapa: Verde = Santuário de Cura | Vermelho = Inimigos">
+                <canvas id="minimap-canvas" width="140" height="140"></canvas>
+                <div class="minimap-center-marker"></div>
+            </div>
+
+            <!-- Quest Tracker -->
+            <div class="quest-card">
+                <div class="quest-header">
+                    <span class="quest-tag">MISSÃO ATIVA</span>
+                    <span class="quest-reward" id="quest-reward">🎁 Bola de Fogo</span>
+                </div>
+                <div class="quest-title" id="quest-title">1. O Despertar da Centelha</div>
+                <div class="quest-desc" id="quest-desc">
+                    Derrote 3 Gosmas Sombrias na clareira para canalizar energia e despertar seu fogo interior.
+                </div>
+                <div class="quest-progress-box">
+                    <span>Progresso:</span>
+                    <span class="quest-count" id="quest-count">0 / 3</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Portal Interaction Prompt -->
+        <div id="portal-prompt" class="portal-prompt">
+            <div class="portal-prompt-vortex">🌀</div>
+            <div class="portal-prompt-content">
+                <div class="portal-prompt-title" id="portal-prompt-dest">Portal para o Deserto Escaldante</div>
+                <div class="portal-prompt-hint">Pressione <kbd>[E]</kbd> ou Entre para Viajar</div>
+            </div>
+        </div>
+
+        <!-- Level Up & Quest Achievement Banner -->
+        <div id="announcement-banner">
+            <div class="announce-title" id="announce-title">SUBIU DE NÍVEL!</div>
+            <div class="announce-subtitle" id="announce-subtitle">Sua energia mágica está despertando!</div>
+            <div class="announce-power-unlocked" id="announce-power">NOVO PODER: BOLA DE FOGO</div>
+        </div>
+
+        <!-- Bottom Left: Story / Dialogue Box -->
+        <div id="dialogue-box">
+            <div class="dialogue-speaker" id="dialogue-speaker">Mestre Ancião</div>
+            <div class="dialogue-text" id="dialogue-text">
+                Você acorda como um humano fraco com apenas uma faísca mágica. Derrote as Gosmas Sombrias para iniciar sua ascensão!
+            </div>
+        </div>
+
+        <!-- Bottom Center: Spell Action Bar & Mini Menu -->
+        <div class="hud-bottom-center">
+            <!-- Mini Menu / Gaveta de Grimório de Habilidades (Drag & Drop + Upar) -->
+            <div id="skills-mini-menu" class="skills-mini-menu">
+                <div class="mini-menu-header">
+                    <div class="mini-menu-title-box">
+                        <span class="mini-menu-icon">✨</span>
+                        <div>
+                            <div class="mini-menu-title">GRIMÓRIO DE HABILIDADES</div>
+                            <div class="mini-menu-subtitle">Upe com seus SP e arraste as magias para os slots [1] a [5]</div>
+                        </div>
+                    </div>
+                    <div class="mini-menu-actions">
+                        <div class="mini-sp-badge">
+                            <span>Pontos de Habilidade:</span>
+                            <b id="mini-sp-val">1</b> <small>SP</small>
+                        </div>
+                        <button class="mini-menu-close-btn" id="btn-close-mini-menu" title="Fechar Grimório (Tecla G)">✕ Fechar [G]</button>
+                    </div>
+                </div>
+                <div class="skills-mini-grid" id="skills-mini-grid">
+                    <!-- Renderizado dinamicamente por Game.renderSkillsMiniMenu() -->
+                </div>
+            </div>
+
+            <!-- Botão expansor do Grimório -->
+            <button id="btn-toggle-skills-drawer" class="skills-drawer-toggle" title="Abrir Grimório de Magias para Upar e Arrastar aos Slots (Tecla G)">
+                <span>📖 GRIMÓRIO & TROCAR SKILLS <span class="key-badge">G</span></span>
+            </button>
+
+            <!-- Barra de Ações (Arma + Slots Numéricos 1 a 5) -->
+            <div class="spell-hotbar">
+                <!-- Slot de Arma Ativa (Espadas / Armas Brancas) -->
+                <div class="weapon-slot-card" id="slot-weapon" title="Arma Branca Equipada: Clique Esq para atacar com a espada | Use [Q / E] para alternar arma">
+                    <span class="weapon-key-badge">GOLPE [L-Click]</span>
+                    <span class="spell-icon" id="weapon-slot-icon">🗡️</span>
+                    <span class="weapon-name-badge" id="weapon-slot-name">Espada de Ferro</span>
+                </div>
+
+                <!-- Slot 1 -->
+                <div class="spell-slot" id="hotbar-slot-0" data-slot="0" title="Slot 1: Pressione [1 ou Num 1] para disparar | Arraste uma magia aqui">
+                    <span class="spell-key">1</span>
+                    <span class="spell-level-tag" id="slot-level-0">Nv.1</span>
+                    <span class="spell-icon" id="slot-icon-0">⚡</span>
+                    <span class="spell-name-tag" id="slot-name-0">Centelha</span>
+                    <span class="spell-mana" id="slot-mana-0">0 MP</span>
+                    <div class="spell-cooldown-overlay" id="slot-cd-0">0.0</div>
+                </div>
+
+                <!-- Slot 2 -->
+                <div class="spell-slot" id="hotbar-slot-1" data-slot="1" title="Slot 2: Pressione [2 ou Num 2] para disparar | Arraste uma magia aqui">
+                    <span class="spell-key">2</span>
+                    <span class="spell-level-tag" id="slot-level-1">Nv.1</span>
+                    <span class="spell-icon" id="slot-icon-1">🔥</span>
+                    <span class="spell-name-tag" id="slot-name-1">Bola de Fogo</span>
+                    <span class="spell-mana" id="slot-mana-1">15 MP</span>
+                    <div class="spell-cooldown-overlay" id="slot-cd-1">0.0</div>
+                </div>
+
+                <!-- Slot 3 -->
+                <div class="spell-slot" id="hotbar-slot-2" data-slot="2" title="Slot 3: Pressione [3 ou Num 3] para disparar | Arraste uma magia aqui">
+                    <span class="spell-key">3</span>
+                    <span class="spell-level-tag" id="slot-level-2">Nv.1</span>
+                    <span class="spell-icon" id="slot-icon-2">🛡️</span>
+                    <span class="spell-name-tag" id="slot-name-2">Escudo</span>
+                    <span class="spell-mana" id="slot-mana-2">30 MP</span>
+                    <div class="spell-cooldown-overlay" id="slot-cd-2">0.0</div>
+                </div>
+
+                <!-- Slot 4 -->
+                <div class="spell-slot" id="hotbar-slot-3" data-slot="3" title="Slot 4: Pressione [4 ou Num 4] para disparar | Arraste uma magia aqui">
+                    <span class="spell-key">4</span>
+                    <span class="spell-level-tag" id="slot-level-3">Nv.1</span>
+                    <span class="spell-icon" id="slot-icon-3">🌩️</span>
+                    <span class="spell-name-tag" id="slot-name-3">Raios</span>
+                    <span class="spell-mana" id="slot-mana-3">35 MP</span>
+                    <div class="spell-cooldown-overlay" id="slot-cd-3">0.0</div>
+                </div>
+
+                <!-- Slot 5 -->
+                <div class="spell-slot" id="hotbar-slot-4" data-slot="4" title="Slot 5: Pressione [5 ou Num 5] para disparar | Arraste uma magia aqui">
+                    <span class="spell-key">5</span>
+                    <span class="spell-level-tag" id="slot-level-4">Nv.1</span>
+                    <span class="spell-icon" id="slot-icon-4">☄️</span>
+                    <span class="spell-name-tag" id="slot-name-4">Meteoro</span>
+                    <span class="spell-mana" id="slot-mana-4">65 MP</span>
+                    <div class="spell-cooldown-overlay" id="slot-cd-4">0.0</div>
+                </div>
+            </div>
+
+            <!-- Controls Helper Hint -->
+            <div class="dash-indicator">
+                <span>Mover: <span class="key-badge">W A S D</span></span>
+                <span>Golpe Espada: <span class="key-badge">Clique Esq</span></span>
+                <span>Soltar Poder: <span class="key-badge">Clique Dir</span></span>
+                <span>Ativar Poderes: <span class="key-badge">1 - 5 / NumPad</span></span>
+                <span>Grimório: <span class="key-badge">G</span></span>
+                <span>Entrar Portal: <span class="key-badge">E</span></span>
+                <span>Trocar Arma: <span class="key-badge">Q</span></span>
+                <span>Arsenal: <span class="key-badge">I</span></span>
+                <span>Esquiva: <span class="key-badge">Espaço</span></span>
+            </div>
+                <span>Talentos: <span class="key-badge">K</span></span>
+                <span>Esquiva: <span class="key-badge">ESPAÇO</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Inventory & Equipment Modal -->
+    <div class="modal-overlay" id="inventory-modal">
+        <div class="inventory-window">
+            <div class="inventory-header">
+                <h2 class="inventory-title">🎒 ARSENAL & EQUIPAMENTOS</h2>
+                <button class="close-modal-btn" id="btn-close-inventory">✕</button>
+            </div>
+            <div class="inventory-columns">
+                <!-- Armas e Espadas -->
+                <div>
+                    <h3 class="inventory-col-title">🗡️ ARMAS & LÂMINAS</h3>
+                    <div class="item-list" id="weapon-inventory-list"></div>
+                </div>
+                <!-- Armaduras e Trajes -->
+                <div>
+                    <h3 class="inventory-col-title">🛡️ ARMADURAS & TRAJES</h3>
+                    <div class="item-list" id="armor-inventory-list"></div>
+                </div>
+            </div>
+            <!-- Status Gerais do Personagem -->
+            <div class="character-stats-summary" id="stats-summary">
+                <div class="stat-pill">
+                    <span class="stat-pill-label">Dano da Arma</span>
+                    <span class="stat-pill-value atk" id="stat-val-atk">32</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-pill-label">Defesa / Redução</span>
+                    <span class="stat-pill-value def" id="stat-val-def">0%</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-pill-label">Vida Máxima</span>
+                    <span class="stat-pill-value hp" id="stat-val-hp">100</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-pill-label">Mana Máxima</span>
+                    <span class="stat-pill-value mp" id="stat-val-mp" style="color: #60a5fa;">60</span>
+                </div>
+                <div class="stat-pill">
+                    <span class="stat-pill-label">Velocidade</span>
+                    <span class="stat-pill-value spd" id="stat-val-spd">10.5</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Skill Tree Modal (Árvore de Habilidades) -->
+    <div class="modal-overlay" id="skills-modal">
+        <div class="skills-window">
+            <div class="skills-header">
+                <div class="skills-header-left">
+                    <h2 class="skills-title">🌳 ÁRVORE DE HABILIDADES & TALENTOS</h2>
+                    <div class="skill-points-badge" id="skill-points-badge">
+                        ⭐ <span id="skill-points-counter">1</span> PONTOS DISPONÍVEIS
+                    </div>
+                </div>
+                <div class="skills-header-right">
+                    <button class="btn-reset-skills" id="btn-reset-skills" title="Redistribuir todos os pontos gastos e redefinir talentos">↺ Redefinir Talentos</button>
+                    <button class="close-modal-btn" id="btn-close-skills">✕</button>
+                </div>
+            </div>
+
+            <!-- Three Branches (Fogo, Trovão, Sagrado) -->
+            <div class="skills-branches-grid" id="skills-branches-container">
+                <!-- Rendered dynamically by Game.renderSkillTreeUI() -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Pause Modal -->
+    <div class="modal-overlay" id="pause-modal">
+        <div class="modal-window">
+            <h2 class="modal-title pause">JOGO PAUSADO</h2>
+            <p class="modal-desc">
+                Respire fundo. Retorne ao Santuário Sagrado (círculo verde central) para recuperar vida e mana rapidamente!
+            </p>
+            <div class="modal-actions">
+                <button class="btn btn-primary" id="resume-btn">CONTINUAR</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div class="modal-overlay" id="gameover-modal">
+        <div class="modal-window">
+            <h2 class="modal-title gameover">VOCÊ FOI DERROTADO!</h2>
+            <p class="modal-desc">
+                As sombras consumiram suas forças... Mas a centelha da determinação humana nunca morre!
+            </p>
+            <div class="modal-actions">
+                <button class="btn btn-primary" id="restart-btn">TENTAR NOVAMENTE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts: Local Three.js with CDN fallback -->
+    <script src="three.min.js"></script>
+    <script>
+        if (typeof THREE === 'undefined') {
+            document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+        }
+    </script>
+    <script src="audio.js"></script>
+    <script src="textures.js"></script>
+    <script src="spells.js"></script>
+    <script src="entities.js"></script>
+    <script src="quests.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

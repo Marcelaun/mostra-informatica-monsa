@@ -1,0 +1,732 @@
+/* ============================================================
+   ESTILOS PREMIUM - JOGO DE CARROS REBAIXADOS 3D (THREE.JS)
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&family=Rajdhani:wght@500;700;900&display=swap');
+
+:root {
+  --primary-neon: #00f0ff;
+  --primary-glow: rgba(0, 240, 255, 0.4);
+  --accent-pink: #ff0055;
+  --accent-amber: #ffaa00;
+  --accent-green: #00ff88;
+  --bg-dark: #07090e;
+  --panel-bg: rgba(14, 18, 27, 0.82);
+  --panel-border: rgba(255, 255, 255, 0.12);
+  --text-main: #ffffff;
+  --text-dim: #8e9bb0;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body, html {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-dark);
+  font-family: 'Outfit', sans-serif;
+  color: var(--text-main);
+}
+
+#canvas-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* ============================================================
+   OVERLAY & HUD PRINCIPAL
+   ============================================================ */
+#hud-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px;
+}
+
+.interactive {
+  pointer-events: auto;
+}
+
+/* TOPO DO HUD */
+.hud-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.brand-badge {
+  background: var(--panel-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  padding: 10px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+}
+
+.brand-badge h1 {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  background: linear-gradient(90deg, #fff, var(--primary-neon));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.status-tag {
+  background: rgba(0, 240, 255, 0.15);
+  color: var(--primary-neon);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 6px;
+  letter-spacing: 1px;
+}
+
+.top-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.hud-btn {
+  background: var(--panel-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--panel-border);
+  color: var(--text-main);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.hud-btn:hover {
+  border-color: var(--primary-neon);
+  box-shadow: 0 0 15px var(--primary-glow);
+  transform: translateY(-2px);
+  color: var(--primary-neon);
+}
+
+.hud-btn:active {
+  transform: translateY(1px);
+}
+
+.hud-btn.active {
+  background: linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(255, 0, 85, 0.25));
+  border-color: var(--primary-neon);
+  color: #ffffff;
+}
+
+/* ============================================================
+   LATERAL ESQUERDA: CONTROLE DA SUSPENSÃO A AR
+   ============================================================ */
+.suspension-panel {
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--panel-bg);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--panel-border);
+  border-radius: 18px;
+  padding: 16px;
+  width: 175px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.panel-header {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 800;
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  color: var(--primary-neon);
+  letter-spacing: 1px;
+  text-align: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 6px;
+}
+
+.susp-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.susp-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.susp-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.susp-btn {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  padding: 8px 0;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.susp-btn:hover {
+  background: rgba(0, 240, 255, 0.2);
+  border-color: var(--primary-neon);
+}
+
+.susp-btn:active {
+  background: var(--primary-neon);
+  color: #000;
+}
+
+.quick-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 10px;
+}
+
+.slam-btn {
+  background: linear-gradient(90deg, #ff0055, #ff5500);
+  border: none;
+  color: #fff;
+  padding: 10px;
+  border-radius: 10px;
+  font-weight: 900;
+  font-size: 0.85rem;
+  cursor: pointer;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 15px rgba(255, 0, 85, 0.4);
+  transition: all 0.2s;
+}
+
+.slam-btn:hover {
+  box-shadow: 0 0 20px rgba(255, 0, 85, 0.8);
+  transform: scale(1.02);
+}
+
+/* ============================================================
+   RODAPÉ DO HUD: VELOCÍMETRO E INDICADORES
+   ============================================================ */
+.hud-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  width: 100%;
+}
+
+/* VISUALIZADOR DE MÚSICA / PAREDÃO */
+.stereo-player-hud {
+  background: var(--panel-bg);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--panel-border);
+  border-radius: 16px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.equalizer-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 24px;
+}
+
+.eq-bar {
+  width: 4px;
+  height: 6px;
+  background: var(--accent-pink);
+  border-radius: 2px;
+  transition: height 0.1s ease;
+}
+
+.eq-bar.active {
+  background: linear-gradient(to top, var(--accent-pink), var(--primary-neon));
+}
+
+.stereo-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.stereo-title {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.stereo-sub {
+  font-size: 0.7rem;
+  color: var(--accent-green);
+  font-weight: 700;
+}
+
+/* VELOCÍMETRO MODERNO GLASSMORPHISM */
+.gauge-cluster {
+  background: var(--panel-bg);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--panel-border);
+  border-radius: 24px;
+  padding: 16px 26px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.7);
+}
+
+.speed-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 110px;
+}
+
+.speed-number {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 4.2rem;
+  font-weight: 900;
+  line-height: 0.9;
+  color: #ffffff;
+  text-shadow: 0 0 20px var(--primary-glow);
+}
+
+.speed-unit {
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--primary-neon);
+  margin-top: 4px;
+}
+
+.tach-cluster {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 140px;
+}
+
+.rpm-bar-container {
+  width: 100%;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 5px;
+  overflow: hidden;
+  position: relative;
+}
+
+.rpm-bar-fill {
+  height: 100%;
+  width: 15%;
+  background: linear-gradient(90deg, var(--accent-green), var(--accent-amber), var(--accent-pink));
+  transition: width 0.05s ease-out;
+}
+
+.tach-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.gear-badge {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: var(--accent-amber);
+}
+
+.rpm-text {
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--text-dim);
+}
+
+.shift-light {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #333;
+  transition: background 0.1s;
+}
+
+.shift-light.redline {
+  background: #ff0033;
+  box-shadow: 0 0 15px #ff0033;
+  animation: flash 0.1s infinite alternate;
+}
+
+@keyframes flash {
+  from { opacity: 0.4; }
+  to { opacity: 1; }
+}
+
+/* ============================================================
+   CONTROLES TOUCH NA TELA (MOBILE / TABLET)
+   ============================================================ */
+.touch-controls {
+  display: none; /* Ativado via media query em telas touch/menores */
+  position: absolute;
+  bottom: 120px;
+  width: 100%;
+  left: 0;
+  padding: 0 20px;
+  justify-content: space-between;
+}
+
+@media (max-width: 1024px) {
+  .touch-controls {
+    display: flex;
+  }
+}
+
+.touch-cluster {
+  display: flex;
+  gap: 12px;
+}
+
+.touch-btn {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--panel-bg);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--panel-border);
+  color: #fff;
+  font-size: 1.4rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.touch-btn:active {
+  background: var(--primary-neon);
+  color: #000;
+}
+
+/* ============================================================
+   MODAIS: OFICINA / GARAGEM CUSTOM E AJUDA
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(4, 7, 12, 0.85);
+  backdrop-filter: blur(12px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.modal-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-window {
+  background: #0f131c;
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  border-radius: 24px;
+  width: 90%;
+  max-width: 680px;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 240, 255, 0.2);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  padding-bottom: 12px;
+}
+
+.modal-header h2 {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--primary-neon);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.close-modal-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  font-size: 1.8rem;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.close-modal-btn:hover {
+  color: #fff;
+}
+
+.custom-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.custom-section h3 {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #ffffff;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.car-selector {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.car-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.car-card:hover {
+  border-color: var(--primary-neon);
+  transform: translateY(-2px);
+}
+
+.car-card.selected {
+  border-color: var(--primary-neon);
+  background: rgba(0, 240, 255, 0.12);
+  box-shadow: 0 0 15px rgba(0, 240, 255, 0.3);
+}
+
+.car-card-name {
+  font-weight: 800;
+  font-size: 0.95rem;
+  margin-bottom: 4px;
+}
+
+.car-card-desc {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+/* PALETA DE CORES */
+.color-palette {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.color-swatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.color-swatch:hover {
+  transform: scale(1.15);
+  border-color: #fff;
+}
+
+.color-swatch.active {
+  border-color: #fff;
+  box-shadow: 0 0 12px #fff;
+  transform: scale(1.1);
+}
+
+/* TABELA DE CONTROLES NO MODAL DE AJUDA */
+.key-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.key-table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.key-badge {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-family: monospace;
+  font-weight: 800;
+  color: var(--primary-neon);
+}
+
+/* ============================================================
+   ESTILOS DAS CONFIGURAÇÕES DE GRÁFICOS E FPS BADGE
+   ============================================================ */
+.fps-badge {
+  background: rgba(0, 255, 136, 0.15);
+  border: 1px solid rgba(0, 255, 136, 0.35);
+  color: #00ff88;
+  font-family: 'Rajdhani', monospace;
+  font-weight: 800;
+  font-size: 0.95rem;
+  padding: 8px 14px;
+  border-radius: 12px;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  box-shadow: 0 0 10px rgba(0, 255, 136, 0.2);
+}
+
+.preset-selector {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.preset-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.preset-card:hover {
+  border-color: var(--primary-neon);
+  transform: translateY(-2px);
+}
+
+.preset-card.selected {
+  border-color: var(--accent-green);
+  background: rgba(0, 255, 136, 0.12);
+  box-shadow: 0 0 15px rgba(0, 255, 136, 0.3);
+}
+
+.preset-icon {
+  font-size: 1.6rem;
+  margin-bottom: 2px;
+}
+
+.preset-title {
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #ffffff;
+}
+
+.preset-desc {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  line-height: 1.2;
+}
+
+.settings-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.setting-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.setting-item label {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #e0e5ee;
+}
+
+.settings-select {
+  background: #151a24;
+  color: #ffffff;
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.settings-select:focus {
+  border-color: var(--primary-neon);
+  box-shadow: 0 0 10px var(--primary-glow);
+}
+

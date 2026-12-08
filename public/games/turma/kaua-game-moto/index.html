@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <base href="/games/turma/kaua-game-moto/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Superbike 3D GP - Corrida de Motos</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+  <!-- Container principal 3D -->
+  <div id="game-container"></div>
+  <!-- Canvas de Linhas de Velocidade (Nitro / Speed Warp) -->
+  <canvas id="speed-lines-canvas"></canvas>
+
+  <!-- Tela de Carregamento / Início -->
+  <div id="start-screen" class="overlay-screen active">
+    <div class="start-card">
+      <div class="logo-badge">MOTO RACING 3D</div>
+      <h1 class="title">SUPERBIKE <span class="highlight">GP</span></h1>
+      <p class="subtitle">Simulador de Corrida de Alta Performance em Three.js</p>
+
+      <div class="mode-selection">
+        <label>Escolha o Modo de Jogo:</label>
+        <div class="mode-buttons">
+          <button class="mode-btn active" data-mode="race">
+            <span class="mode-icon">🏆</span>
+            <span class="mode-title">Grande Prêmio</span>
+            <span class="mode-desc">3 Voltas contra 4 Pilotos IA</span>
+          </button>
+          <button class="mode-btn" data-mode="timeattack">
+            <span class="mode-icon">⏱️</span>
+            <span class="mode-title">Contra o Tempo</span>
+            <span class="mode-desc">Bata o recorde da pista</span>
+          </button>
+          <button class="mode-btn" data-mode="freeride">
+            <span class="mode-icon">🏍️</span>
+            <span class="mode-title">Treino Livre</span>
+            <span class="mode-desc">Pilote sem limites na pista</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="env-difficulty-row">
+        <div class="env-selection">
+          <label>Horário / Clima:</label>
+          <div class="pill-group">
+            <button class="pill-btn active" data-time="day">☀️ Dia</button>
+            <button class="pill-btn" data-time="sunset">🌅 Pôr do Sol</button>
+            <button class="pill-btn" data-time="night">🌙 Noite Neon</button>
+          </div>
+        </div>
+
+        <div class="diff-selection">
+          <label>Dificuldade IA:</label>
+          <div class="pill-group">
+            <button class="pill-btn" data-diff="easy">Amador</button>
+            <button class="pill-btn active" data-diff="medium">Normal</button>
+            <button class="pill-btn" data-diff="hard">Lenda GP</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bike-selection">
+        <label>Cor da Moto:</label>
+        <div class="color-options">
+          <button class="color-dot active" style="--color: #e60000;" data-color="0xe60000"
+            title="Vermelho Racing"></button>
+          <button class="color-dot" style="--color: #0088ff;" data-color="0x0088ff" title="Azul Yamaha"></button>
+          <button class="color-dot" style="--color: #00ff66;" data-color="0x00ff66" title="Verde Ninja"></button>
+          <button class="color-dot" style="--color: #ff8800;" data-color="0xff8800" title="Laranja Repsol"></button>
+          <button class="color-dot" style="--color: #9d00ff;" data-color="0x9d00ff" title="Roxo Cyber"></button>
+          <button class="color-dot" style="--color: #111111;" data-color="0x1a1a1a" title="Preto Carbono"></button>
+        </div>
+      </div>
+
+      <div class="instructions-card">
+        <h3>🎮 Controles:</h3>
+        <div class="keys-grid">
+          <div class="key-item"><kbd>W</kbd> ou <kbd>↑</kbd> <span>Acelerar</span></div>
+          <div class="key-item"><kbd>S</kbd> ou <kbd>↓</kbd> <span>Frear / Ré</span></div>
+          <div class="key-item"><kbd>A</kbd> <kbd>D</kbd> ou <kbd>←</kbd> <kbd>→</kbd> <span>Inclinar / Curva</span>
+          </div>
+          <div class="key-item"><kbd>ESPAÇO</kbd> <span>Freio de Mão / Drift</span></div>
+          <div class="key-item"><kbd>SHIFT</kbd> <span>Nitro Boost 🔥</span></div>
+          <div class="key-item"><kbd>C</kbd> <span>Mudar Câmera (3ªP / 1ªP)</span></div>
+          <div class="key-item"><kbd>R</kbd> <span>Recuperar Moto na Pista</span></div>
+        </div>
+      </div>
+
+      <button id="btn-start" class="btn-play">ACELERAR NA PISTA ⚡</button>
+    </div>
+  </div>
+
+  <!-- HUD do Jogo -->
+  <div id="hud" class="hud-layer hidden">
+    <!-- Topo: Posição, Voltas e Tempos -->
+    <div class="hud-top">
+      <div class="hud-widget position-widget">
+        <span class="label">POSIÇÃO</span>
+        <div class="value"><span id="hud-pos">1</span><span class="total-pos">/5</span></div>
+      </div>
+
+      <div class="hud-widget lap-widget">
+        <span class="label">VOLTA</span>
+        <div class="value"><span id="hud-lap">1</span><span class="total-laps">/3</span></div>
+      </div>
+
+      <div class="hud-widget timer-widget">
+        <div class="time-row">
+          <span class="time-label">TEMPO:</span>
+          <span id="hud-current-time" class="time-val">00:00.00</span>
+        </div>
+        <div class="time-row best-row">
+          <span class="time-label">MELHOR:</span>
+          <span id="hud-best-time" class="time-val">--:--.--</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Centro: Alertas e Mensagens -->
+    <div id="hud-announcement" class="announcement"></div>
+
+    <!-- Semáforo de Largada -->
+    <div id="countdown-lights" class="countdown-lights hidden">
+      <div class="light-post">
+        <div class="light light-1"></div>
+        <div class="light light-2"></div>
+        <div class="light light-3"></div>
+      </div>
+      <div class="countdown-text" id="countdown-text">PREPARE-SE</div>
+    </div>
+
+    <!-- Canto Inferior Esquerdo: Minimapa da Pista -->
+    <div class="hud-bottom-left">
+      <div class="minimap-card">
+        <canvas id="minimap-canvas" width="220" height="220"></canvas>
+        <div class="minimap-tag">CIRCUITO GP</div>
+      </div>
+    </div>
+
+    <!-- Canto Superior Direito: Botões de Ação Rápida -->
+    <div class="hud-top-right">
+      <button id="btn-cam" class="hud-btn" title="Alternar Câmera (C)">🎥 CAM</button>
+      <button id="btn-music" class="hud-btn" title="Trilha Sonora Ligada/Desligada">🎵 MÚSICA</button>
+      <button id="btn-audio" class="hud-btn" title="Som de Motor/Efeitos">🔊 SOM</button>
+      <button id="btn-reset" class="hud-btn" title="Recuperar Moto (R)">🔄 RESET</button>
+      <button id="btn-pause" class="hud-btn" title="Pausar (ESC)">⏸️</button>
+    </div>
+
+    <!-- Canto Inferior Direito: Painel Digital da Superbike -->
+    <div class="hud-bottom-right">
+      <div class="dash-cluster">
+        <!-- Barra de Nitro -->
+        <div class="nitro-container">
+          <div class="nitro-label">NITRO (SHIFT)</div>
+          <div class="nitro-track">
+            <div id="hud-nitro-bar" class="nitro-fill"></div>
+          </div>
+        </div>
+
+        <!-- Tacômetro RPM Bar -->
+        <div class="tacho-wrapper">
+          <div class="rpm-numbers">
+            <span>0</span><span>4</span><span>8</span><span>12</span><span>16k</span>
+          </div>
+          <div class="rpm-meter">
+            <div id="hud-rpm-fill" class="rpm-fill"></div>
+          </div>
+        </div>
+
+        <!-- Velocímetro Digital & Marcha -->
+        <div class="speed-cluster">
+          <div class="gear-display">
+            <span class="gear-lbl">MARCHA</span>
+            <span id="hud-gear" class="gear-num">N</span>
+          </div>
+          <div class="speed-display">
+            <span id="hud-speed" class="speed-digits">000</span>
+            <span class="speed-unit">KM/H</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Controles Touch para Mobile / Telas de Toque -->
+    <div id="touch-controls" class="touch-layer">
+      <div class="touch-left">
+        <button id="touch-left" class="touch-btn">◀</button>
+        <button id="touch-right" class="touch-btn">▶</button>
+      </div>
+      <div class="touch-right">
+        <button id="touch-nitro" class="touch-btn nitro">⚡</button>
+        <button id="touch-brake" class="touch-btn brake">FREIO</button>
+        <button id="touch-accel" class="touch-btn accel">ACEL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tela de Pausa -->
+  <div id="pause-screen" class="overlay-screen hidden">
+    <div class="modal-card">
+      <h2>JOGO PAUSADO</h2>
+      <div class="modal-buttons">
+        <button id="btn-resume" class="btn-modal primary">CONTINUAR CORRIDA</button>
+        <button id="btn-restart" class="btn-modal">REINICIAR PISTA</button>
+        <button id="btn-main-menu" class="btn-modal secondary">MENU PRINCIPAL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tela de Pódio / Fim de Corrida -->
+  <div id="finish-screen" class="overlay-screen hidden">
+    <div class="podium-card">
+      <div id="podium-trophy" class="trophy-icon">🏆</div>
+      <h2 id="podium-title" class="finish-title">VITÓRIA ÉPICA!</h2>
+      <div class="finish-position" id="podium-position">1º LUGAR</div>
+
+      <div class="stats-summary">
+        <div class="stat-item">
+          <span class="stat-lbl">Tempo Total</span>
+          <span id="podium-total-time" class="stat-val">00:00.00</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-lbl">Melhor Volta</span>
+          <span id="podium-best-lap" class="stat-val">00:00.00</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-lbl">Velocidade Máxima</span>
+          <span id="podium-top-speed" class="stat-val">295 KM/H</span>
+        </div>
+      </div>
+
+      <div class="modal-buttons">
+        <button id="btn-play-again" class="btn-modal primary">CORRER NOVAMENTE 🏁</button>
+        <button id="btn-finish-menu" class="btn-modal secondary">MENU PRINCIPAL</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Carregamento do Three.js (Local primeiro com fallbacks CDN) -->
+  <script src="libs/three.min.js"></script>
+  <script>
+    if (typeof THREE === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+    }
+  </script>
+  <script>
+    if (typeof THREE === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
+    }
+  </script>
+
+  <!-- Módulos do Jogo -->
+  <script src="js/engine/audio.js"></script>
+  <script src="js/engine/physics.js"></script>
+  <script src="js/models/motorcycle.js"></script>
+  <script src="js/tracks/trackGenerator.js"></script>
+  <script src="js/ai/rivals.js"></script>
+  <script src="js/ui/hud.js"></script>
+  <script src="js/game.js"></script>
+</body>
+
+</html>

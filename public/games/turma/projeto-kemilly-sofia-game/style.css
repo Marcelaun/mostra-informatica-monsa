@@ -1,0 +1,1033 @@
+/* ==========================================================
+   MUNDO FASHION DA BARBIE - ESTILOS E ANIMAÇÕES
+   Tema: Glamour Barbie Pink, Brilho, Glassmorphism e Diversão
+   ========================================================== */
+
+:root {
+  --barbie-pink-primary: #ff007f;
+  --barbie-pink-deep: #d80064;
+  --barbie-pink-light: #ff66b2;
+  --barbie-pink-soft: #ffe6f2;
+  --barbie-purple: #b537f2;
+  --barbie-gold: #ffd700;
+  --barbie-cyan: #00e5ff;
+  --barbie-white: #ffffff;
+  --glass-bg: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.65);
+  --shadow-pink: 0 10px 30px rgba(255, 0, 127, 0.25);
+  --shadow-card: 0 8px 24px rgba(216, 0, 100, 0.15);
+  --radius-xl: 24px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-full: 9999px;
+  --font-main: 'Quicksand', sans-serif;
+  --font-fun: 'Fredoka', cursive, sans-serif;
+  --font-script: 'Great Vibes', cursive;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+body {
+  font-family: var(--font-main);
+  background: radial-gradient(circle at 15% 15%, #ffe6f5 0%, #ffcce6 40%, #ff99cc 85%, #ff80bf 100%);
+  min-height: 100vh;
+  color: #4a154b;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Background animated sparkles */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-image: 
+    radial-gradient(circle, rgba(255, 255, 255, 0.8) 1.5px, transparent 1.5px),
+    radial-gradient(circle, rgba(255, 105, 180, 0.5) 2px, transparent 2px);
+  background-size: 45px 45px, 90px 90px;
+  background-position: 0 0, 22px 22px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.55;
+}
+
+/* Top App Header */
+.app-header {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 30px;
+  background: var(--glass-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 2px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 4px 20px rgba(255, 0, 127, 0.12);
+}
+
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sparkle-icon {
+  font-size: 2rem;
+  animation: floatSparkle 2s ease-in-out infinite alternate;
+}
+
+.brand-title {
+  font-family: var(--font-fun);
+  font-size: 2.1rem;
+  font-weight: 700;
+  color: var(--barbie-pink-primary);
+  letter-spacing: -0.5px;
+  text-shadow: 2px 2px 0px #ffffff, 4px 4px 10px rgba(255, 0, 127, 0.3);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.sub-title {
+  font-family: var(--font-script);
+  font-size: 1.8rem;
+  color: var(--barbie-purple);
+  font-weight: normal;
+}
+
+.special-dedication {
+  background: linear-gradient(135deg, #ff007f, #b537f2);
+  color: #fff;
+  padding: 4px 14px;
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 8px rgba(181, 55, 242, 0.35);
+  animation: pulseGlow 2.5s infinite;
+}
+
+.header-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.header-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: var(--radius-full);
+  border: 2px solid #ff99cc;
+  background: #ffffff;
+  color: var(--barbie-pink-deep);
+  font-family: var(--font-fun);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(255, 0, 127, 0.1);
+  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.header-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 6px 18px rgba(255, 0, 127, 0.25);
+  border-color: var(--barbie-pink-primary);
+}
+
+.header-btn:active {
+  transform: translateY(1px);
+}
+
+.header-btn.highlight {
+  background: linear-gradient(135deg, #ff007f 0%, #ff4fa1 100%);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 5px 15px rgba(255, 0, 127, 0.4);
+}
+
+.header-btn.highlight:hover {
+  background: linear-gradient(135deg, #e60072 0%, #ff338f 100%);
+  box-shadow: 0 8px 25px rgba(255, 0, 127, 0.55);
+}
+
+/* ==========================================================
+   MAIN GAME LAYOUT
+   ========================================================== */
+
+.game-container {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 440px;
+  gap: 24px;
+  max-width: 1440px;
+  margin: 18px auto;
+  padding: 0 20px;
+  height: calc(100vh - 100px);
+}
+
+/* ==========================================================
+   LEFT: STAGE & DOLL SECTION
+   ========================================================== */
+
+.stage-section {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+}
+
+.stage-backdrop {
+  flex: 1;
+  border-radius: var(--radius-xl);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 15px 35px rgba(216, 0, 100, 0.2), inset 0 0 0 3px rgba(255, 255, 255, 0.8);
+  transition: background 0.5s ease;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  /* Default: Quarto dos Sonhos Barbie */
+  background-image: radial-gradient(circle at center, #fff0f7 0%, #ffd1e8 60%, #ffb3d9 100%);
+}
+
+/* Stage backdrops predefined */
+.stage-backdrop.bg-dreamhouse {
+  background: linear-gradient(to bottom, #ffd1e8 0%, #ffe6f2 50%, #fbd2e3 100%);
+}
+
+.stage-backdrop.bg-runway {
+  background: radial-gradient(circle at 50% 20%, #4a0044 0%, #200021 60%, #0d000f 100%);
+}
+
+.stage-backdrop.bg-malibu {
+  background: linear-gradient(to bottom, #6cd8ff 0%, #ffdda1 60%, #ff82ab 100%);
+}
+
+.stage-backdrop.bg-castle {
+  background: linear-gradient(135deg, #f7d5ff 0%, #d4b5ff 50%, #ffd6ea 100%);
+}
+
+.stage-backdrop.bg-disco {
+  background: radial-gradient(circle at center, #6200ea 0%, #290066 60%, #11002b 100%);
+}
+
+/* Ambient Stage lights */
+.stage-lights {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.light-beam {
+  position: absolute;
+  top: -100px;
+  width: 250px;
+  height: 900px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.45) 0%, rgba(255, 105, 180, 0.15) 50%, transparent 100%);
+  filter: blur(15px);
+  transform-origin: top center;
+  animation: sweepLight 5s ease-in-out infinite alternate;
+}
+
+.light-beam.left {
+  left: 10%;
+  transform: rotate(-15deg);
+}
+
+.light-beam.right {
+  right: 10%;
+  transform: rotate(15deg);
+  animation-delay: -2.5s;
+}
+
+/* Doll Container */
+.doll-wrapper {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  height: calc(100% - 75px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+}
+
+#doll-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 15px 20px rgba(0, 0, 0, 0.18));
+  transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Doll Poses */
+.doll-wrapper.pose-wave #doll-svg {
+  animation: softWave 2.8s ease-in-out infinite;
+}
+
+.doll-wrapper.pose-peace #doll-svg {
+  animation: softBounce 2.5s ease-in-out infinite;
+}
+
+/* Pet Companion inside stage */
+.pet-companion {
+  position: absolute;
+  bottom: 25px;
+  right: 20px;
+  z-index: 15;
+  transition: all 0.4s ease;
+  animation: petBounce 2s ease-in-out infinite alternate;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.2));
+}
+
+.pet-companion svg {
+  width: 110px;
+  height: 110px;
+}
+
+/* Glitter Particles */
+.glitter-particles {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.sparkle-dot {
+  position: absolute;
+  pointer-events: none;
+  font-size: 1.4rem;
+  animation: popSparkle 1.2s ease-out forwards;
+}
+
+/* Model & Pose Bar */
+.model-selection-bar {
+  width: 90%;
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  padding: 10px 18px;
+  border-radius: var(--radius-full);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  z-index: 10;
+}
+
+.selector-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.selector-group .label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--barbie-pink-deep);
+  margin-right: 4px;
+}
+
+.model-pill, .pose-btn {
+  background: #ffffff;
+  border: 1.5px solid #ffb3d9;
+  padding: 6px 12px;
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  font-family: var(--font-fun);
+  font-weight: 600;
+  color: #7a1f5c;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.model-pill:hover, .pose-btn:hover {
+  background: #fff0f7;
+  border-color: var(--barbie-pink-primary);
+  transform: translateY(-1px);
+}
+
+.model-pill.active, .pose-btn.active {
+  background: linear-gradient(135deg, var(--barbie-pink-primary), #ff4da6);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 10px rgba(255, 0, 127, 0.35);
+}
+
+/* ==========================================================
+   RIGHT: CLOSET & WARDROBE
+   ========================================================== */
+
+.closet-section {
+  background: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-radius: var(--radius-xl);
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: 100%;
+}
+
+.closet-header {
+  padding: 16px 20px 10px;
+  text-align: center;
+  border-bottom: 1.5px solid rgba(255, 105, 180, 0.2);
+}
+
+.closet-title {
+  font-family: var(--font-fun);
+  font-size: 1.45rem;
+  color: var(--barbie-pink-deep);
+  font-weight: 700;
+}
+
+.closet-subtitle {
+  font-size: 0.85rem;
+  color: #8f3b73;
+}
+
+/* Tabs Navigation */
+.closet-nav {
+  display: flex;
+  overflow-x: auto;
+  gap: 8px;
+  padding: 10px 14px;
+  background: rgba(255, 240, 248, 0.85);
+  border-bottom: 1.5px solid rgba(255, 105, 180, 0.2);
+  scrollbar-width: thin;
+}
+
+.closet-nav::-webkit-scrollbar {
+  height: 4px;
+}
+.closet-nav::-webkit-scrollbar-thumb {
+  background: #ff99cc;
+  border-radius: 4px;
+}
+
+.tab-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 12px;
+  min-width: 65px;
+  background: #ffffff;
+  border: 1.5px solid rgba(255, 179, 217, 0.8);
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.tab-btn .tab-icon {
+  font-size: 1.35rem;
+}
+
+.tab-btn .tab-text {
+  font-size: 0.72rem;
+  font-family: var(--font-fun);
+  font-weight: 600;
+  color: #6d2050;
+}
+
+.tab-btn:hover {
+  background: #ffe6f2;
+  border-color: var(--barbie-pink-primary);
+  transform: translateY(-2px);
+}
+
+.tab-btn.active {
+  background: linear-gradient(135deg, var(--barbie-pink-primary), #ff3399);
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(255, 0, 127, 0.35);
+}
+
+.tab-btn.active .tab-text {
+  color: #ffffff;
+}
+
+/* Color Palette Swatches */
+.custom-palette-box {
+  padding: 10px 18px;
+  background: #fff;
+  border-bottom: 1.5px solid rgba(255, 105, 180, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.palette-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--barbie-pink-deep);
+  white-space: nowrap;
+}
+
+.color-swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px;
+}
+
+.swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.swatch:hover {
+  transform: scale(1.2);
+}
+
+.swatch.active {
+  transform: scale(1.25);
+  border: 2px solid var(--barbie-pink-deep);
+  box-shadow: 0 0 0 2px #fff, 0 4px 10px rgba(255, 0, 127, 0.4);
+}
+
+/* Items Grid */
+.items-grid {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  align-content: start;
+}
+
+.items-grid::-webkit-scrollbar {
+  width: 6px;
+}
+.items-grid::-webkit-scrollbar-thumb {
+  background: #ffb3d9;
+  border-radius: 4px;
+}
+
+/* Item Card */
+.item-card {
+  background: #ffffff;
+  border: 2px solid #ffe0f0;
+  border-radius: var(--radius-lg);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
+  aspect-ratio: 1;
+}
+
+.item-card:hover {
+  border-color: var(--barbie-pink-light);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 18px rgba(255, 0, 127, 0.18);
+}
+
+.item-card.active {
+  border-color: var(--barbie-pink-primary);
+  background: #fff0f7;
+  box-shadow: 0 0 0 3px rgba(255, 0, 127, 0.25), 0 8px 16px rgba(255, 0, 127, 0.2);
+  transform: scale(1.02);
+}
+
+.item-card.active::after {
+  content: '✓';
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  background: var(--barbie-pink-primary);
+  color: #fff;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 0.7rem;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.item-thumb-preview {
+  width: 100%;
+  height: 70%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.item-thumb-preview svg {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.item-card .item-name {
+  font-size: 0.75rem;
+  font-family: var(--font-fun);
+  font-weight: 600;
+  color: #631d46;
+  text-align: center;
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
+}
+
+/* Closet Footer */
+.closet-footer {
+  padding: 12px 18px;
+  background: #fff;
+  border-top: 1.5px solid rgba(255, 105, 180, 0.15);
+  display: flex;
+  gap: 12px;
+}
+
+.action-btn {
+  flex: 1;
+  padding: 10px;
+  border-radius: var(--radius-full);
+  font-family: var(--font-fun);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+}
+
+.action-btn.text-btn {
+  background: #f2f2f5;
+  color: #696570;
+}
+
+.action-btn.text-btn:hover {
+  background: #e4e2eb;
+  color: #3b3644;
+}
+
+.action-btn.heart-btn {
+  background: linear-gradient(135deg, #ff007f 0%, #ff4da6 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(255, 0, 127, 0.3);
+}
+
+.action-btn.heart-btn:hover {
+  box-shadow: 0 6px 18px rgba(255, 0, 127, 0.45);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================
+   PHOTO SHOOT & RUNWAY MODAL
+   ========================================================== */
+
+.modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(43, 0, 31, 0.75);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: fadeIn 0.3s ease-out;
+}
+
+.modal-card {
+  background: #ffffff;
+  border-radius: var(--radius-xl);
+  max-width: 900px;
+  width: 100%;
+  max-height: 94vh;
+  overflow-y: auto;
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+  border: 3px solid #ff99cc;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-header {
+  padding: 16px 24px;
+  background: linear-gradient(135deg, #ff007f 0%, #b537f2 100%);
+  color: #fff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-title {
+  font-family: var(--font-fun);
+  font-size: 1.4rem;
+  letter-spacing: 0.3px;
+}
+
+.close-modal-btn {
+  background: rgba(255, 255, 255, 0.25);
+  border: none;
+  color: #fff;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.close-modal-btn:hover {
+  background: rgba(255, 255, 255, 0.45);
+  transform: rotate(90deg);
+}
+
+.runway-content {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 24px;
+  padding: 24px;
+  align-items: center;
+}
+
+/* Polaroid Photo Styling */
+.polaroid-frame {
+  background: #ffffff;
+  padding: 16px 16px 36px 16px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  border-radius: 8px;
+  position: relative;
+  transform: rotate(-1.5deg);
+  transition: transform 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.polaroid-frame:hover {
+  transform: rotate(0deg) scale(1.01);
+}
+
+.polaroid-photo-inner {
+  width: 100%;
+  aspect-ratio: 3/4;
+  background: #fff0f7;
+  overflow: hidden;
+  border-radius: 4px;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.15);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#photo-canvas {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Camera Flash Animation */
+.camera-flash-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.camera-flash-overlay.flashing {
+  animation: cameraFlash 0.6s ease-out;
+}
+
+.polaroid-caption {
+  width: 100%;
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+#photo-title-input {
+  font-family: var(--font-fun);
+  font-size: 1.1rem;
+  color: var(--barbie-pink-deep);
+  border: none;
+  border-bottom: 2px dashed #ff99cc;
+  text-align: center;
+  width: 90%;
+  padding: 4px;
+  outline: none;
+  background: transparent;
+}
+
+#photo-title-input:focus {
+  border-bottom-style: solid;
+  border-color: var(--barbie-pink-primary);
+}
+
+.date-tag {
+  font-size: 0.75rem;
+  color: #999;
+}
+
+/* Stickers on Polaroid */
+.polaroid-stickers {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.placed-sticker {
+  position: absolute;
+  font-size: 2.2rem;
+  filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+  animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Runway Sidebar Controls */
+.runway-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.runway-sidebar h4 {
+  font-family: var(--font-fun);
+  font-size: 1.15rem;
+  color: var(--barbie-pink-deep);
+}
+
+.runway-sidebar .desc {
+  font-size: 0.85rem;
+  color: #666;
+  margin-top: -8px;
+}
+
+.filter-options label, .stickers-picker label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #555;
+  display: block;
+  margin-bottom: 6px;
+}
+
+.filter-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.filter-btn {
+  padding: 8px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid #ffb3d9;
+  background: #fff;
+  font-size: 0.82rem;
+  font-family: var(--font-fun);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-btn.active {
+  background: var(--barbie-pink-primary);
+  color: #fff;
+  border-color: var(--barbie-pink-primary);
+}
+
+.sticker-icons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.add-sticker-btn {
+  background: #fff0f7;
+  border: 1px solid #ffb3d9;
+  font-size: 1.4rem;
+  padding: 6px;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.add-sticker-btn:hover {
+  transform: scale(1.2) rotate(10deg);
+  background: #ffe0f0;
+}
+
+.pulse-photo-btn {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #ff007f 0%, #b537f2 100%);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-full);
+  font-family: var(--font-fun);
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(255, 0, 127, 0.4);
+  animation: pulseButton 2s infinite;
+  transition: all 0.2s ease;
+}
+
+.pulse-photo-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(255, 0, 127, 0.55);
+}
+
+.download-photo-btn {
+  width: 100%;
+  padding: 12px;
+  margin-top: 10px;
+  background: #ffffff;
+  border: 2px solid var(--barbie-pink-primary);
+  color: var(--barbie-pink-primary);
+  border-radius: var(--radius-full);
+  font-family: var(--font-fun);
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.download-photo-btn:hover {
+  background: #fff0f7;
+}
+
+/* ==========================================================
+   ANIMATIONS
+   ========================================================== */
+
+@keyframes floatSparkle {
+  0% { transform: translateY(0px) rotate(0deg); }
+  100% { transform: translateY(-6px) rotate(15deg); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { box-shadow: 0 2px 8px rgba(181, 55, 242, 0.35); }
+  50% { box-shadow: 0 4px 18px rgba(255, 0, 127, 0.75); }
+}
+
+@keyframes sweepLight {
+  0% { opacity: 0.3; transform: rotate(-18deg) scaleX(0.85); }
+  100% { opacity: 0.7; transform: rotate(-8deg) scaleX(1.15); }
+}
+
+@keyframes petBounce {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(-8px); }
+}
+
+@keyframes softWave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(1.5deg); }
+  75% { transform: rotate(-1.5deg); }
+}
+
+@keyframes softBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes popSparkle {
+  0% { transform: scale(0.2) rotate(0deg); opacity: 1; }
+  50% { transform: scale(1.3) rotate(90deg); opacity: 0.9; }
+  100% { transform: scale(0) rotate(180deg) translateY(-25px); opacity: 0; }
+}
+
+@keyframes popIn {
+  0% { transform: scale(0); opacity: 0; }
+  70% { transform: scale(1.2); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes cameraFlash {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+
+@keyframes pulseButton {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* ==========================================================
+   RESPONSIVE DESIGN (Tablets / Mobile)
+   ========================================================== */
+
+@media (max-width: 980px) {
+  .game-container {
+    grid-template-columns: 1fr;
+    height: auto;
+    overflow-y: visible;
+  }
+  
+  .stage-section {
+    height: 580px;
+  }
+
+  .closet-section {
+    height: 600px;
+  }
+
+  .runway-content {
+    grid-template-columns: 1fr;
+  }
+}

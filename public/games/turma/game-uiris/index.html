@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/game-uiris/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Cavalo Selvagem 3D - Three.js Equestrian Adventure</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐎</text></svg>">
+</head>
+<body>
+
+  <!-- WebGL Three.js Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- HUD Overlay -->
+  <div id="hud-overlay">
+    <!-- Top Header -->
+    <header class="hud-header">
+      <div class="title-badge glass-panel">
+        <span style="font-size: 24px;">🐎</span>
+        <div>
+          <h1>Cavalo Selvagem 3D</h1>
+          <div style="font-size: 11px; color: #a0aec0;">Equestrian Valley Adventure</div>
+        </div>
+      </div>
+
+      <!-- Stats Center -->
+      <div class="hud-center-top">
+        <div class="stat-pill glass-panel">
+          <span class="stat-icon">⭐</span>
+          <div>
+            <div style="font-size: 10px; color: #aaa;">PONTOS</div>
+            <div id="hud-score" style="color: #ffd700;">0</div>
+          </div>
+        </div>
+
+        <div class="stat-pill glass-panel">
+          <span class="stat-icon">🥕</span>
+          <div>
+            <div style="font-size: 10px; color: #aaa;">CENOURAS</div>
+            <div id="hud-carrots" style="color: #ff9800;">0/12</div>
+          </div>
+        </div>
+
+        <div class="stat-pill glass-panel">
+          <span class="stat-icon">🏆</span>
+          <div>
+            <div style="font-size: 10px; color: #aaa;">OBSTÁCULOS</div>
+            <div id="hud-hurdles" style="color: #4fc3f7;">0/8</div>
+          </div>
+        </div>
+
+        <div class="stat-pill glass-panel">
+          <span class="stat-icon">⏱️</span>
+          <div>
+            <div style="font-size: 10px; color: #aaa;">TEMPO</div>
+            <div id="hud-timer" style="color: #fff;">0.0s</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Header Action Buttons -->
+      <div class="header-buttons">
+        <button id="btn-coat-modal" class="hud-btn glass-panel" title="Trocar Pelagem do Cavalo">
+          <span>🎨</span> Pelagem
+        </button>
+        <button id="btn-camera-toggle" class="hud-btn glass-panel" title="Alternar Modo de Câmera (Tecla C)">
+          <span>🎥</span> Câmera
+        </button>
+        <button id="btn-sound-toggle" class="hud-btn glass-panel" title="Ligar/Desligar Som (Tecla M)">
+          <span id="sound-icon">🔊</span> Som
+        </button>
+        <button id="btn-reset" class="hud-btn glass-panel" title="Voltar para a Arena (Tecla R)">
+          <span>🔄</span> Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Mini-Map Radar -->
+    <div id="minimap-wrapper" class="glass-panel">
+      <canvas id="minimap" width="140" height="140"></canvas>
+      <div class="minimap-legend">▲ Cavalo &nbsp;• Rio &nbsp;• Cenouras</div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="hud-toast" class="glass-panel">Bem-vindo ao vale!</div>
+
+    <!-- Stall Horse Mount Prompt (Haras das 20 Baias) -->
+    <div id="stall-prompt" class="glass-panel" style="display: none;"></div>
+
+    <!-- Bottom Footer -->
+    <footer class="hud-footer">
+      <!-- Speedometer & Stamina Card -->
+      <div class="speed-stamina-card glass-panel">
+        <div class="gait-display">
+          <span class="gait-label">Andadura</span>
+          <span id="gait-name" class="gait-value">Parado</span>
+        </div>
+
+        <div class="speed-meter">
+          <span>Velocidade</span>
+          <div class="progress-bar-bg">
+            <div id="speed-bar"></div>
+          </div>
+        </div>
+
+        <div class="stamina-meter">
+          <span>Vigor</span>
+          <div class="progress-bar-bg">
+            <div id="stamina-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Objective Center Card -->
+      <div class="hud-objective glass-panel">
+        <div class="objective-title">Missão no Vale</div>
+        <div id="objective-desc">
+          Explore o vale, salte os <strong>8 obstáculos</strong> da arena e colete as <strong>12 cenouras douradas</strong>!
+        </div>
+      </div>
+
+      <!-- Keyboard Controls Card -->
+      <div class="controls-card glass-panel">
+        <div style="font-weight: 700; color: #ffd700; margin-bottom: 2px;">Comandos do Cavaleiro</div>
+        <div class="controls-grid">
+          <div class="control-item"><span class="key-badge">W / ↑</span> Andar / Acelerar</div>
+          <div class="control-item"><span class="key-badge">Shift</span> Galope Rápido</div>
+          <div class="control-item"><span class="key-badge">A / D</span> Girar / Curva</div>
+          <div class="control-item"><span class="key-badge">Espaço</span> Saltar / Salto</div>
+          <div class="control-item"><span class="key-badge">S / ↓</span> Frear / Ré</div>
+          <div class="control-item"><span class="key-badge">E</span> Empinar</div>
+          <div class="control-item"><span class="key-badge">H</span> Relinchar</div>
+          <div class="control-item"><span class="key-badge">F</span> Montar da Baia</div>
+          <div class="control-item"><span class="key-badge">C</span> Alternar Câmera</div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Horse Coat Selection Modal -->
+  <div id="coat-modal" class="modal-overlay">
+    <div class="modal-content glass-panel">
+      <div class="modal-header">
+        <h2>Escolha a Pelagem do Cavalo</h2>
+        <button id="close-coat-modal" class="modal-close-btn">&times;</button>
+      </div>
+      <p style="font-size: 13px; color: #a0aec0;">Selecione a raça e pelagem favorita para o seu cavalo:</p>
+      
+      <div class="coats-grid">
+        <div class="coat-card selected" data-coat="alazao">
+          <div class="coat-color-dot" style="background: #8a4522;"></div>
+          <div class="coat-info">
+            <h4>Alazão Clássico</h4>
+            <p>Pelagem castanho-avermelhada tradicional com crina escura.</p>
+          </div>
+        </div>
+
+        <div class="coat-card" data-coat="tordilho">
+          <div class="coat-color-dot" style="background: #e6e8eb;"></div>
+          <div class="coat-info">
+            <h4>Tordilho Branco</h4>
+            <p>Elegante cor prata e branca, porte nobre de puro-sangue.</p>
+          </div>
+        </div>
+
+        <div class="coat-card" data-coat="negro">
+          <div class="coat-color-dot" style="background: #1e1e24;"></div>
+          <div class="coat-info">
+            <h4>Negro Selvagem</h4>
+            <p>Preto profundo como a noite, veloz e imponente.</p>
+          </div>
+        </div>
+
+        <div class="coat-card" data-coat="palomino">
+          <div class="coat-color-dot" style="background: #e0ad53;"></div>
+          <div class="coat-info">
+            <h4>Palomino Dourado</h4>
+            <p>Dourado reluzente com crina e cauda de linho claro.</p>
+          </div>
+        </div>
+
+        <div class="coat-card" data-coat="pampa">
+          <div class="coat-color-dot" style="background: linear-gradient(135deg, #18181b 50%, #f0f2f5 50%);"></div>
+          <div class="coat-info">
+            <h4>Pampa Manchado</h4>
+            <p>Malhado em preto e branco característico de montaria rústica.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Touch Controls for Mobile / Tablets -->
+  <div id="touch-controls">
+    <div class="touch-btn-group">
+      <div style="display: flex; gap: 8px;">
+        <div id="touch-left" class="touch-btn">◀</div>
+        <div id="touch-up" class="touch-btn">▲</div>
+        <div id="touch-right" class="touch-btn">▶</div>
+      </div>
+      <div style="display: flex; justify-content: center;">
+        <div id="touch-down" class="touch-btn">▼</div>
+      </div>
+    </div>
+
+    <div class="touch-btn-group" style="align-items: flex-end;">
+      <div id="touch-neigh" class="touch-btn" style="background: rgba(142, 68, 173, 0.7); font-size: 14px;">H</div>
+      <div id="touch-sprint" class="touch-btn" style="background: rgba(230, 126, 34, 0.7); font-size: 13px;">⚡</div>
+      <div id="touch-jump" class="touch-btn" style="background: rgba(46, 204, 113, 0.8); width: 70px; height: 70px; font-size: 15px;">SALTAR</div>
+    </div>
+  </div>
+
+  <!-- Three.js Library (Local offline copy with CDN fallback) -->
+  <script src="libs/three.min.js"></script>
+  <script>
+    if (typeof THREE === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>');
+    }
+  </script>
+
+  <!-- Game Modules -->
+  <script src="js/audio.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/horse.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/game.js"></script>
+
+</body>
+</html>
+

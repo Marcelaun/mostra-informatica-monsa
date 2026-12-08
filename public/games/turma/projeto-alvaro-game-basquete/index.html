@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/projeto-alvaro-game-basquete/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Slam Dunk 3D - Ultimate Basketball Experience</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+    <!-- 3D Canvas Container -->
+    <div id="canvas-container"></div>
+    <!-- 2D Canvas Container -->
+    <canvas id="canvas-2d" class="hidden"></canvas>
+
+    <!-- UI Overlay / HUD -->
+    <div id="ui-overlay">
+        <!-- Top Bar: Scores & Match Status -->
+        <header class="top-bar">
+            <div class="brand">
+                <span class="brand-badge">NBA 3D</span>
+                <h1 class="brand-title">SLAM DUNK <span>PRO</span></h1>
+            </div>
+
+            <div class="score-board">
+                <div class="stat-card score-card">
+                    <span class="stat-label">PONTOS</span>
+                    <span id="score-val" class="stat-value">0</span>
+                </div>
+                <div class="stat-card streak-card" id="streak-container">
+                    <span class="stat-label">COMBO</span>
+                    <div class="streak-wrapper">
+                        <span id="streak-val" class="stat-value">0</span>
+                        <span id="fire-icon" class="fire-icon">🔥</span>
+                    </div>
+                </div>
+                <div class="stat-card timer-card" id="timer-box">
+                    <span class="stat-label" id="timer-label">TEMPO</span>
+                    <span id="timer-val" class="stat-value">60s</span>
+                </div>
+                <div class="stat-card best-card">
+                    <span class="stat-label">RECORDE</span>
+                    <span id="best-val" class="stat-value">0</span>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <button id="btn-dimension" class="hud-btn dimension-btn" title="Alternar entre Modo 3D e 2D Arcade">
+                    <span id="dimension-icon">🎮</span>
+                    <span id="dimension-label">3D</span>
+                </button>
+                <button id="btn-camera" class="hud-btn" title="Alternar Câmera (C)">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                        <path d="M4 4h3l2-2h6l2 2h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm8 14c3.31 0 6-2.69 6-6s-2.69-6-6-6-6 2.69-6 6 2.69 6 6 6zm0-2c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/>
+                    </svg>
+                    <span id="camera-label">Câmera 1</span>
+                </button>
+                <button id="btn-sound" class="hud-btn" title="Alternar Áudio (M)">
+                    <span id="sound-icon">🔊</span>
+                </button>
+                <button id="btn-help" class="hud-btn" title="Instruções e Dicas (?)">
+                    <span>❓</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dynamic In-Game Popups (Points, Swish, Streaks) -->
+        <div id="feedback-container"></div>
+
+        <!-- 2D Match Mode HUD (Team Scores) -->
+        <div id="match-2d-hud" class="match-hud hidden">
+            <div class="team-badge home">
+                <span class="team-dot orange"></span>
+                <span class="team-name">LARANJA</span>
+                <span id="score-home" class="team-score">0</span>
+            </div>
+            <div class="match-vs">VS</div>
+            <div class="team-badge away">
+                <span id="score-away" class="team-score">0</span>
+                <span class="team-name">ROXO</span>
+                <span class="team-dot purple"></span>
+            </div>
+        </div>
+
+        <!-- 2D Virtual On-Screen Controls for Movement & Actions -->
+        <div id="touch-controls-2d" class="touch-controls hidden">
+            <div class="touch-dpad">
+                <button id="btn-left" class="t-btn dpad" title="Andar para Esquerda (A / ←)">◀</button>
+                <button id="btn-right" class="t-btn dpad" title="Andar para Direita (D / →)">▶</button>
+            </div>
+            <div class="touch-actions">
+                <button id="btn-pass" class="t-btn action pass" title="Passe (K / P)">🏀 PASSE</button>
+                <button id="btn-jump" class="t-btn action jump" title="Pular / Toco (W / Espaço)">⬆ PULO</button>
+                <button id="btn-shoot" class="t-btn action shoot" title="Arremessar (J / Mouse)">🎯 CHUTE</button>
+            </div>
+        </div>
+
+        <!-- 2K Style Shot Timing Meter (Optional Pro-Shot mode) -->
+        <div id="shot-meter-wrapper" class="hidden">
+            <div class="meter-bar-track">
+                <div id="meter-fill" class="meter-bar-fill"></div>
+                <div class="meter-target-zone"></div>
+            </div>
+            <span class="meter-text">MIRA / FORÇA</span>
+        </div>
+
+        <!-- Bottom Controls & Game Mode Selector -->
+        <footer class="bottom-bar">
+            <!-- Mode Selector Pills -->
+            <div class="modes-bar">
+                <button class="mode-pill active" data-mode="classic">⏱️ 60 Segundos</button>
+                <button class="mode-pill" data-mode="streak">⚡ Sequência Perfeita</button>
+                <button class="mode-pill" data-mode="world">🌍 Volta ao Mundo</button>
+                <button class="mode-pill" data-mode="moving">🎪 Tabela Móvel</button>
+                <button class="mode-pill" data-mode="practice">🏀 Treino Livre</button>
+                <button class="mode-pill pill-2d" data-mode="arcade2d">🕹️ 2D Treino</button>
+                <button class="mode-pill pill-match" data-mode="match2d">🏆 2D Partida (Times & 2 Cestas)</button>
+            </div>
+
+            <!-- Skin Selector & Action Buttons -->
+            <div class="controls-action-row">
+                <div class="ball-skin-selector">
+                    <span class="skin-label">BOLA:</span>
+                    <button class="skin-btn active" data-skin="classic" title="Clássica NBA">🏀 Laranja</button>
+                    <button class="skin-btn" data-skin="cyber" title="Cyberpunk Neon">⚡ Cyber Neon</button>
+                    <button class="skin-btn" data-skin="gold" title="Campeão de Ouro">🏆 Ouro 24k</button>
+                    <button class="skin-btn" data-skin="magma" title="Bola de Fogo">🔥 Magma</button>
+                </div>
+
+                <div class="center-instruction" id="drag-hint">
+                    <span class="pulse-icon">👆</span>
+                    <span>Arraste a bola para trás e solte para arremessar!</span>
+                </div>
+
+                <div class="right-buttons">
+                    <button id="btn-restart" class="action-btn restart-btn">
+                        <span>🔄</span> Reiniciar
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Instructions Modal -->
+    <div id="help-modal" class="modal-backdrop hidden">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2>Como Jogar Slam Dunk 3D 🏀</h2>
+                <button id="btn-close-modal" class="close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="guide-item">
+                    <div class="guide-icon">🎯</div>
+                    <div>
+                        <h3>Como Arremessar</h3>
+                        <p><strong>Arrastar e Soltar:</strong> Clique e segure na bola de basquete, puxe para trás para mirar a trajetória e solte para arremessar!</p>
+                        <p><strong>No Teclado/Mouse:</strong> Use o botão esquerdo para mirar com a linha guia de arco parabólico.</p>
+                    </div>
+                </div>
+                <div class="guide-item">
+                    <div class="guide-icon">✨</div>
+                    <div>
+                        <h3>Pontuações Especiais</h3>
+                        <p><strong>Cesta Normal:</strong> +2 Pontos (ou +3 pontos além do arco)</p>
+                        <p><strong>SWISH (Só Rede!):</strong> +5 Pontos sem tocar no aro</p>
+                        <p><strong>Combo / ON FIRE:</strong> 3 cestas seguidas acendem o modo em chamas multiplicando seus pontos!</p>
+                    </div>
+                </div>
+                <div class="guide-item">
+                    <div class="guide-icon">🕹️</div>
+                    <div>
+                        <h3>Atalhos Rápidos</h3>
+                        <p><kbd>C</kbd> - Alternar Câmeras (3ª Pessoa, Ação Dinâmica, Lateral TV, Órbita Livre)</p>
+                        <p><kbd>R</kbd> - Reiniciar Jogo</p>
+                        <p><kbd>M</kbd> - Ligar/Desligar Efeitos Sonoros</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-start-playing" class="primary-btn">BORA JOGAR! 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Game Over Modal -->
+    <div id="gameover-modal" class="modal-backdrop hidden">
+        <div class="modal-card gameover-card">
+            <h2 id="gameover-title">FIM DE JOGO! ⏱️</h2>
+            <div class="gameover-stats">
+                <div class="stat-highlight">
+                    <span class="label">PONTUAÇÃO FINAL</span>
+                    <span id="final-score" class="big-number">0</span>
+                </div>
+                <div class="stat-details-grid">
+                    <div class="sub-stat">
+                        <span>Cestas Totais:</span>
+                        <strong id="final-baskets">0</strong>
+                    </div>
+                    <div class="sub-stat">
+                        <span>Aproveitamento:</span>
+                        <strong id="final-accuracy">0%</strong>
+                    </div>
+                    <div class="sub-stat">
+                        <span>Maior Sequência:</span>
+                        <strong id="final-streak">0</strong>
+                    </div>
+                    <div class="sub-stat">
+                        <span>Swish (Só Rede):</span>
+                        <strong id="final-swish">0</strong>
+                    </div>
+                </div>
+                <div id="new-record-badge" class="new-record hidden">🎉 NOVO RECORDE PESSOAL!</div>
+            </div>
+            <div class="modal-footer">
+                <button id="btn-play-again" class="primary-btn pulse">JOGAR NOVAMENTE 🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Core Game Logic -->
+    <script src="game2d.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

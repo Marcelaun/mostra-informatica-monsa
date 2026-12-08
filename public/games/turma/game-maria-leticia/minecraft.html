@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Minecraft 3D - Three.js Web Edition</title>
+  <meta name="description" content="Um clone incrível e completo de Minecraft 3D desenvolvido com Three.js e WebGL com terreno procedural, física de blocos, áudio sintetizado e ciclo dia/noite.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='35' fill='%235dae32'/><rect y='35' width='100' height='65' fill='%23866043'/></svg>">
+</head>
+<body>
+
+  <!-- 3D Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Reticle Crosshair -->
+  <div id="crosshair"></div>
+
+  <!-- Water & Damage Overlays -->
+  <div id="water-overlay"></div>
+  <div id="damage-overlay"></div>
+
+  <!-- In-Game HUD -->
+  <div id="hud">
+    <!-- Top Left Information Badges -->
+    <div class="top-info">
+      <div class="top-badge mode-badge">
+        <span>MINECRAFT 3D</span>
+        <span style="color: #94a3b8; font-size: 9px;">(Three.js r128)</span>
+      </div>
+      <div id="fly-indicator" class="top-badge">
+        VOAR: DESLIGADO [F]
+      </div>
+    </div>
+
+    <!-- F3 Debug Screen -->
+    <div id="f3-screen"></div>
+
+    <!-- Floating Notification Toast -->
+    <div id="notification"></div>
+
+    <!-- Bottom Hotbar -->
+    <div id="hotbar-container">
+      <div id="item-label">Grama (Grass)</div>
+      <div id="hotbar">
+        <!-- Generated dynamically in JS with 9 slots -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Start Game / Instructions Modal -->
+  <div id="start-modal" class="modal-overlay">
+    <div class="modal-card">
+      <h1 class="modal-title">MINECRAFT THREE.JS</h1>
+      <p class="modal-desc">
+        Explore, destrua e construa seu próprio mundo 3D voxel com física, iluminação dinâmica, ciclo de dia e noite, e efeitos sonoros autênticos!
+      </p>
+
+      <div class="control-grid">
+        <div class="control-item">
+          <span class="key-badge">W A S D</span>
+          <span>Mover-se</span>
+        </div>
+        <div class="control-item">
+          <span class="key-badge">ESPAÇO</span>
+          <span>Pular / Subir</span>
+        </div>
+        <div class="control-item">
+          <span class="key-badge">CLIQUE ESQ</span>
+          <span>Quebrar Bloco</span>
+        </div>
+        <div class="control-item">
+          <span class="key-badge">CLIQUE DIR</span>
+          <span>Colocar Bloco / TNT</span>
+        </div>
+        <div class="control-item">
+          <span class="key-badge">1 - 9 / SCROLL</span>
+          <span>Selecionar Bloco</span>
+        </div>
+        <div class="control-item">
+          <span class="key-badge">E</span>
+          <span>Abrir Inventário</span>
+        </div>
+        <div class="control-item">
+          <span class="key-badge">F</span>
+          <span>Modo Voo Livre</span>
+        </div>
+        <div class="control-item">
+          <span class="key-badge">SHIFT / CTRL</span>
+          <span>Agachar / Correr</span>
+        </div>
+        <div class="control-item">
+          <span class="key-badge">CLIQUE MEIO</span>
+          <span>Copiar Bloco</span>
+        </div>
+        <div class="control-item">
+          <span class="key-badge">F3</span>
+          <span>Painel FPS & Coordenadas</span>
+        </div>
+      </div>
+
+      <button id="start-btn" class="btn-primary">ENTRAR NO MUNDO</button>
+    </div>
+  </div>
+
+  <!-- Pause & Settings Modal -->
+  <div id="pause-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h2 class="modal-title">JOGO PAUSADO</h2>
+      <p class="modal-desc">Clique em Continuar para voltar ao controle da câmera com o mouse.</p>
+
+      <div class="settings-list">
+        <div class="setting-row">
+          <span>Efeitos Sonoros:</span>
+          <input type="range" id="volume-slider" min="0" max="1" step="0.05" value="0.5">
+        </div>
+        <div class="setting-row">
+          <span>Música Ambiente:</span>
+          <input type="range" id="music-slider" min="0" max="1" step="0.05" value="0.25">
+        </div>
+        <div class="setting-row">
+          <span>Iluminação do Céu:</span>
+          <select id="time-select">
+            <option value="cycle">Ciclo Automático</option>
+            <option value="day">Sempre Dia</option>
+            <option value="sunset">Pôr do Sol</option>
+            <option value="night">Noite Estrelada</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="menu-buttons">
+        <button id="resume-btn" class="btn-primary">CONTINUAR JOGANDO</button>
+        <div class="menu-row">
+          <button id="gen-hills-btn" class="btn-secondary" title="Gera um terreno natural com colinas e árvores">Colinas</button>
+          <button id="gen-flat-btn" class="btn-secondary" title="Gera um mundo plano ideal para construções">Plano</button>
+          <button id="gen-mountains-btn" class="btn-secondary" title="Gera picos altos e montanhas rochosas">Montanhas</button>
+        </div>
+        <button id="reset-world-btn" class="btn-danger">LIMPAR E REINICIAR MUNDO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Inventory Modal Palette -->
+  <div id="inventory-modal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <h2 class="modal-title">INVENTÁRIO DE BLOCOS</h2>
+      <p class="modal-desc">Escolha qualquer bloco para adicionar à sua barra de ferramentas rápida:</p>
+      <div id="inventory-grid" class="inventory-grid">
+        <!-- 20 block items dynamically rendered here -->
+      </div>
+      <button id="close-inventory-btn" class="btn-secondary" style="margin-top: 10px;">VOLTAR AO JOGO [E]</button>
+    </div>
+  </div>
+
+  <!-- Three.js Library -->
+  <script src="js/libs/three.min.js"></script>
+
+  <!-- Game Modules -->
+  <script src="js/audio.js"></script>
+  <script src="js/textures.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/game.js"></script>
+
+</body>
+</html>

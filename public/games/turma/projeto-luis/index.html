@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/projeto-luis/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>CyberDrive 3D - Neon Velocity | Three.js Car Game</title>
+  <meta name="description" content="Jogo de corrida e drift 3D arcade desenvolvido em Three.js com estética cyberpunk, física de drift, turbo nitro, áudio procedural sintetizado e minimapa dinâmico.">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    window.addEventListener('error', function(e) {
+      console.error("Erro detectado:", e);
+      var banner = document.getElementById('debug-error-banner');
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'debug-error-banner';
+        banner.style.cssText = 'position:fixed;top:10px;left:10px;right:10px;background:rgba(220,20,60,0.95);color:#fff;padding:15px;z-index:9999999;border-radius:10px;font-family:monospace;box-shadow:0 4px 25px rgba(0,0,0,0.8);border:1px solid #ff4466;';
+        document.body ? document.body.appendChild(banner) : document.documentElement.appendChild(banner);
+      }
+      banner.innerHTML = '<strong>⚠️ Erro:</strong> ' + e.message + '<br><small>' + (e.filename || '') + ':' + (e.lineno || '') + '</small>';
+    });
+  </script>
+</head>
+<body>
+  <!-- 3D Canvas Viewport -->
+  <div id="canvas-container">
+    <canvas id="webgl-canvas"></canvas>
+  </div>
+
+  <!-- Warp / Speed Lines Visual FX Overlay -->
+  <div id="speed-lines-overlay"></div>
+  <div id="vignette"></div>
+
+  <!-- HUD Layer -->
+  <div id="hud">
+    <!-- TOP ROW: Lap Stats, Drift Banner & Minimap -->
+    <header class="hud-top">
+      <!-- LAP & TIMER STATS -->
+      <div class="glass-panel timer-panel">
+        <div class="timer-row">
+          <span class="hud-label">VOLTA:</span>
+          <span id="hud-lap" class="hud-value highlight">1 / 3</span>
+        </div>
+        <div class="timer-row">
+          <span class="hud-label">TEMPO:</span>
+          <span id="hud-time" class="hud-value">00:00.00</span>
+        </div>
+        <div class="timer-row">
+          <span class="hud-label">RECORDE:</span>
+          <span id="hud-best-time" class="hud-value gold">--:--.--</span>
+        </div>
+      </div>
+
+      <!-- DYNAMIC DRIFT SCORE DISPLAY -->
+      <div id="drift-panel" class="glass-panel drift-panel">
+        <span class="drift-title">DRIFT COMBO</span>
+        <span id="hud-drift-score" class="drift-score">+0</span>
+        <span id="hud-drift-mult" class="drift-multiplier">x1</span>
+      </div>
+
+      <!-- MINIMAP RADAR -->
+      <div class="glass-panel minimap-panel">
+        <div class="minimap-compass">N ▲</div>
+        <canvas id="minimap-canvas" width="140" height="140"></canvas>
+      </div>
+    </header>
+
+    <!-- CENTER ANNOUNCEMENTS & POPUPS -->
+    <div class="hud-center">
+      <div id="big-announcement"></div>
+      <div id="countdown-display"></div>
+    </div>
+
+    <!-- BOTTOM ROW: Speedometer, Nitro Gauge & Action Controls -->
+    <footer class="hud-bottom">
+      <div class="speedometer-cluster">
+        <!-- CIRCULAR SPEEDOMETER -->
+        <div class="speedo-card">
+          <svg class="speedo-svg" viewBox="0 0 200 200">
+            <defs>
+              <linearGradient id="speedo-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00f3ff" />
+                <stop offset="70%" stop-color="#ffe600" />
+                <stop offset="100%" stop-color="#ff007f" />
+              </linearGradient>
+            </defs>
+            <circle class="gauge-bg" cx="100" cy="100" r="90" />
+            <circle id="gauge-fill" class="gauge-fill" cx="100" cy="100" r="90" />
+          </svg>
+          <div class="speedo-content">
+            <div id="hud-gear" class="gear-badge">1</div>
+            <div id="hud-speed" class="speed-number">0</div>
+            <div class="speed-unit">KM/H</div>
+          </div>
+        </div>
+
+        <!-- NITRO & RPM CLUSTER -->
+        <div class="nitro-cluster">
+          <div class="nitro-header">
+            <span class="nitro-title"><span class="icon">⚡</span> NITRO</span>
+            <span id="nitro-pct" class="nitro-pct">100%</span>
+          </div>
+          <div class="nitro-bar-container">
+            <div id="nitro-fill" class="nitro-bar-fill"></div>
+          </div>
+
+          <div class="nitro-header" style="margin-top: 4px;">
+            <span class="nitro-title" style="color: rgba(255,255,255,0.7); font-size: 10px;">RPM TACHO</span>
+          </div>
+          <div class="rpm-bar-container">
+            <div id="rpm-fill" class="rpm-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HUD QUICK ACTION BUTTONS -->
+      <div class="hud-actions">
+        <button id="btn-sound" class="action-btn active" title="Alternar Efeitos Sonoros">🔊 SFX ON</button>
+        <button id="btn-music" class="action-btn" title="Alternar Synthwave BGM (Tecla M)">🎵 BGM: OFF</button>
+        <button id="btn-camera" class="action-btn" title="Mudar Câmera (Tecla C)">📷 CÂMERA</button>
+        <button id="btn-theme" class="action-btn" title="Mudar Clima/Luz (Tecla L)">🌆 TEMA</button>
+        <button id="btn-reset" class="action-btn" title="Reposição de Pista (Tecla R)">🔄 RESET</button>
+        <button id="btn-garage" class="action-btn active" title="Garagem & Configurações (Tecla ESC)">⚙️ GARAGEM</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ON-SCREEN TOUCH CONTROLS FOR MOBILE / TABLET -->
+  <div id="touch-controls">
+    <div class="touch-left">
+      <button id="touch-left" class="touch-btn">◀</button>
+      <button id="touch-right" class="touch-btn">▶</button>
+    </div>
+    <div class="touch-right">
+      <button id="touch-drift" class="touch-btn" title="Drift">⚡</button>
+      <button id="touch-brake" class="touch-btn pedal-brake">FREIO</button>
+      <button id="touch-gas" class="touch-btn pedal-gas">ACEL</button>
+      <button id="touch-nitro" class="touch-btn nitro-touch">🚀</button>
+    </div>
+  </div>
+
+  <!-- GARAGE & CUSTOMIZATION MODAL -->
+  <div id="garage-modal" class="modal-overlay">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title">CYBER<span class="accent">GARAGE</span> & OPÇÕES</h2>
+        <button id="btn-close-modal" class="close-btn">&times;</button>
+      </div>
+
+      <!-- CAR PAINT SELECTOR -->
+      <div class="custom-section">
+        <label class="section-label">PINTURA DA LATARIA</label>
+        <div class="swatch-grid">
+          <div class="color-swatch active" data-color="00f3ff" style="background: #00f3ff;" title="Cyber Cyan"></div>
+          <div class="color-swatch" data-color="ff007f" style="background: #ff007f;" title="Neon Pink"></div>
+          <div class="color-swatch" data-color="00ff66" style="background: #00ff66;" title="Toxic Lime"></div>
+          <div class="color-swatch" data-color="ff1122" style="background: #ff1122;" title="Lava Red"></div>
+          <div class="color-swatch" data-color="ffe600" style="background: #ffe600;" title="Solar Gold"></div>
+          <div class="color-swatch" data-color="9d00ff" style="background: #9d00ff;" title="Ultra Violet"></div>
+          <div class="color-swatch" data-color="ffffff" style="background: #ffffff;" title="Pearl White"></div>
+          <div class="color-swatch" data-color="12141a" style="background: #12141a;" title="Stealth Black"></div>
+        </div>
+      </div>
+
+      <!-- UNDERGLOW NEON SELECTOR -->
+      <div class="custom-section">
+        <label class="section-label">NEON UNDERGLOW (CHÃO)</label>
+        <div class="swatch-grid">
+          <div class="color-swatch underglow-swatch active" data-color="00f3ff" style="background: #00f3ff;" title="Cyan Glow"></div>
+          <div class="color-swatch underglow-swatch" data-color="ff007f" style="background: #ff007f;" title="Magenta Glow"></div>
+          <div class="color-swatch underglow-swatch" data-color="00ff66" style="background: #00ff66;" title="Lime Glow"></div>
+          <div class="color-swatch underglow-swatch" data-color="ffe600" style="background: #ffe600;" title="Yellow Glow"></div>
+          <div class="color-swatch underglow-swatch" data-color="ff1122" style="background: #ff1122;" title="Red Glow"></div>
+        </div>
+      </div>
+
+      <!-- CONTROLS CHEATSHEET -->
+      <div class="custom-section">
+        <label class="section-label">CONTROLES DO JOGO</label>
+        <div class="controls-list">
+          <div class="controls-item"><span>Acelerar</span><span class="key-badge">W / ↑ / RT</span></div>
+          <div class="controls-item"><span>Frear / Marcha Ré</span><span class="key-badge">S / ↓ / LT</span></div>
+          <div class="controls-item"><span>Virar Direção</span><span class="key-badge">A, D / ←, → / Stick</span></div>
+          <div class="controls-item"><span>Freio de Mão / Drift</span><span class="key-badge">ESPAÇO / Botão B</span></div>
+          <div class="controls-item"><span>Nitro Boost</span><span class="key-badge">SHIFT / Botão A</span></div>
+          <div class="controls-item"><span>Alternar Câmeras</span><span class="key-badge">C</span></div>
+          <div class="controls-item"><span>Repor Carro na Pista</span><span class="key-badge">R</span></div>
+          <div class="controls-item"><span>Música Synthwave</span><span class="key-badge">M</span></div>
+          <div class="controls-item"><span>Modo de Iluminação</span><span class="key-badge">L</span></div>
+          <div class="controls-item"><span>Pausar / Garagem</span><span class="key-badge">ESC / P</span></div>
+        </div>
+      </div>
+
+      <button id="btn-resume" class="btn-primary">CONTINUAR CORRIDA 🏎️💨</button>
+    </div>
+  </div>
+
+  <!-- Core Three.js Engine -->
+  <script src="three.min.js"></script>
+
+  <!-- Game Modules -->
+  <script src="audio.js"></script>
+  <script src="car.js"></script>
+  <script src="track.js"></script>
+  <script src="physics.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

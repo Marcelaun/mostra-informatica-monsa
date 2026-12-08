@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/projeto-carros-yasmin/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Carros Rebaixados Brasil 3D - Three.js</title>
+  <meta name="description" content="Jogo 3D de Carros Rebaixados com Suspensão a Ar, Som Automotivo, Paredão de Som e Cidade Brasileira em Three.js.">
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Configuração de ImportMap para Three.js ES Modules -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./three.module.js",
+      "three/addons/": "./"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Contêiner do Canvas WebGL 3D -->
+  <div id="canvas-container"></div>
+
+  <!-- Interface HUD Overlay -->
+  <div id="hud-overlay">
+    <!-- Topo -->
+    <header class="hud-top">
+      <div class="brand-badge interactive">
+        <h1>REBAIXADOS 3D</h1>
+        <span class="status-tag">ESTILO BRASIL</span>
+      </div>
+
+      <div class="top-actions interactive">
+        <div id="fps-counter" class="fps-badge" title="Quadros por segundo">60 FPS</div>
+        <button id="btn-graphics" class="hud-btn" title="Configurações de Gráficos e Desempenho">
+          <span>⚙️</span> <span>Gráficos</span>
+        </button>
+        <button id="btn-stereo" class="hud-btn" title="Ligar Som Automotivo (M)">
+          <span>🔊</span> <span id="stereo-label">Paredão: OFF</span>
+        </button>
+        <button id="btn-lights" class="hud-btn active" title="Faróis e Neon (F)">
+          <span>💡</span> <span>Luzes</span>
+        </button>
+        <button id="btn-tod" class="hud-btn" title="Alternar Dia / Noite">
+          <span>🌙</span> <span id="tod-label">Noite</span>
+        </button>
+        <button id="btn-camera" class="hud-btn" title="Mudar Câmera (C)">
+          <span>🎥</span> <span id="cam-label">3ª Pessoa</span>
+        </button>
+        <button id="btn-garage" class="hud-btn" title="Oficina / Garagem (G)">
+          <span>🔧</span> <span>Oficina</span>
+        </button>
+        <button id="btn-help" class="hud-btn" title="Controles e Atalhos (?)">
+          <span>❓</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Lateral: Controle da Suspensão a Ar -->
+    <aside class="suspension-panel interactive">
+      <div class="panel-header">SUSPENSÃO A AR</div>
+      
+      <!-- Dianteira -->
+      <div class="susp-group">
+        <div class="susp-label">
+          <span>Frente</span>
+          <span id="front-psi">20 PSI</span>
+        </div>
+        <div class="susp-buttons">
+          <button id="btn-front-down" class="susp-btn" title="Descer Frente (Q)">▼</button>
+          <button id="btn-front-up" class="susp-btn" title="Subir Frente (E)">▲</button>
+        </div>
+      </div>
+
+      <!-- Traseira -->
+      <div class="susp-group">
+        <div class="susp-label">
+          <span>Traseira</span>
+          <span id="rear-psi">20 PSI</span>
+        </div>
+        <div class="susp-buttons">
+          <button id="btn-rear-down" class="susp-btn" title="Descer Traseira (Z)">▼</button>
+          <button id="btn-rear-up" class="susp-btn" title="Subir Traseira (C)">▲</button>
+        </div>
+      </div>
+
+      <!-- Ações Rápidas -->
+      <div class="quick-actions">
+        <button id="btn-slam" class="slam-btn" title="Socar no Chão (X)">SOCAR NO CHÃO (0mm)</button>
+        <button id="btn-lift" class="susp-btn" title="Subir Tudo">LEVANTAR TUDO</button>
+        <button id="btn-dance" class="susp-btn" title="Dança da Suspensão">PULAR / DANÇAR</button>
+      </div>
+    </aside>
+
+    <!-- Controles Touch para Mobile / Tablet -->
+    <div class="touch-controls interactive">
+      <div class="touch-cluster">
+        <button id="touch-left" class="touch-btn">◀</button>
+        <button id="touch-right" class="touch-btn">▶</button>
+      </div>
+      <div class="touch-cluster">
+        <button id="touch-brake" class="touch-btn" style="background: rgba(255,0,85,0.4)">🛑</button>
+        <button id="touch-reverse" class="touch-btn">▼</button>
+        <button id="touch-gas" class="touch-btn" style="background: rgba(0,255,136,0.3)">▲</button>
+      </div>
+    </div>
+
+    <!-- Rodapé: Rádio Automotivo e Velocímetro -->
+    <footer class="hud-bottom">
+      <!-- Player do Paredão de Som -->
+      <div class="stereo-player-hud interactive" id="stereo-card">
+        <div class="equalizer-bars">
+          <div class="eq-bar" id="eq-1"></div>
+          <div class="eq-bar" id="eq-2"></div>
+          <div class="eq-bar" id="eq-3"></div>
+          <div class="eq-bar" id="eq-4"></div>
+          <div class="eq-bar" id="eq-5"></div>
+        </div>
+        <div class="stereo-info">
+          <span class="stereo-title">PAREDÃO DE SOM BR</span>
+          <span class="stereo-sub" id="stereo-status">SUBGRAVE 808 PRONTO</span>
+        </div>
+      </div>
+
+      <!-- Painel de Instrumentos / Velocímetro -->
+      <div class="gauge-cluster interactive">
+        <div class="speed-display">
+          <div class="speed-number" id="speed-val">0</div>
+          <div class="speed-unit">KM / H</div>
+        </div>
+
+        <div class="tach-cluster">
+          <div class="tach-meta">
+            <span class="gear-badge" id="gear-val">1ª</span>
+            <span class="rpm-text"><span id="rpm-val">900</span> RPM</span>
+            <div class="shift-light" id="shift-light"></div>
+          </div>
+          <div class="rpm-bar-container">
+            <div class="rpm-bar-fill" id="rpm-bar"></div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal da Oficina / Garagem Custom -->
+  <div id="garage-modal" class="modal-overlay">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2>OFICINA CUSTOM 0KM</h2>
+        <button id="close-garage" class="close-modal-btn">&times;</button>
+      </div>
+
+      <!-- Escolha do Modelo -->
+      <div class="custom-section">
+        <h3>1. Escolher Carroceria</h3>
+        <div class="car-selector">
+          <div class="car-card selected" data-model="gol">
+            <div class="car-card-name">GOL QUADRADO</div>
+            <div class="car-card-desc">O clássico do rolê, frente GTI</div>
+          </div>
+          <div class="car-card" data-model="saveiro">
+            <div class="car-card-name">SAVEIRO CROSS</div>
+            <div class="car-card-desc">Super Paredão de Som na Caçamba</div>
+          </div>
+          <div class="car-card" data-model="sedan">
+            <div class="car-card-name">SEDAN STANCE</div>
+            <div class="car-card-desc">Aerofólio esportivo e teto solar</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pintura da Lataria -->
+      <div class="custom-section">
+        <h3>2. Pintura da Lataria</h3>
+        <div class="color-palette" id="car-colors">
+          <div class="color-swatch active" style="background: #d91424" data-color="0xd91424" title="Vermelho Candy"></div>
+          <div class="color-swatch" style="background: #0d0d0d" data-color="0x0d0d0d" title="Preto Black Piano"></div>
+          <div class="color-swatch" style="background: #f0f0f5" data-color="0xf0f0f5" title="Branco Pérola"></div>
+          <div class="color-swatch" style="background: #0044cc" data-color="0x0044cc" title="Azul Metálico"></div>
+          <div class="color-swatch" style="background: #ffaa00" data-color="0xffaa00" title="Amarelo Ouro"></div>
+          <div class="color-swatch" style="background: #8800cc" data-color="0x8800cc" title="Roxo Meia-Noite"></div>
+          <div class="color-swatch" style="background: #888888" data-color="0x888888" title="Prata Lunar"></div>
+        </div>
+      </div>
+
+      <!-- Cor das Rodas -->
+      <div class="custom-section">
+        <h3>3. Cor dos Aros e Rodas</h3>
+        <div class="color-palette" id="wheel-colors">
+          <div class="color-swatch active" style="background: #dddddd" data-color="0xdddddd" title="Alumínio Diamantado"></div>
+          <div class="color-swatch" style="background: #cca020" data-color="0xcca020" title="Dourado BBS"></div>
+          <div class="color-swatch" style="background: #111111" data-color="0x111111" title="Preto Fosco"></div>
+          <div class="color-swatch" style="background: #b05020" data-color="0xb05020" title="Bronze Metálico"></div>
+          <div class="color-swatch" style="background: #cc1122" data-color="0xcc1122" title="Vermelho Esportivo"></div>
+        </div>
+      </div>
+
+      <!-- Neon Underglow -->
+      <div class="custom-section">
+        <h3>4. Iluminação Neon Embaixo do Carro</h3>
+        <div class="color-palette" id="neon-colors">
+          <div class="color-swatch active" style="background: #00ffff" data-color="0x00ffff" title="Ciano"></div>
+          <div class="color-swatch" style="background: #ff0077" data-color="0xff0077" title="Rosa Choque"></div>
+          <div class="color-swatch" style="background: #00ff66" data-color="0x00ff66" title="Verde Ácido"></div>
+          <div class="color-swatch" style="background: #aa00ff" data-color="0xaa00ff" title="Roxo Elétrico"></div>
+          <div class="color-swatch" style="background: #ffaa00" data-color="0xffaa00" title="Laranja Queimado"></div>
+        </div>
+      </div>
+
+      <button id="btn-save-garage" class="slam-btn" style="margin-top: 10px;">VOLTAR AO ROLÊ</button>
+    </div>
+  </div>
+
+  <!-- Modal de Ajuda e Controles -->
+  <div id="help-modal" class="modal-overlay">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2>CONTROLES DO JOGO</h2>
+        <button id="close-help" class="close-modal-btn">&times;</button>
+      </div>
+
+      <table class="key-table">
+        <tr>
+          <td><span class="key-badge">W</span> ou <span class="key-badge">▲</span></td>
+          <td>Acelerar o carro</td>
+        </tr>
+        <tr>
+          <td><span class="key-badge">S</span> ou <span class="key-badge">▼</span></td>
+          <td>Frear / Marcha à Ré</td>
+        </tr>
+        <tr>
+          <td><span class="key-badge">A / D</span> ou <span class="key-badge">◀ / ▶</span></td>
+          <td>Virar o volante (Esterçar)</td>
+        </tr>
+        <tr>
+          <td><span class="key-badge">ESPAÇO</span></td>
+          <td>Freio de mão / Drift / Burnout</td>
+        </tr>
+        <tr>
+          <td><span class="key-badge">Q / E</span></td>
+          <td>Descer / Subir suspensão DIANTEIRA</td>
+        </tr>
+        <tr>
+          <td><span class="key-badge">Z / C</span></td>
+          <td>Descer / Subir suspensão TRASEIRA</td>
+        </tr>
+        <tr>
+          <td><span class="key-badge">X</span></td>
+          <td>Socar no Chão (0mm) / Levantar tudo</td>
+        </tr>
+        <tr>
+          <td><span class="key-badge">B</span></td>
+          <td>Buzina ("Fom-fom")</td>
+        </tr>
+        <tr>
+          <td><span class="key-badge">F</span></td>
+          <td>Ligar / Desligar Faróis e Neon</td>
+        </tr>
+        <tr>
+          <td><span class="key-badge">M</span></td>
+          <td>Ligar / Desligar Paredão de Som Automotivo</td>
+        </tr>
+        <tr>
+          <td><span class="key-badge">G</span></td>
+          <td>Abrir Oficina / Garagem de Customização</td>
+        </tr>
+        <tr>
+          <td><span class="key-badge">O</span></td>
+          <td>Abrir Configurações de Gráficos e Desempenho (FPS)</td>
+        </tr>
+        <tr>
+          <td><span class="key-badge">C</span> ou <span class="key-badge">V</span></td>
+          <td>Trocar Câmera (3ª Pessoa, Traseira Rente ao Chão, Capô, Órbita Livre)</td>
+        </tr>
+        <tr>
+          <td><span class="key-badge">R</span></td>
+          <td>Resetar posição do carro na pista</td>
+        </tr>
+      </table>
+
+      <button id="btn-close-help-confirm" class="slam-btn">ENTENDIDO, VAMOS ACELERAR!</button>
+    </div>
+  </div>
+
+  <!-- Modal de Configurações de Gráficos e Desempenho -->
+  <div id="graphics-modal" class="modal-overlay">
+    <div class="modal-window">
+      <div class="modal-header">
+        <h2>CONFIGURAÇÕES DE GRÁFICOS</h2>
+        <button id="close-graphics" class="close-modal-btn">&times;</button>
+      </div>
+
+      <!-- Presets Rápidos -->
+      <div class="custom-section">
+        <h3>1. Predefinição Rápida</h3>
+        <div class="preset-selector">
+          <div class="preset-card" data-preset="low">
+            <div class="preset-icon">⚡</div>
+            <div class="preset-title">MUITO LEVE</div>
+            <div class="preset-desc">Máximo FPS / PCs e Notebooks fracos (Sem sombras)</div>
+          </div>
+          <div class="preset-card selected" data-preset="medium">
+            <div class="preset-icon">⚖️</div>
+            <div class="preset-title">EQUILIBRADO</div>
+            <div class="preset-desc">Bom desempenho e visual nítido (Recomendado)</div>
+          </div>
+          <div class="preset-card" data-preset="high">
+            <div class="preset-icon">💎</div>
+            <div class="preset-title">ALTO</div>
+            <div class="preset-desc">Sombras suaves, todas as luzes e alta nitidez</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ajustes Detalhados -->
+      <div class="custom-section">
+        <h3>2. Ajustes Detalhados</h3>
+        
+        <div class="settings-grid">
+          <div class="setting-item">
+            <label for="opt-resolution">Resolução de Renderização</label>
+            <select id="opt-resolution" class="settings-select">
+              <option value="0.75">Baixa (0.75x) - Muito Leve</option>
+              <option value="1.0" selected>Normal (1.0x) - Padrão</option>
+              <option value="1.5">Alta (1.5x) - Ultra Nítido</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <label for="opt-shadows">Sombras Dinâmicas</label>
+            <select id="opt-shadows" class="settings-select">
+              <option value="off">Desligadas (Ganha Muito FPS!)</option>
+              <option value="low" selected>Leves (512px)</option>
+              <option value="high">Suaves (1024px)</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <label for="opt-streetlights">Luzes dos Postes da Cidade</label>
+            <select id="opt-streetlights" class="settings-select">
+              <option value="off">Desligadas (Mais Leve)</option>
+              <option value="on" selected>Ligadas</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <label for="opt-particles">Partículas (Faíscas / Fumaça)</label>
+            <select id="opt-particles" class="settings-select">
+              <option value="low">Reduzidas (Menos processamento)</option>
+              <option value="full" selected>Completas</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <label for="opt-fps">Contador de FPS na Tela</label>
+            <select id="opt-fps" class="settings-select">
+              <option value="on" selected>Exibir FPS</option>
+              <option value="off">Ocultar</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-save-graphics" class="slam-btn" style="margin-top: 10px;">APLICAR E FECHAR</button>
+    </div>
+  </div>
+
+  <!-- Script Principal do Jogo -->
+  <script type="module" src="game.js"></script>
+</body>
+</html>

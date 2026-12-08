@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/arthur-game-freefire/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Free Fire 3D - Battle Royale Bermuda</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Three.js Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <!-- Container 3D WebGL -->
+    <div id="game-container"></div>
+
+    <!-- Efeitos de Tela -->
+    <div id="damage-flash"></div>
+    <div id="gas-overlay"></div>
+
+    <!-- Interface do Jogo (HUD) -->
+    <div id="hud">
+        <!-- Minimap / Radar Bermuda -->
+        <div id="minimap-wrapper">
+            <canvas id="minimap-canvas" width="130" height="130"></canvas>
+        </div>
+
+        <!-- Barra Superior: Vivos e Abates -->
+        <div id="top-status">
+            <div class="status-box">
+                <span>👥</span>
+                <span id="alive-count">16 VIVOS</span>
+            </div>
+            <div class="status-box">
+                <span>💀</span>
+                <span id="kill-count">0 ABATES</span>
+            </div>
+        </div>
+
+        <!-- Feed de Eliminações (Kill Feed) -->
+        <div id="kill-feed"></div>
+
+        <!-- Mira Crosshair Dinâmica -->
+        <div id="crosshair">
+            <div class="ch-dot"></div>
+            <div class="ch-line ch-top"></div>
+            <div class="ch-line ch-bottom"></div>
+            <div class="ch-line ch-left"></div>
+            <div class="ch-line ch-right"></div>
+        </div>
+
+        <!-- Marcador de Acerto (Hitmarker) -->
+        <div id="hit-marker"></div>
+
+        <!-- Mira Telescópica da Sniper AWM -->
+        <div id="sniper-scope">
+            <div class="scope-crosshair"></div>
+            <div class="scope-line-h"></div>
+            <div class="scope-line-v"></div>
+        </div>
+
+        <!-- Notificação de Loot Coletado -->
+        <div id="loot-notification"></div>
+
+        <!-- Barra de Vida e Colete -->
+        <div id="player-stats">
+            <div class="stat-bar-container">
+                <div id="armor-bar"></div>
+            </div>
+            <div class="stat-bar-container hp-container">
+                <div id="hp-bar"></div>
+                <div id="hp-text">200 / 200</div>
+            </div>
+        </div>
+
+        <!-- Habilidades e Recursos Rápidos (Gel e Kit) -->
+        <div id="quick-slots">
+            <div class="slot-box" title="Parede de Gelo [G]">
+                <span class="slot-icon">🧊</span>
+                <span class="slot-badge" id="gloo-count">3</span>
+                <span class="slot-key">[G] GEL</span>
+            </div>
+            <div class="slot-box" title="Kit Médico [F]">
+                <span class="slot-icon">➕</span>
+                <span class="slot-badge" id="medkit-count">2</span>
+                <span class="slot-key">[F] KIT</span>
+            </div>
+        </div>
+
+        <!-- Painel da Arma Atual -->
+        <div id="weapon-panel">
+            <div id="weapon-name">AK-47</div>
+            <div id="ammo-display">30 / 120</div>
+            <div id="weapon-slots-hint">[1] AK47 [2] MP40 [3] AWM [4] DOZE | [R] RECARREGAR</div>
+        </div>
+
+        <!-- Controles Touch para Mobile / Telas Sensíveis ao Toque -->
+        <div id="touch-controls">
+            <div id="touch-joystick-zone">
+                <div id="touch-joystick-knob"></div>
+            </div>
+            <div id="touch-actions">
+                <button id="btn-touch-shoot" class="touch-btn shoot-btn">🔥</button>
+                <button id="btn-touch-jump" class="touch-btn">🦘</button>
+                <button id="btn-touch-gel" class="touch-btn">🧊</button>
+                <button id="btn-touch-kit" class="touch-btn">➕</button>
+                <button id="btn-touch-reload" class="touch-btn">🔄</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tela Inicial de Boas-Vindas -->
+    <div id="start-screen" class="modal-overlay">
+        <h1 class="game-logo">FREE FIRE 3D</h1>
+        <div class="game-sub">BATTLE ROYALE - ILHA BERMUDA</div>
+
+        <div class="instructions-grid">
+            <div><span class="inst-key">W A S D</span> Movimentar</div>
+            <div><span class="inst-key">MOUSE</span> Mirar a Câmera</div>
+            <div><span class="inst-key">BOTÃO ESQ.</span> Atirar</div>
+            <div><span class="inst-key">BOTÃO DIR.</span> Mirar (ADS / Sniper Scope)</div>
+            <div><span class="inst-key">ESPAÇO</span> Pular</div>
+            <div><span class="inst-key">SHIFT</span> Correr</div>
+            <div><span class="inst-key">G</span> Colocar Parede de Gel</div>
+            <div><span class="inst-key">F</span> Usar Kit Médico</div>
+            <div><span class="inst-key">R</span> Recarregar Arma</div>
+            <div><span class="inst-key">1 2 3 4</span> Trocar de Arma</div>
+        </div>
+
+        <button id="btn-start" class="btn-primary">ENTRAR NA PARTIDA</button>
+    </div>
+
+    <!-- Tela de Vitória BOOYAH! -->
+    <div id="booyah-screen" class="modal-overlay">
+        <div class="booyah-title">BOOYAH!</div>
+        <div class="stats-card">
+            <div class="stat-highlight" id="booyah-kills">0 ABATES</div>
+            <div class="stat-highlight" id="booyah-damage">0 DANO TOTAL</div>
+            <p style="color: #ffd600; margin-top: 10px; font-weight: bold;">Mestre da Ilha Bermuda!</p>
+        </div>
+        <button class="btn-primary btn-restart">JOGAR NOVAMENTE</button>
+    </div>
+
+    <!-- Tela de Derrota -->
+    <div id="defeat-screen" class="modal-overlay">
+        <div class="defeat-title">ELIMINADO</div>
+        <div class="stats-card">
+            <div class="stat-highlight" id="defeat-kills">0 ABATES</div>
+            <p style="color: #aaa; margin-top: 10px;">Mais sorte na próxima queda!</p>
+        </div>
+        <button class="btn-primary btn-restart">TENTAR NOVAMENTE</button>
+    </div>
+
+    <!-- Scripts do Jogo -->
+    <script src="audio.js"></script>
+    <script src="world.js"></script>
+    <script src="player.js"></script>
+    <script src="bot.js"></script>
+    <script src="game.js"></script>
+
+    <script>
+        // Iniciar jogo ao clicar no botão da tela inicial
+        document.getElementById('btn-start').addEventListener('click', () => {
+            const startScreen = document.getElementById('start-screen');
+            startScreen.classList.add('hidden');
+
+            if (window.soundManager) {
+                window.soundManager.resume();
+            }
+
+            // Ativa Pointer Lock para o mouse
+            const container = document.getElementById('game-container');
+            if (container.requestPointerLock) {
+                container.requestPointerLock();
+            }
+        });
+
+        // Suporte para Controles Touch (Mobile / Telas Touch)
+        const setupTouch = () => {
+            const btnShoot = document.getElementById('btn-touch-shoot');
+            const btnJump = document.getElementById('btn-touch-jump');
+            const btnGel = document.getElementById('btn-touch-gel');
+            const btnKit = document.getElementById('btn-touch-kit');
+            const btnReload = document.getElementById('btn-touch-reload');
+
+            if (btnShoot) {
+                btnShoot.addEventListener('touchstart', (e) => { e.preventDefault(); if (window.player) window.player.keys.shoot = true; });
+                btnShoot.addEventListener('touchend', (e) => { e.preventDefault(); if (window.player) window.player.keys.shoot = false; });
+            }
+            if (btnJump) {
+                btnJump.addEventListener('touchstart', (e) => { e.preventDefault(); if (window.player) window.player.keys.jump = true; });
+                btnJump.addEventListener('touchend', (e) => { e.preventDefault(); if (window.player) window.player.keys.jump = false; });
+            }
+            if (btnGel) {
+                btnGel.addEventListener('touchstart', (e) => { e.preventDefault(); if (window.player) window.player.deployGlooWall(); });
+            }
+            if (btnKit) {
+                btnKit.addEventListener('touchstart', (e) => { e.preventDefault(); if (window.player) window.player.useMedkit(); });
+            }
+            if (btnReload) {
+                btnReload.addEventListener('touchstart', (e) => { e.preventDefault(); if (window.player) window.player.reload(); });
+            }
+
+            // Joystick Virtual para Touch
+            const joystickZone = document.getElementById('touch-joystick-zone');
+            const knob = document.getElementById('touch-joystick-knob');
+            if (joystickZone && knob) {
+                let touchId = null;
+                const rect = joystickZone.getBoundingClientRect();
+                const center = { x: 60, y: 60 };
+
+                joystickZone.addEventListener('touchstart', (e) => {
+                    e.preventDefault();
+                    touchId = e.changedTouches[0].identifier;
+                });
+
+                const handleMove = (touch) => {
+                    const zRect = joystickZone.getBoundingClientRect();
+                    const dx = touch.clientX - (zRect.left + 60);
+                    const dy = touch.clientY - (zRect.top + 60);
+                    const dist = Math.min(45, Math.hypot(dx, dy));
+                    const angle = Math.atan2(dy, dx);
+
+                    knob.style.transform = `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist}px)`;
+
+                    if (window.player) {
+                        window.player.keys.forward = dy < -15;
+                        window.player.keys.backward = dy > 15;
+                        window.player.keys.left = dx < -15;
+                        window.player.keys.right = dx > 15;
+                    }
+                };
+
+                joystickZone.addEventListener('touchmove', (e) => {
+                    e.preventDefault();
+                    for (let i = 0; i < e.changedTouches.length; i++) {
+                        if (e.changedTouches[i].identifier === touchId) {
+                            handleMove(e.changedTouches[i]);
+                            break;
+                        }
+                    }
+                });
+
+                const resetJoystick = () => {
+                    knob.style.transform = 'translate(0px, 0px)';
+                    if (window.player) {
+                        window.player.keys.forward = false;
+                        window.player.keys.backward = false;
+                        window.player.keys.left = false;
+                        window.player.keys.right = false;
+                    }
+                };
+
+                joystickZone.addEventListener('touchend', resetJoystick);
+                joystickZone.addEventListener('touchcancel', resetJoystick);
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', setupTouch);
+    </script>
+</body>
+</html>

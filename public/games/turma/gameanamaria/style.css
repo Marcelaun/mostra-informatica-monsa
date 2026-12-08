@@ -1,0 +1,860 @@
+/* ==============================================================================
+   ROBLOX OBBY 3D - ESTILOS E UI OFICIAIS DO ROBLOX
+   Cores, Topbar, Leaderstats, Chat, Modais e Controles Virtuais
+   ============================================================================== */
+
+:root {
+  --roblox-dark: #191B1D;
+  --roblox-topbar: rgba(25, 27, 29, 0.88);
+  --roblox-card: rgba(35, 37, 39, 0.95);
+  --roblox-card-border: rgba(255, 255, 255, 0.12);
+  --roblox-blue: #00A2FF;
+  --roblox-blue-hover: #0088D6;
+  --roblox-green: #00E676;
+  --roblox-red: #FF334B;
+  --roblox-yellow: #FFC107;
+  --roblox-gold: #FFD700;
+  --text-main: #FFFFFF;
+  --text-muted: #A0A5AA;
+  --font-game: 'Fredoka', 'Nunito', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-ui: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #0b0c0e;
+  font-family: var(--font-ui);
+  color: var(--text-main);
+}
+
+.game-container {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+#roblox-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+}
+
+/* ==============================================================================
+   TOPBAR DO ROBLOX
+   ============================================================================== */
+.roblox-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 52px;
+  background: var(--roblox-topbar);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--roblox-card-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  z-index: 50;
+}
+
+.topbar-left, .topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.roblox-icon-btn {
+  width: 38px;
+  height: 38px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  color: #FFFFFF;
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.roblox-icon-btn:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: translateY(-1px);
+}
+
+/* Ícone clássico do Roblox (Quadrado com furo inclinado) */
+.roblox-logo-sq {
+  width: 20px;
+  height: 20px;
+  background-color: #FFFFFF;
+  border-radius: 4px;
+  transform: rotate(-15deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.roblox-logo-sq.small {
+  width: 18px;
+  height: 18px;
+}
+
+.roblox-logo-hole {
+  width: 6px;
+  height: 6px;
+  background-color: var(--roblox-dark);
+  border-radius: 1px;
+}
+
+/* Badge de Checkpoints Desativados com Destaque */
+.checkpoint-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  background: rgba(255, 51, 75, 0.15);
+  border: 1.5px solid rgba(255, 51, 75, 0.6);
+  animation: pulse-red 2.5s infinite alternate;
+}
+
+.checkpoint-badge.disabled {
+  background: rgba(255, 51, 75, 0.2);
+  border-color: #FF334B;
+}
+
+.checkpoint-badge.enabled {
+  background: rgba(0, 230, 118, 0.15);
+  border-color: #00E676;
+  animation: none;
+}
+
+@keyframes pulse-red {
+  0% { box-shadow: 0 0 5px rgba(255, 51, 75, 0.3); }
+  100% { box-shadow: 0 0 14px rgba(255, 51, 75, 0.7); }
+}
+
+.badge-icon {
+  font-size: 1.1rem;
+}
+
+.badge-texts {
+  display: flex;
+  flex-direction: column;
+}
+
+.badge-title {
+  font-weight: 800;
+  color: #FFF;
+  letter-spacing: 0.5px;
+}
+
+.badge-title strong {
+  color: #FF5252;
+}
+
+.checkpoint-badge.enabled .badge-title strong {
+  color: #00E676;
+}
+
+.badge-sub {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.btn-checkpoint-toggle {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #FFF;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s;
+  margin-left: 6px;
+}
+
+.btn-checkpoint-toggle:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* ==============================================================================
+   LEADERBOARD DO ROBLOX (CANTO SUPERIOR DIREITO)
+   ============================================================================== */
+.roblox-leaderboard {
+  background: rgba(20, 22, 24, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  min-width: 250px;
+}
+
+.leaderboard-header {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  color: var(--text-muted);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding-bottom: 3px;
+  margin-bottom: 3px;
+  text-align: center;
+}
+
+.leaderboard-header span:first-child {
+  text-align: left;
+}
+
+.leaderboard-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  align-items: center;
+  font-weight: 700;
+  text-align: center;
+}
+
+.leaderboard-row .player-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+}
+
+.player-avatar-icon {
+  font-size: 0.85rem;
+}
+
+.player-name {
+  color: #FFFFFF;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.text-red { color: #FF5252; }
+.text-gold { color: #FFD700; }
+.text-green { color: #00E676; }
+
+/* ==============================================================================
+   TOASTS E BANNERS DE FASE
+   ============================================================================== */
+.roblox-toast {
+  position: absolute;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(20, 22, 25, 0.95);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  padding: 8px 20px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #FFF;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+  z-index: 60;
+  transition: all 0.3s ease;
+  pointer-events: none;
+}
+
+.roblox-toast.hidden {
+  opacity: 0;
+  transform: translate(-50%, -10px);
+}
+
+.stage-banner {
+  position: absolute;
+  top: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.stage-badge {
+  display: inline-block;
+  background: var(--roblox-blue);
+  color: #FFF;
+  font-family: var(--font-game);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  margin-bottom: 2px;
+  box-shadow: 0 2px 8px rgba(0, 162, 255, 0.4);
+}
+
+.stage-banner h2 {
+  font-family: var(--font-game);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #FFFFFF;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8), 0 0 10px rgba(0, 0, 0, 0.5);
+  letter-spacing: 0.5px;
+}
+
+/* ==============================================================================
+   CHAT DO ROBLOX
+   ============================================================================== */
+.roblox-chat-box {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  width: 320px;
+  background: rgba(18, 20, 23, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  flex-direction: column;
+  z-index: 40;
+  transition: all 0.25s ease;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.roblox-chat-box.collapsed {
+  display: none;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px 10px 0 0;
+}
+
+.chat-close-btn {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.chat-close-btn:hover {
+  color: #FFF;
+}
+
+.chat-messages {
+  height: 130px;
+  overflow-y: auto;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+}
+
+.chat-messages::-webkit-scrollbar {
+  width: 4px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+}
+
+.chat-line {
+  line-height: 1.35;
+  word-break: break-word;
+}
+
+.chat-author {
+  font-weight: 800;
+  margin-right: 4px;
+}
+
+.chat-line.system .chat-author {
+  color: #FFC107;
+}
+
+.chat-line.system.warning {
+  color: #FF8A80;
+}
+
+.chat-line.player .chat-author {
+  color: var(--roblox-blue);
+}
+
+.chat-input-row {
+  display: flex;
+  padding: 6px 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  gap: 6px;
+}
+
+.chat-input-row input {
+  flex: 1;
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 6px;
+  padding: 6px 10px;
+  color: #FFF;
+  font-family: var(--font-ui);
+  font-size: 0.8rem;
+  outline: none;
+}
+
+.chat-input-row input:focus {
+  border-color: var(--roblox-blue);
+}
+
+.btn-chat-send {
+  background: var(--roblox-blue);
+  border: none;
+  border-radius: 6px;
+  color: #FFF;
+  font-weight: 800;
+  font-size: 0.75rem;
+  padding: 0 12px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-chat-send:hover {
+  background: var(--roblox-blue-hover);
+}
+
+/* ==============================================================================
+   HINT DE CONTROLES
+   ============================================================================== */
+.roblox-controls-hint {
+  position: absolute;
+  bottom: 20px;
+  right: 20px;
+  background: rgba(18, 20, 23, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  padding: 8px 14px;
+  display: flex;
+  gap: 12px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  backdrop-filter: blur(6px);
+  z-index: 30;
+  pointer-events: none;
+}
+
+.hint-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.key-cap {
+  background: rgba(255, 255, 255, 0.15);
+  color: #FFF;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-size: 0.7rem;
+}
+
+/* ==============================================================================
+   CONTROLES MOBILE TOUCH
+   ============================================================================== */
+.mobile-controls {
+  display: none;
+  position: absolute;
+  bottom: 20px;
+  left: 0;
+  right: 0;
+  padding: 0 24px;
+  justify-content: space-between;
+  align-items: flex-end;
+  z-index: 45;
+  pointer-events: none;
+}
+
+@media (max-width: 768px), (pointer: coarse) {
+  .mobile-controls {
+    display: flex;
+  }
+  .roblox-controls-hint {
+    display: none;
+  }
+  .roblox-chat-box {
+    width: 250px;
+    bottom: 90px;
+  }
+}
+
+.joystick-zone {
+  width: 120px;
+  height: 120px;
+  pointer-events: auto;
+  position: relative;
+}
+
+.joystick-base {
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.15);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.joystick-stick {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  position: absolute;
+  pointer-events: none;
+  transition: transform 0.05s ease-out;
+}
+
+.mobile-action-buttons {
+  pointer-events: auto;
+}
+
+.btn-mobile-jump {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: var(--roblox-blue);
+  border: 3px solid rgba(255, 255, 255, 0.5);
+  color: #FFF;
+  font-family: var(--font-game);
+  font-weight: 700;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(0, 162, 255, 0.5);
+  cursor: pointer;
+}
+
+.btn-mobile-jump:active {
+  transform: scale(0.92);
+  background: var(--roblox-blue-hover);
+}
+
+/* ==============================================================================
+   MODAIS E TELAS OVERLAY
+   ============================================================================== */
+.overlay-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(10, 12, 14, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  transition: opacity 0.25s ease;
+}
+
+.overlay-backdrop.hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.roblox-card {
+  background: var(--roblox-card);
+  border: 1px solid var(--roblox-card-border);
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+  width: 90%;
+  max-width: 480px;
+  color: #FFF;
+  overflow: hidden;
+  animation: modal-pop 0.22s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+
+@keyframes modal-pop {
+  0% { transform: scale(0.92); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.header-logo-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-header h2 {
+  font-family: var(--font-game);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.modal-close-x {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+
+.modal-close-x:hover {
+  color: #FFF;
+}
+
+.modal-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.setting-row.highlight-box {
+  background: rgba(255, 51, 75, 0.12);
+  border: 1.5px solid rgba(255, 51, 75, 0.5);
+  border-radius: 10px;
+  padding: 12px;
+}
+
+.setting-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.setting-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.setting-desc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.btn-pill-toggle {
+  background: rgba(255, 51, 75, 0.8);
+  border: 1px solid #FF334B;
+  color: #FFF;
+  font-family: var(--font-game);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.btn-pill-toggle.active-enabled {
+  background: rgba(0, 230, 118, 0.85);
+  border-color: #00E676;
+}
+
+.info-alert-box {
+  display: flex;
+  gap: 10px;
+  background: rgba(255, 193, 7, 0.12);
+  border: 1px solid rgba(255, 193, 7, 0.4);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: #FFF;
+}
+
+.alert-icon {
+  font-size: 1.2rem;
+}
+
+.roblox-input {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 6px;
+  padding: 6px 10px;
+  color: #FFF;
+  font-weight: 700;
+  outline: none;
+  text-align: right;
+  width: 130px;
+}
+
+.roblox-input:focus {
+  border-color: var(--roblox-blue);
+}
+
+.roblox-slider {
+  accent-color: var(--roblox-blue);
+  cursor: pointer;
+  width: 120px;
+}
+
+.modal-footer {
+  padding: 16px 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.modal-footer.center {
+  justify-content: center;
+}
+
+.btn-roblox-primary {
+  background: var(--roblox-blue);
+  border: none;
+  border-radius: 8px;
+  color: #FFF;
+  font-family: var(--font-game);
+  font-weight: 700;
+  font-size: 0.95rem;
+  padding: 10px 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 162, 255, 0.4);
+  transition: all 0.2s ease;
+}
+
+.btn-roblox-primary:hover {
+  background: var(--roblox-blue-hover);
+  transform: translateY(-1px);
+}
+
+.btn-roblox-primary.large {
+  font-size: 1.1rem;
+  padding: 12px 28px;
+}
+
+.btn-roblox-danger {
+  background: rgba(255, 51, 75, 0.15);
+  border: 1.5px solid #FF334B;
+  border-radius: 8px;
+  color: #FF5252;
+  font-family: var(--font-game);
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 10px 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-roblox-danger:hover {
+  background: #FF334B;
+  color: #FFF;
+}
+
+/* ==============================================================================
+   TELA DE VITÓRIA
+   ============================================================================== */
+.victory-card {
+  text-align: center;
+  padding: 24px;
+}
+
+.victory-trophy-anim {
+  font-size: 4rem;
+  margin-bottom: 8px;
+  animation: bounce-trophy 1.2s infinite alternate ease-in-out;
+}
+
+@keyframes bounce-trophy {
+  0% { transform: translateY(0) scale(1); }
+  100% { transform: translateY(-10px) scale(1.08); }
+}
+
+.victory-title {
+  font-family: var(--font-game);
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--roblox-gold);
+  text-shadow: 0 2px 10px rgba(255, 215, 0, 0.4);
+}
+
+.victory-sub {
+  font-family: var(--font-game);
+  font-size: 1.1rem;
+  color: #FFF;
+  margin-bottom: 8px;
+}
+
+.victory-desc {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.victory-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.victory-stat-box {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.v-label {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  font-weight: 800;
+}
+
+.v-value {
+  font-family: var(--font-game);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #FFF;
+}

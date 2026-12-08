@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/projeto-game-cavalo-joao-migel-santos-pessoa/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Grande Prêmio dos Campeões - Jogo de Cavalo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Rye&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-container">
+        <!-- Canvas principal do jogo -->
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- UI Superior durante o Jogo -->
+        <div id="game-hud" class="hud-overlay hidden">
+            <div class="hud-top">
+                <div class="hud-card hud-position">
+                    <span class="hud-label">POSIÇÃO</span>
+                    <span id="pos-display" class="hud-value gold">1º</span>
+                    <span class="hud-sub">/ 4</span>
+                </div>
+
+                <div class="hud-card hud-distance">
+                    <div class="track-progress-bar">
+                        <div id="progress-fill" class="progress-fill"></div>
+                        <div id="progress-horses" class="progress-horses-layer"></div>
+                    </div>
+                    <span id="dist-display" class="hud-distance-text">1200m restantes</span>
+                </div>
+
+                <div class="hud-card hud-stats">
+                    <div class="stat-group">
+                        <span class="hud-label">VELOCIDADE</span>
+                        <span id="speed-display" class="hud-value">45 <small>km/h</small></span>
+                    </div>
+                    <div class="stat-group">
+                        <span class="hud-label">FERRADURAS</span>
+                        <span id="coins-display" class="hud-value yellow">🪙 0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de Estamina / Turbo -->
+            <div class="hud-bottom-status">
+                <div class="stamina-wrapper">
+                    <div class="stamina-label-row">
+                        <span>⚡ ESTAMINA / GALOPE</span>
+                        <span id="stamina-percent">100%</span>
+                    </div>
+                    <div class="stamina-bar-container">
+                        <div id="stamina-bar" class="stamina-fill"></div>
+                    </div>
+                </div>
+
+                <div id="boost-indicator" class="boost-badge hidden">
+                    TURBO ATIVO! 🚀
+                </div>
+            </div>
+
+            <!-- Controles Móveis em Tela (Touch) -->
+            <div class="mobile-controls">
+                <button id="btn-touch-whip" class="touch-btn whip-btn" aria-label="Acelerar">
+                    🐎<span>ACELERAR</span>
+                </button>
+                <button id="btn-touch-jump" class="touch-btn jump-btn" aria-label="Pular">
+                    ⬆️<span>SALTAR</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tela de Menu Inicial -->
+        <div id="menu-screen" class="menu-overlay">
+            <div class="menu-modal glass-panel">
+                <div class="title-badge">🏆 CAMPEONATO DE HIPISMO & CORRIDA</div>
+                <h1 class="game-title">GRANDE PRÊMIO<br><span class="title-accent">DOS CAMPEÕES</span></h1>
+                <p class="game-subtitle">Escolha seu puro-sangue, salte obstáculos com precisão e conquiste o pódio!</p>
+
+                <!-- Seleção do Cavalo -->
+                <div class="horse-selection-container">
+                    <h3 class="section-title">ESCOLHA SEU CAVALO</h3>
+                    <div class="horses-grid" id="horses-selector">
+                        <!-- Carregado via JS -->
+                    </div>
+                </div>
+
+                <!-- Seleção de Pista -->
+                <div class="track-selection-container">
+                    <h3 class="section-title">SELECIONE A PISTA</h3>
+                    <div class="tracks-list" id="track-selector">
+                        <button class="track-chip active" data-track="haras">
+                            <span class="track-emoji">🌾</span>
+                            <span class="track-name">Haras da Colina</span>
+                            <span class="track-difficulty diff-easy">Fácil</span>
+                        </button>
+                        <button class="track-chip" data-track="por_do_sol">
+                            <span class="track-emoji">🌅</span>
+                            <span class="track-name">Pôr do Sol Dourado</span>
+                            <span class="track-difficulty diff-medium">Médio</span>
+                        </button>
+                        <button class="track-chip" data-track="campeonato">
+                            <span class="track-emoji">🏟️</span>
+                            <span class="track-name">Arena Real de Saltos</span>
+                            <span class="track-difficulty diff-hard">Difícil</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Instruções / Teclas -->
+                <div class="instructions-panel">
+                    <div class="instruction-item">
+                        <kbd>ESPAÇO</kbd> ou <kbd>↑</kbd>
+                        <span>Saltar Obstáculo</span>
+                    </div>
+                    <div class="instruction-item">
+                        <kbd>→</kbd> ou <kbd>D</kbd>
+                        <span>Acelerar / Chicote</span>
+                    </div>
+                    <div class="instruction-item">
+                        <kbd>←</kbd> ou <kbd>A</kbd>
+                        <span>Frear / Poupar Estamina</span>
+                    </div>
+                </div>
+
+                <div class="menu-actions">
+                    <button id="btn-start" class="btn-primary">
+                        <span class="btn-icon">🏁</span> INICIAR CORRIDA
+                    </button>
+                    <button id="btn-toggle-sound" class="btn-secondary" title="Ativar/Desativar Som">
+                        🔊 Som: Ligado
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tela de Fim de Corrida / Pódio -->
+        <div id="podium-screen" class="menu-overlay hidden">
+            <div class="podium-modal glass-panel">
+                <div id="podium-banner" class="podium-banner win">
+                    <span id="podium-icon">🏆</span>
+                    <h2 id="podium-title">VITÓRIA ÉPICA!</h2>
+                    <p id="podium-subtitle">Você cruzou a linha de chegada em 1º Lugar!</p>
+                </div>
+
+                <div class="podium-stats-grid">
+                    <div class="podium-stat-box">
+                        <span class="p-label">Tempo Final</span>
+                        <span id="stat-final-time" class="p-val">01:24.32</span>
+                    </div>
+                    <div class="podium-stat-box">
+                        <span class="p-label">Ferraduras Coletadas</span>
+                        <span id="stat-final-coins" class="p-val gold">🪙 18</span>
+                    </div>
+                    <div class="podium-stat-box">
+                        <span class="p-label">Saltos Perfeitos</span>
+                        <span id="stat-final-jumps" class="p-val green">12/12</span>
+                    </div>
+                    <div class="podium-stat-box">
+                        <span class="p-label">Pontuação Total</span>
+                        <span id="stat-final-score" class="p-val score">9.450 pts</span>
+                    </div>
+                </div>
+
+                <div class="podium-ranking-table">
+                    <h4>CLASSIFICAÇÃO GERAL</h4>
+                    <ul id="podium-ranking-list">
+                        <!-- Gerado via JS -->
+                    </ul>
+                </div>
+
+                <div class="podium-actions">
+                    <button id="btn-restart" class="btn-primary">
+                        🔄 CORRER NOVAMENTE
+                    </button>
+                    <button id="btn-menu" class="btn-secondary">
+                        🏠 MENU PRINCIPAL
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mensagens Flutuantes (Perfeito!, Turbo!, etc.) -->
+        <div id="toast-layer"></div>
+    </div>
+
+    <!-- Scripts do Jogo -->
+    <script src="audio.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

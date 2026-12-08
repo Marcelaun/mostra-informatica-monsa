@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/game-maria-leticia/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Salão de Beleza da Maria Letícia - Jogo de Cabelereira & Estilo</title>
+  <meta name="description" content="Venha brincar no Salão de Beleza da Maria Letícia! Corte, lave, escove, pinte com arco-íris, faça cachos, coloque coroas, óculos e tire fotos incríveis!">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700;800&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/salon.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💇‍♀️</text></svg>">
+</head>
+<body>
+
+  <!-- Floating Tool Cursor -->
+  <div id="floating-cursor">✂️</div>
+
+  <!-- Camera Flash Overlay -->
+  <div id="camera-flash"></div>
+
+  <!-- Toast Notification -->
+  <div id="salon-toast" class="salon-toast">✨ Bem-vinda ao Salão da Maria Letícia!</div>
+
+  <!-- Main Salon Application Shell -->
+  <div id="salon-app">
+
+    <!-- Top Header Navigation -->
+    <header class="salon-header">
+      <div class="logo-area" id="logo-home" title="Salão de Beleza da Maria Letícia">
+        <span class="logo-icon">💇‍♀️</span>
+        <div class="logo-text">
+          <h1>Maria Letícia</h1>
+          <span>Studio & Hair Salon ⭐</span>
+        </div>
+      </div>
+
+      <!-- Navigation Stations Tabs -->
+      <nav class="stations-nav" aria-label="Estações do Salão">
+        <button class="station-tab active" data-station="style" title="Estação de Corte e Penteado">
+          <span class="tab-icon">💇‍♀️</span>
+          <span class="tab-label">Corte & Estilo</span>
+        </button>
+        <button class="station-tab" data-station="wash" title="Estação de Lavagem, Shampoo e Ducha">
+          <span class="tab-icon">🧼</span>
+          <span class="tab-label">Lavatório & Spa</span>
+        </button>
+        <button class="station-tab" data-station="color" title="Estação de Tinturas, Mechas e Glitter">
+          <span class="tab-icon">🎨</span>
+          <span class="tab-label">Tintas & Cores</span>
+        </button>
+        <button class="station-tab" data-station="makeup" title="Estação de Make, Tiaras e Acessórios">
+          <span class="tab-icon">💄</span>
+          <span class="tab-label">Make & Glamour</span>
+        </button>
+        <button class="station-tab" data-station="photo" title="Estúdio de Fotos e Poses">
+          <span class="tab-icon">📸</span>
+          <span class="tab-label">Estúdio de Foto</span>
+        </button>
+      </nav>
+
+      <!-- Top Quick Actions -->
+      <div class="top-actions">
+        <button id="btn-characters" class="character-selector-btn" title="Mudar de Cliente">
+          <span id="current-client-avatar" class="client-mini-avatar">👧</span>
+          <span>Clientes</span>
+        </button>
+        <button id="btn-music" class="icon-btn" title="Ligar / Desligar Música">🎵</button>
+        <button id="btn-mute" class="icon-btn" title="Efeitos Sonoros">🔊</button>
+        <button id="btn-reset-hair" class="icon-btn" title="Restaurar Cabelo Mágico">✨</button>
+      </div>
+    </header>
+
+    <!-- Studio Stage & Canvas -->
+    <main class="studio-stage">
+      <!-- Background Scene -->
+      <div id="stage-backdrop" class="stage-backdrop backdrop-salon"></div>
+
+      <!-- Decorative Salon Mirror Frame -->
+      <div class="salon-decorations">
+        <div class="big-mirror-frame"></div>
+      </div>
+
+      <!-- Interactive Canvas -->
+      <canvas id="hair-canvas" width="800" height="700"></canvas>
+
+      <!-- Floating Tools Palette (Left Side) -->
+      <aside id="tools-palette" class="tools-palette" aria-label="Ferramentas">
+        <!-- Dynamically rendered via salon-ui.js -->
+      </aside>
+
+      <!-- Secondary Sub-Panel Drawer (Right Side) -->
+      <aside id="sub-panel-drawer" class="sub-panel-drawer" aria-label="Painel de Opções">
+        <!-- Dynamically rendered (Colors, Accessories, Outfits, Backdrops) -->
+      </aside>
+
+      <!-- Bottom Interactive Dock -->
+      <footer class="bottom-dock">
+        <div class="tip-banner">
+          <span class="tip-icon">✨</span>
+          <span id="tip-text">✂️ Dica: Clique e arraste para cortar as mechas de cabelo!</span>
+        </div>
+        <button id="btn-quick-photo" class="quick-action-btn btn-photo-snap">
+          <span>📸 Foto</span>
+        </button>
+      </footer>
+    </main>
+
+  </div>
+
+  <!-- Character Picker Modal -->
+  <div id="character-modal" class="modal-overlay">
+    <div class="modal-card">
+      <button id="close-char-modal" class="modal-close-btn" title="Fechar">✕</button>
+      <h2 class="modal-title">Escolha seu Cliente! ✨</h2>
+      <p class="modal-subtitle">Quem vai ganhar um visual deslumbrante hoje no Salão?</p>
+      
+      <div id="characters-picker-grid" class="characters-grid">
+        <!-- Dynamically populated from SALON_CHARACTERS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Booth Snapshot Modal -->
+  <div id="photo-modal" class="modal-overlay">
+    <div class="modal-card">
+      <button id="close-photo-modal" class="modal-close-btn" title="Fechar">✕</button>
+      <h2 class="modal-title">Que Look Maravilhoso! 📸✨</h2>
+      <p class="modal-subtitle">Veja a foto do visual criado no Salão da Maria Letícia!</p>
+
+      <div class="photo-result-container">
+        <div class="photo-polaroid-frame">
+          <img id="photo-snapshot-img" alt="Foto do penteado da Maria Letícia">
+        </div>
+
+        <div class="photo-buttons-row">
+          <button id="btn-download-photo" class="btn-primary-action">
+            <span>💾 Baixar Foto no Computador</span>
+          </button>
+          <button id="btn-continue-styling" class="btn-secondary-action" onclick="document.getElementById('photo-modal').classList.remove('active')">
+            <span>Continuar Brincando 💖</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Scripts -->
+  <script src="js/salon-audio.js"></script>
+  <script src="js/salon-hair.js"></script>
+  <script src="js/salon-character.js"></script>
+  <script src="js/salon-ui.js"></script>
+  <script src="js/salon-main.js"></script>
+
+</body>
+</html>

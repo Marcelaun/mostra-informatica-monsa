@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <base href="/games/turma/projeto-kemilly-sofia-game/" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mundo Fashion da Barbie - Kemilly & Sofia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Great+Vibes&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header / Top Bar -->
+  <header class="app-header">
+    <div class="logo-area">
+      <span class="sparkle-icon">✨</span>
+      <h1 class="brand-title">Barbie <span class="sub-title">Fashion Dream</span></h1>
+      <span class="special-dedication">Edição Especial Kemilly & Sofia 💖</span>
+    </div>
+
+    <div class="header-actions">
+      <button id="btn-audio-toggle" class="header-btn" title="Ligar/Desligar Música">
+        <span class="btn-icon">🎵</span> Música: <span id="music-state-text">Desligada</span>
+      </button>
+      <button id="btn-random-look" class="header-btn secondary" title="Criar Look Surpresa">
+        <span class="btn-icon">🎲</span> Look Surpresa
+      </button>
+      <button id="btn-runway-mode" class="header-btn highlight" title="Ir para o Desfile e Tirar Fotos">
+        <span class="btn-icon">📸</span> Desfile de Fotos!
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Game Stage -->
+  <main class="game-container">
+    
+    <!-- Left / Center: Doll Dressing Room Stage -->
+    <section class="stage-section" id="stage-section">
+      <!-- Background Backdrop of Stage -->
+      <div class="stage-backdrop" id="stage-backdrop">
+        <div class="stage-decorations" id="stage-decorations"></div>
+        <div class="stage-lights">
+          <div class="light-beam left"></div>
+          <div class="light-beam right"></div>
+        </div>
+
+        <!-- The Doll Visual Container -->
+        <div class="doll-wrapper" id="doll-wrapper">
+          <!-- Pet companion -->
+          <div class="pet-companion" id="pet-companion"></div>
+
+          <!-- SVG Doll Canvas Layers -->
+          <svg id="doll-svg" viewBox="0 0 400 700" width="100%" height="100%" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <!-- Gradients for shadows, glitters, and skin tones -->
+              <linearGradient id="skinGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fed5ba"/>
+                <stop offset="100%" stop-color="#f8be9b"/>
+              </linearGradient>
+              <linearGradient id="blushGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ff4b8b" stop-opacity="0.45"/>
+                <stop offset="100%" stop-color="#ff4b8b" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="sparkleGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="50%" stop-color="#ffb6db"/>
+                <stop offset="100%" stop-color="#ff3399"/>
+              </linearGradient>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fff5cc"/>
+                <stop offset="50%" stop-color="#ffd700"/>
+                <stop offset="100%" stop-color="#cca000"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Layer 1: Background Hair (Behind head) -->
+            <g id="layer-hair-back"></g>
+
+            <!-- Layer 2: Doll Body Base (Legs, Torso, Arms, Head) -->
+            <g id="layer-body"></g>
+
+            <!-- Layer 3: Face & Makeup (Eyes, Eyebrows, Blush, Eyeshadow, Lips) -->
+            <g id="layer-face"></g>
+
+            <!-- Layer 4: Shoes / Footwear -->
+            <g id="layer-shoes"></g>
+
+            <!-- Layer 5: Bottom clothing (Skirt / Pants) -->
+            <g id="layer-bottom"></g>
+
+            <!-- Layer 6: Top clothing (Shirt / Blouse / Jacket) OR Dress -->
+            <g id="layer-top"></g>
+
+            <!-- Layer 7: Necklaces / Jewelry -->
+            <g id="layer-jewelry"></g>
+
+            <!-- Layer 8: Front Hair & Bangs -->
+            <g id="layer-hair-front"></g>
+
+            <!-- Layer 9: Headwear & Crowns / Tiaras / Glasses -->
+            <g id="layer-headwear"></g>
+
+            <!-- Layer 10: Handbag / Hand Accessories -->
+            <g id="layer-handheld"></g>
+          </svg>
+
+          <!-- Floating sparkles overlay container -->
+          <div class="glitter-particles" id="glitter-container"></div>
+        </div>
+
+        <!-- Quick Pose & Model Selector Bar -->
+        <div class="model-selection-bar">
+          <div class="selector-group">
+            <span class="label">⭐ Modelo:</span>
+            <button class="model-pill active" data-model="kemilly">Kemilly 🌸</button>
+            <button class="model-pill" data-model="sofia">Sofia 💖</button>
+            <button class="model-pill" data-model="barbie_classic">Barbie Clássica ✨</button>
+          </div>
+          <div class="selector-group">
+            <span class="label">✨ Pose:</span>
+            <button class="pose-btn active" data-pose="fashion">Elegante</button>
+            <button class="pose-btn" data-pose="wave">Tchauzinho</button>
+            <button class="pose-btn" data-pose="peace">Paz & Amor</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Glamour Dressing Room Controls & Catalog -->
+    <aside class="closet-section">
+      <div class="closet-header">
+        <h2 class="closet-title">Guarda-Roupa dos Sonhos</h2>
+        <span class="closet-subtitle">Escolha o look perfeito para brilhar!</span>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="closet-nav">
+        <button class="tab-btn active" data-tab="hair">
+          <span class="tab-icon">💇</span>
+          <span class="tab-text">Cabelo</span>
+        </button>
+        <button class="tab-btn" data-tab="makeup">
+          <span class="tab-icon">💄</span>
+          <span class="tab-text">Make</span>
+        </button>
+        <button class="tab-btn" data-tab="dresses">
+          <span class="tab-icon">👗</span>
+          <span class="tab-text">Vestidos</span>
+        </button>
+        <button class="tab-btn" data-tab="tops">
+          <span class="tab-icon">👚</span>
+          <span class="tab-text">Tops</span>
+        </button>
+        <button class="tab-btn" data-tab="bottoms">
+          <span class="tab-icon">👖</span>
+          <span class="tab-text">Saias/Calças</span>
+        </button>
+        <button class="tab-btn" data-tab="shoes">
+          <span class="tab-icon">👠</span>
+          <span class="tab-text">Sapatos</span>
+        </button>
+        <button class="tab-btn" data-tab="accessories">
+          <span class="tab-icon">👑</span>
+          <span class="tab-text">Joias</span>
+        </button>
+        <button class="tab-btn" data-tab="pets">
+          <span class="tab-icon">🐾</span>
+          <span class="tab-text">Pets</span>
+        </button>
+        <button class="tab-btn" data-tab="backdrops">
+          <span class="tab-icon">🏰</span>
+          <span class="tab-text">Cenário</span>
+        </button>
+      </nav>
+
+      <!-- Color Palette Picker (Changes hair color, makeup color or active clothing) -->
+      <div class="custom-palette-box" id="palette-box">
+        <div class="palette-header">
+          <span class="palette-label" id="palette-label">Cor do Cabelo:</span>
+        </div>
+        <div class="color-swatches" id="color-swatches">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <!-- Item Cards Grid -->
+      <div class="items-grid" id="items-grid">
+        <!-- Dynamically injected item cards -->
+      </div>
+
+      <!-- Closet Footer Actions -->
+      <div class="closet-footer">
+        <button id="btn-clear-outfit" class="action-btn text-btn">Despir Roupas</button>
+        <button id="btn-save-favorite" class="action-btn heart-btn">Salvar Meu Look 💕</button>
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Photo Shoot / Runway Modal (Desfile da Barbie) -->
+  <div class="modal-backdrop" id="runway-modal" style="display: none;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">✨ Sessão de Fotos & Desfile de Estilo! 🌟</h3>
+        <button class="close-modal-btn" id="btn-close-modal">✖</button>
+      </div>
+
+      <div class="runway-content">
+        <!-- Polaroid Photo Stage -->
+        <div class="polaroid-frame" id="polaroid-frame">
+          <div class="camera-flash-overlay" id="camera-flash"></div>
+          
+          <div class="polaroid-photo-inner" id="polaroid-photo-inner">
+            <!-- Canvas or Cloned Display of the doll in the scene -->
+            <canvas id="photo-canvas" width="450" height="600"></canvas>
+          </div>
+
+          <div class="polaroid-caption">
+            <input type="text" id="photo-title-input" value="Kemilly & Sofia na Fashion Week Barbie 💖" maxlength="45">
+            <span class="date-tag" id="current-date-tag"></span>
+          </div>
+
+          <!-- Stickers on Polaroid -->
+          <div class="polaroid-stickers" id="polaroid-stickers"></div>
+        </div>
+
+        <!-- Controls for the Photoshoot -->
+        <div class="runway-sidebar">
+          <h4>🌟 Toques Mágicos na Foto</h4>
+          <p class="desc">Adicione figurinhas, escolha o filtro e faça o clique!</p>
+
+          <div class="filter-options">
+            <label>Filtro de Luz:</label>
+            <div class="filter-buttons">
+              <button class="filter-btn active" data-filter="none">Normal</button>
+              <button class="filter-btn" data-filter="sparkle">Glow Rosa</button>
+              <button class="filter-btn" data-filter="vintage">Dourado</button>
+              <button class="filter-btn" data-filter="dream">Sonho Pastel</button>
+            </div>
+          </div>
+
+          <div class="stickers-picker">
+            <label>Figurinhas Fashion:</label>
+            <div class="sticker-icons">
+              <button class="add-sticker-btn" data-sticker="💖">💖</button>
+              <button class="add-sticker-btn" data-sticker="👑">👑</button>
+              <button class="add-sticker-btn" data-sticker="✨">✨</button>
+              <button class="add-sticker-btn" data-sticker="💋">💋</button>
+              <button class="add-sticker-btn" data-sticker="⭐">⭐</button>
+              <button class="add-sticker-btn" data-sticker="🎀">🎀</button>
+              <button class="add-sticker-btn" data-sticker="🦄">🦄</button>
+              <button class="add-sticker-btn" data-sticker="💎">💎</button>
+            </div>
+          </div>
+
+          <div class="runway-buttons">
+            <button id="btn-take-photo" class="pulse-photo-btn">
+              📸 Tirar Foto Mágica! (Click!)
+            </button>
+            <button id="btn-download-photo" class="download-photo-btn">
+              💾 Baixar Foto Polaroid (PNG)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio elements generated dynamically via Web Audio API -->
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,1545 @@
+{
+  "games": [
+    {
+      "id": "game-daiany",
+      "type": "game",
+      "title": "Fazendinha 3D",
+      "student": "Daiany",
+      "category": "Simulação & Fazenda 3D",
+      "description": "Jogo 3D aconchegante de fazenda, mineração, construções e decoração de casa em Three.js, com loja da vila, pedidos e gravação de GIF.",
+      "tech": [
+        "Three.js",
+        "WebGL",
+        "JavaScript",
+        "Web Audio API"
+      ],
+      "controls": [
+        "W, A, S, D / Clique: Movimentar e interagir com a fazenda",
+        "1 a 8 / Q: Ferramentas e sementes • B: Loja • C: Construir",
+        "P: Pedidos • I: Celeiro • G: Gravar GIF"
+      ],
+      "playUrl": "/games/daiany/index.html",
+      "accent": "#22c55e",
+      "featured": true
+    },
+    {
+      "id": "game-ana-laura",
+      "type": "game",
+      "title": "STRIDE // Parkour 3D",
+      "student": "Ana Laura",
+      "category": "Parkour & Ação 3D",
+      "description": "Jogo de parkour em primeira pessoa em 3D com corridas pelos telhados, checkpoints, cronômetro de recorde e efeitos de velocidade em Three.js.",
+      "tech": [
+        "Three.js",
+        "Parkour 3D",
+        "Física 3D",
+        "Web Audio API"
+      ],
+      "controls": [
+        "W, A, S, D: Correr e controlar no ar",
+        "Espaço: Pular / Escalar • Shift: Correr rápido",
+        "Mouse: Girar câmera • R: Reiniciar fase"
+      ],
+      "playUrl": "/games/ana-laura/index.html",
+      "accent": "#0ea5e9",
+      "featured": true
+    },
+    {
+      "id": "game-paulo",
+      "type": "game",
+      "title": "Minicraft 3D — Edição Marvel & MCU",
+      "student": "Paulo Daniel",
+      "category": "Aventura Voxel 3D",
+      "description": "Mundo estilo Minecraft em Three.js ambientado em Nova York com a Torre dos Vingadores, heróis, superpoderes, XP e chefes vilões do MCU (Loki, Ultron, Venom).",
+      "tech": [
+        "Three.js",
+        "WebGL",
+        "Mundo Voxel",
+        "Sistema de XP"
+      ],
+      "controls": [
+        "W, A, S, D + Espaço: Mover e pular",
+        "Clique Esquerdo / Direito: Atacar, minerar e construir blocos",
+        "1ª / 3ª Pessoa + Superpoderes dos Vingadores"
+      ],
+      "playUrl": "/games/paulo/index.html",
+      "accent": "#ef4444",
+      "featured": true
+    },
+    {
+      "id": "game-lucas",
+      "type": "game",
+      "title": "Masmorra das Sombras 3D",
+      "student": "Lucas Emanuel",
+      "category": "Dungeon Crawler 3D",
+      "description": "Exploração de masmorra Dark Fantasy em Three.js com tochas dinâmicas, minimapa com névoa de guerra, baús, feitiços elementais e chefe Lorde Esqueleto.",
+      "tech": [
+        "Three.js",
+        "Web Audio API",
+        "Minimapa",
+        "Iluminação Dinâmica"
+      ],
+      "controls": [
+        "W, A, S, D + Shift: Explorar e correr",
+        "Clique Esquerdo / Espaço: Golpe de Espada Rúnica",
+        "1, 2, 3: Magias (Fogo, Gelo, Raio) • E: Abrir baús/portas • V: Câmera"
+      ],
+      "playUrl": "/games/lucas/index.html",
+      "thumbnail": "/games/lucas/assets/dungeon_splash.jpg",
+      "accent": "#3b82f6",
+      "featured": true
+    },
+    {
+      "id": "game-enzo-luiz",
+      "type": "game",
+      "title": "Ascensão Mística: O Despertar Humano",
+      "student": "Enzo & Luiz",
+      "category": "Action RPG 3D",
+      "description": "RPG de ação 3D em Three.js. Comece com uma centelha fraca, enfrente monstros, complete missões, troque de espadas e evolua até a Forma Divina Celestial.",
+      "tech": [
+        "Three.js",
+        "Action RPG",
+        "Sistema de Quests",
+        "Magias 3D"
+      ],
+      "controls": [
+        "W, A, S, D: Movimentar personagem",
+        "Mouse + Clique Esquerdo/Direito: Girar câmera, golpear e lançar magia",
+        "1 a 5 / R: Magias elementais • Q/E: Trocar arma • C: Câmera livre"
+      ],
+      "playUrl": "/games/enzo-luiz/index.html",
+      "accent": "#f59e0b",
+      "featured": false
+    },
+    {
+      "id": "game-turma-arthuer-game-grau",
+      "type": "game",
+      "title": "Game de Grau 3D Brasil - Cidade e Quebrada",
+      "student": "Arthur Oliveira",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Arthur Oliveira durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/arthuer-game-grau/index.html",
+      "accent": "#0ea5e9",
+      "featured": false
+    },
+    {
+      "id": "game-turma-arthur-game-freefire",
+      "type": "game",
+      "title": "Free Fire 3D - Battle Royale Bermuda",
+      "student": "Arthur Oliveira",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Arthur Oliveira durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/arthur-game-freefire/index.html",
+      "accent": "#22c55e",
+      "featured": false
+    },
+    {
+      "id": "game-turma-arthur-oliveira-game",
+      "type": "game",
+      "title": "Cyber Overdrive - Corrida Turbo 3D",
+      "student": "Arthur Oliveira",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Arthur Oliveira durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/arthur-oliveira-game/index.html",
+      "accent": "#f59e0b",
+      "featured": false
+    },
+    {
+      "id": "game-turma-ayslan-game-futebol",
+      "type": "game",
+      "title": "Penalti Pro 3D - Jogo de Futebol Realista",
+      "student": "Ayslan",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Ayslan durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/ayslan-game-futebol/index.html",
+      "accent": "#ef4444",
+      "featured": false
+    },
+    {
+      "id": "game-turma-emilly-gabrielly-game",
+      "type": "game",
+      "title": "Jogo de Colorir da Emilly Gabrielly 🎨✨",
+      "student": "Emilly Gabrielly",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Emilly Gabrielly durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/emilly-gabrielly-game/index.html",
+      "accent": "#14b8a6",
+      "featured": false
+    },
+    {
+      "id": "game-turma-estenisnel-game-carros",
+      "type": "game",
+      "title": "Turbo Apex 3D - Corrida de Carros com Three.js",
+      "student": "Estenisnel",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Estenisnel durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/estenisnel-game-carros/index.html",
+      "accent": "#6366f1",
+      "featured": false
+    },
+    {
+      "id": "game-turma-esther-emanuelle-game",
+      "type": "game",
+      "title": "BlockParkour 3D - Parkour dos Mini Bloquinhos",
+      "student": "Esther Emanuelle",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Esther Emanuelle durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/esther-emanuelle-game/index.html",
+      "accent": "#ec4899",
+      "featured": false
+    },
+    {
+      "id": "game-turma-fabiel-game",
+      "type": "game",
+      "title": "X1 Futebol 3D - Rei da Quadra",
+      "student": "Fabiel",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Fabiel durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/fabiel-game/index.html",
+      "accent": "#8b5cf6",
+      "featured": false
+    },
+    {
+      "id": "game-turma-fazenda",
+      "type": "game",
+      "title": "Fazenda Vale Verde 3D - Jogo Aconchegante de Fazendinha",
+      "student": "Fazenda",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Fazenda durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/fazenda/index.html",
+      "accent": "#0ea5e9",
+      "featured": false
+    },
+    {
+      "id": "game-turma-game-carlos",
+      "type": "game",
+      "title": "MARVEL: Guerra Infinita - Batalha de Super-Heróis",
+      "student": "Carlos",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Carlos durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/game-carlos/index.html",
+      "accent": "#22c55e",
+      "featured": false
+    },
+    {
+      "id": "game-turma-game-carlos-futebol",
+      "type": "game",
+      "title": "Futebol Craque FC - Edição Carlos",
+      "student": "Carlos",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Carlos durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/game-carlos-futebol/index.html",
+      "accent": "#f59e0b",
+      "featured": false
+    },
+    {
+      "id": "game-turma-game-enzogabriel",
+      "type": "game",
+      "title": "Rancho do Boiadeiro 3D - Simulador de Fazenda",
+      "student": "Enzo Gabriel",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Enzo Gabriel durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/game-enzogabriel/index.html",
+      "accent": "#ef4444",
+      "featured": false
+    },
+    {
+      "id": "game-turma-game-isa",
+      "type": "game",
+      "title": "Colheita Feliz 3D - Fazendinha Three.js",
+      "student": "Isabela",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Isabela durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/game-isa/index.html",
+      "accent": "#14b8a6",
+      "featured": false
+    },
+    {
+      "id": "game-turma-game-maria-leticia",
+      "type": "game",
+      "title": "Salão de Beleza da Maria Letícia - Jogo de Cabelereira & Estilo",
+      "student": "Maria Letícia",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Maria Letícia durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/game-maria-leticia/index.html",
+      "accent": "#6366f1",
+      "featured": false
+    },
+    {
+      "id": "game-turma-game-thayna",
+      "type": "game",
+      "title": "Moto Speed 3D - Highway Rush",
+      "student": "Thayná",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Thayná durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/game-thayna/index.html",
+      "accent": "#ec4899",
+      "featured": false
+    },
+    {
+      "id": "game-turma-game-uiris",
+      "type": "game",
+      "title": "Cavalo Selvagem 3D - Three.js Equestrian Adventure",
+      "student": "Uiris",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Uiris durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/game-uiris/index.html",
+      "accent": "#8b5cf6",
+      "featured": false
+    },
+    {
+      "id": "game-turma-game-vitor",
+      "type": "game",
+      "title": "Projeto Grau 2 — Realista 3D",
+      "student": "Vitor Hugo",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Vitor Hugo durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/game-vitor/index.html",
+      "accent": "#0ea5e9",
+      "featured": false
+    },
+    {
+      "id": "game-turma-gameanamaria",
+      "type": "game",
+      "title": "ROBLOX OBBY 3D - Edição Ana Maria (Sem Checkpoints)",
+      "student": "Ana Maria",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Ana Maria durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/gameanamaria/index.html",
+      "accent": "#22c55e",
+      "featured": false
+    },
+    {
+      "id": "game-turma-gamevitohugo",
+      "type": "game",
+      "title": "MOTO GRAU 244 - O Jogo do Vito Hugo | Simulador de Grau e Corte",
+      "student": "Vitor Hugo",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Vitor Hugo durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/gamevitohugo/index.html",
+      "accent": "#f59e0b",
+      "featured": false
+    },
+    {
+      "id": "game-turma-greyce-kelly-game",
+      "type": "game",
+      "title": "Greyce Kelly • Haute Couture & Royal Glamour | Jogo Modelo de Moda",
+      "student": "Greyce Kelly",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Greyce Kelly durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/greyce-kelly-game/index.html",
+      "accent": "#ef4444",
+      "featured": false
+    },
+    {
+      "id": "game-turma-helloa-game-boneca",
+      "type": "game",
+      "title": "Helloa Doll Studio 3D ✨ - Jogo de Boneca & Moda",
+      "student": "Helloa Dias",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Helloa Dias durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/helloa-game-boneca/index.html",
+      "accent": "#14b8a6",
+      "featured": false
+    },
+    {
+      "id": "game-turma-isa-game-maquiag-em",
+      "type": "game",
+      "title": "Isa Glam Studio - Jogo de Maquiagem Fashion",
+      "student": "Isabela",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Isabela durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/isa-game-maquiag-em/index.html",
+      "accent": "#6366f1",
+      "featured": false
+    },
+    {
+      "id": "game-turma-isabela",
+      "type": "game",
+      "title": "Piano Master - Jogo de Piano Virtual e Ritmo Interativo",
+      "student": "Isabela",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Isabela durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/isabela/index.html",
+      "accent": "#ec4899",
+      "featured": false
+    },
+    {
+      "id": "game-turma-jogo-abraao-paulo-lucas",
+      "type": "game",
+      "title": "Seleção de Personagens - Jogo",
+      "student": "Abraão, Paulo & Lucas",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Abraão, Paulo & Lucas durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/jogo-abraao-paulo-lucas/index.html",
+      "accent": "#8b5cf6",
+      "featured": false
+    },
+    {
+      "id": "game-turma-jogo-de-kamilly-luizamaquiagem",
+      "type": "game",
+      "title": "Kamilly Luiza • Glamour Makeup Studio",
+      "student": "Kamilly Luiza",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Kamilly Luiza durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/jogo-de-kamilly-luizamaquiagem/index.html",
+      "accent": "#0ea5e9",
+      "featured": false
+    },
+    {
+      "id": "game-turma-jose-manuel-game",
+      "type": "game",
+      "title": "O Ladrão de Ovos 3D | The Egg Heist Adventure",
+      "student": "José Manuel",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por José Manuel durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/jose-manuel-game/index.html",
+      "accent": "#22c55e",
+      "featured": false
+    },
+    {
+      "id": "game-turma-kamilly-game",
+      "type": "game",
+      "title": "Neon Edge: Kamilly - Sobrevivência Cyberpunk",
+      "student": "Kamilly Luiza",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Kamilly Luiza durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/kamilly-game/index.html",
+      "accent": "#f59e0b",
+      "featured": false
+    },
+    {
+      "id": "game-turma-kaua-game-moto",
+      "type": "game",
+      "title": "Superbike 3D GP - Corrida de Motos",
+      "student": "Kauan",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Kauan durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/kaua-game-moto/index.html",
+      "accent": "#ef4444",
+      "featured": false
+    },
+    {
+      "id": "game-turma-kauan-game-futebol",
+      "type": "game",
+      "title": "Copa das Estrelas - Futebol Arcade 2026",
+      "student": "Kauan",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Kauan durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/kauan-game-futebol/index.html",
+      "accent": "#14b8a6",
+      "featured": false
+    },
+    {
+      "id": "game-turma-luiz-felipe-game",
+      "type": "game",
+      "title": "X1 Futebol 3D - 2 Linha e 2 no Gol",
+      "student": "Luiz Felipe",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Luiz Felipe durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/luiz-felipe-game/index.html",
+      "accent": "#6366f1",
+      "featured": false
+    },
+    {
+      "id": "game-turma-luiz-fernando-game",
+      "type": "game",
+      "title": "Luiz Fernando Soccer Arena 2D | HaxBall Edition",
+      "student": "Luiz Fernando",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Luiz Fernando durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/luiz-fernando-game/index.html",
+      "accent": "#ec4899",
+      "featured": false
+    },
+    {
+      "id": "game-turma-maria-de-lurdes-projeto-game-desfile",
+      "type": "game",
+      "title": "Desfile de Moda 3D • Monte Seu Look Peça por Peça",
+      "student": "Maria de Lurdes",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Maria de Lurdes durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/maria-de-lurdes-projeto-game-desfile/index.html",
+      "accent": "#8b5cf6",
+      "featured": false
+    },
+    {
+      "id": "game-turma-mariah-game",
+      "type": "game",
+      "title": "BloxWorld Roleplay 3D - Three.js",
+      "student": "Mariah",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Mariah durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/mariah-game/index.html",
+      "accent": "#0ea5e9",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeteo-joao-miguel-neves",
+      "type": "game",
+      "title": "Moto Xtreme 3D - Jogo de Moto",
+      "student": "João Miguel",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por João Miguel durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeteo-joao-miguel-neves/index.html",
+      "accent": "#22c55e",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeto-alvaro",
+      "type": "game",
+      "title": "Motoboy 3D: Grau & Delivery - Simulador de Moto Brasileiro",
+      "student": "Álvaro",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Álvaro durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeto-alvaro/index.html",
+      "accent": "#f59e0b",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeto-alvaro-game-basquete",
+      "type": "game",
+      "title": "Slam Dunk 3D - Ultimate Basketball Experience",
+      "student": "Álvaro",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Álvaro durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeto-alvaro-game-basquete/index.html",
+      "accent": "#ef4444",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeto-arthuer-oliveira-santos",
+      "type": "game",
+      "title": "Derby Champions 3D - Corrida e Hipismo com Three.js",
+      "student": "Arthur Oliveira",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Arthur Oliveira durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeto-arthuer-oliveira-santos/index.html",
+      "accent": "#14b8a6",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeto-ayslan-cavalo",
+      "type": "game",
+      "title": "Haras Real 3D: Simulador Equestre & Aventura",
+      "student": "Ayslan",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Ayslan durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeto-ayslan-cavalo/index.html",
+      "accent": "#6366f1",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeto-ayslan-sousa-vieira",
+      "type": "game",
+      "title": "CyberDrive 3D: Neon Horizon",
+      "student": "Ayslan",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Ayslan durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeto-ayslan-sousa-vieira/index.html",
+      "accent": "#ec4899",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeto-carlos",
+      "type": "game",
+      "title": "Minecraft 3D em Three.js - Criativo & Naruto Jedi X",
+      "student": "Carlos",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Carlos durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeto-carlos/index.html",
+      "accent": "#8b5cf6",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeto-carros-yasmin",
+      "type": "game",
+      "title": "Carros Rebaixados Brasil 3D - Three.js",
+      "student": "Yasmin",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Yasmin durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeto-carros-yasmin/index.html",
+      "accent": "#0ea5e9",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeto-esther-emanuelle-plataforma",
+      "type": "game",
+      "title": "Sky Hopper 3D - Jogo de Salto em Plataforma",
+      "student": "Esther Emanuelle",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Esther Emanuelle durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeto-esther-emanuelle-plataforma/index.html",
+      "accent": "#22c55e",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeto-game-cavalo-joao-migel-santos-pessoa",
+      "type": "game",
+      "title": "Grande Prêmio dos Campeões - Jogo de Cavalo",
+      "student": "João Miguel",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por João Miguel durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeto-game-cavalo-joao-migel-santos-pessoa/index.html",
+      "accent": "#f59e0b",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeto-ikaro-matheus",
+      "type": "game",
+      "title": "Moto Entrega 3D - Simulador Urbano em 1ª Pessoa",
+      "student": "Ikaro Matheus",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Ikaro Matheus durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeto-ikaro-matheus/index.html",
+      "accent": "#ef4444",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeto-joao-miguel-santos-pessoa",
+      "type": "game",
+      "title": "Free Fire 2D: Ilha da Sobrevivência - Mini Jogo de Ação Battle Royale",
+      "student": "João Miguel",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por João Miguel durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeto-joao-miguel-santos-pessoa/index.html",
+      "accent": "#14b8a6",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeto-kauan",
+      "type": "game",
+      "title": "Minecraft Three.js - Voxel World 3D",
+      "student": "Kauan",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Kauan durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeto-kauan/index.html",
+      "accent": "#6366f1",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeto-kemilly-sofia-game",
+      "type": "game",
+      "title": "Mundo Fashion da Barbie - Kemilly & Sofia",
+      "student": "Emilly Gabrielly",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Emilly Gabrielly durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeto-kemilly-sofia-game/index.html",
+      "accent": "#ec4899",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeto-luis",
+      "type": "game",
+      "title": "CyberDrive 3D - Neon Velocity | Three.js Car Game",
+      "student": "Luis",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Luis durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeto-luis/index.html",
+      "accent": "#8b5cf6",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeto-luiz",
+      "type": "game",
+      "title": "Super Cobrança 3D - Jogo de Futebol Three.js",
+      "student": "Luiz Fernando",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Luiz Fernando durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeto-luiz/index.html",
+      "accent": "#0ea5e9",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeto-luiz-felipe-cardoso",
+      "type": "game",
+      "title": "Golaço 3D - Disputa de Pênaltis & Faltas",
+      "student": "Luiz Felipe",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Luiz Felipe durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeto-luiz-felipe-cardoso/index.html",
+      "accent": "#22c55e",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeto-minecraft",
+      "type": "game",
+      "title": "Minecraft 3D - Three.js Web Edition",
+      "student": "Minecraft",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Minecraft durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeto-minecraft/index.html",
+      "accent": "#f59e0b",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeto-samuel-alves-silva",
+      "type": "game",
+      "title": "Festival de Pipa 3D - Batalha na Laje",
+      "student": "Samuel Alves",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Samuel Alves durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeto-samuel-alves-silva/index.html",
+      "accent": "#ef4444",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeto-samuel-game-moto",
+      "type": "game",
+      "title": "CyberMoto 3D - Neon Highway Rush",
+      "student": "Samuel Alves",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Samuel Alves durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeto-samuel-game-moto/index.html",
+      "accent": "#14b8a6",
+      "featured": false
+    },
+    {
+      "id": "game-turma-projeto-yasmin",
+      "type": "game",
+      "title": "Galope Selvagem - Jogo 3D de Cavalo",
+      "student": "Yasmin",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Yasmin durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/projeto-yasmin/index.html",
+      "accent": "#6366f1",
+      "featured": false
+    },
+    {
+      "id": "game-turma-samuel-game",
+      "type": "game",
+      "title": "Grand Prix Turfe & Salto 3D - Corrida com Obstáculos",
+      "student": "Samuel Alves",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Samuel Alves durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/samuel-game/index.html",
+      "accent": "#ec4899",
+      "featured": false
+    },
+    {
+      "id": "game-turma-samuel-jogo-de-cavalo-de-corrida",
+      "type": "game",
+      "title": "Hipismo 3D — Salto de Obstáculos",
+      "student": "Samuel Alves",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Samuel Alves durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/samuel-jogo-de-cavalo-de-corrida/index.html",
+      "accent": "#8b5cf6",
+      "featured": false
+    },
+    {
+      "id": "game-turma-sarah-game",
+      "type": "game",
+      "title": "Mystic Falls: Vampire Chronicles 3D",
+      "student": "Sarah",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Sarah durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/sarah-game/index.html",
+      "accent": "#0ea5e9",
+      "featured": false
+    },
+    {
+      "id": "game-turma-thalita-game",
+      "type": "game",
+      "title": "The Vampire Diaries: Shadows of Mystic Falls 3D",
+      "student": "Thalita",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Thalita durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/thalita-game/index.html",
+      "accent": "#22c55e",
+      "featured": false
+    },
+    {
+      "id": "game-turma-vitor-hugo-dantas-game",
+      "type": "game",
+      "title": "Vitor Hugo Dantas - Super Copa Futebol 2026",
+      "student": "Vitor Hugo",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Vitor Hugo durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/vitor-hugo-dantas-game/index.html",
+      "accent": "#f59e0b",
+      "featured": false
+    },
+    {
+      "id": "game-turma-ytallo-game",
+      "type": "game",
+      "title": "Rancho Esperança - Jogo de Cavalo 3D (Cuidado & Montaria)",
+      "student": "Ytallo",
+      "category": "Game Web / 3D",
+      "description": "Jogo desenvolvido por Ytallo durante as aulas de Informática.",
+      "tech": [
+        "HTML5",
+        "JavaScript",
+        "Three.js / Web"
+      ],
+      "controls": [
+        "W, A, S, D / Setas + Mouse ou Controles Celular"
+      ],
+      "playUrl": "/games/turma/ytallo-game/index.html",
+      "accent": "#ef4444",
+      "featured": false
+    }
+  ],
+  "activities": [
+    {
+      "id": "excel-danielly-91f315",
+      "type": "excel",
+      "ext": "XLSX",
+      "title": "danielly",
+      "student": "Turma Monsa",
+      "summary": "Planilha com 8 aba(s) e 243 linhas catalogadas.",
+      "downloadUrl": "/downloads/danielly-91f315.xlsx",
+      "previewUrl": "/previews/excel-danielly-91f315.json",
+      "fileSizeKb": 452,
+      "updatedAt": "2026-08-27"
+    },
+    {
+      "id": "excel-kamilly-planilha-games-cbf0ad",
+      "type": "excel",
+      "ext": "XLSX",
+      "title": "kamilly planilha games",
+      "student": "Paulo Daniel",
+      "summary": "Planilha com 1 aba(s) e 32 linhas catalogadas.",
+      "downloadUrl": "/downloads/kamilly-planilha-games-cbf0ad.xlsx",
+      "previewUrl": "/previews/excel-kamilly-planilha-games-cbf0ad.json",
+      "fileSizeKb": 11,
+      "updatedAt": "2026-11-12"
+    },
+    {
+      "id": "excel-estenisnel-planilha-game-85d5e8",
+      "type": "excel",
+      "ext": "XLSX",
+      "title": "estenisnel planilha game",
+      "student": "Estenisnel",
+      "summary": "Planilha com 1 aba(s) e 14 linhas catalogadas.",
+      "downloadUrl": "/downloads/estenisnel-planilha-game-85d5e8.xlsx",
+      "previewUrl": "/previews/excel-estenisnel-planilha-game-85d5e8.json",
+      "fileSizeKb": 10,
+      "updatedAt": "2026-11-12"
+    },
+    {
+      "id": "excel-helloa-dias-cardoso-planilha-game-0aa682",
+      "type": "excel",
+      "ext": "XLSX",
+      "title": "helloa dias cardoso planilha game",
+      "student": "Helloa Dias",
+      "summary": "Planilha com 1 aba(s) e 12 linhas catalogadas.",
+      "downloadUrl": "/downloads/helloa-dias-cardoso-planilha-game-0aa682.xlsx",
+      "previewUrl": "/previews/excel-helloa-dias-cardoso-planilha-game-0aa682.json",
+      "fileSizeKb": 10,
+      "updatedAt": "2026-11-12"
+    },
+    {
+      "id": "excel-cida-ribeiro-8d5621",
+      "type": "excel",
+      "ext": "XLSX",
+      "title": "cida ribeiro",
+      "student": "Daiany",
+      "summary": "Planilha com 1 aba(s) e 23 linhas catalogadas.",
+      "downloadUrl": "/downloads/cida-ribeiro-8d5621.xlsx",
+      "previewUrl": "/previews/excel-cida-ribeiro-8d5621.json",
+      "fileSizeKb": 11,
+      "updatedAt": "2026-12-01"
+    },
+    {
+      "id": "excel-loja-arthur-s-b-c43fc1",
+      "type": "excel",
+      "ext": "XLSX",
+      "title": "loja Arthur S.B",
+      "student": "Arthur S.B.",
+      "summary": "Planilha com 1 aba(s) e 7 linhas catalogadas.",
+      "downloadUrl": "/downloads/loja-arthur-s-b-c43fc1.xlsx",
+      "previewUrl": "/previews/excel-loja-arthur-s-b-c43fc1.json",
+      "fileSizeKb": 9,
+      "updatedAt": "2026-08-20"
+    },
+    {
+      "id": "excel-fabiel-atividade-planilha-game-6e268d",
+      "type": "excel",
+      "ext": "XLSX",
+      "title": "fabiel atividade planilha game",
+      "student": "Fabiel",
+      "summary": "Planilha com 1 aba(s) e 7 linhas catalogadas.",
+      "downloadUrl": "/downloads/fabiel-atividade-planilha-game-6e268d.xlsx",
+      "previewUrl": "/previews/excel-fabiel-atividade-planilha-game-6e268d.json",
+      "fileSizeKb": 9,
+      "updatedAt": "2026-11-17"
+    },
+    {
+      "id": "excel-kauan-planilha-game-d2eddc",
+      "type": "excel",
+      "ext": "XLSX",
+      "title": "kauan planilha game",
+      "student": "Kauan",
+      "summary": "Planilha com 1 aba(s) e 6 linhas catalogadas.",
+      "downloadUrl": "/downloads/kauan-planilha-game-d2eddc.xlsx",
+      "previewUrl": "/previews/excel-kauan-planilha-game-d2eddc.json",
+      "fileSizeKb": 10,
+      "updatedAt": "2026-11-12"
+    },
+    {
+      "id": "word-droga-e-qualquer-substancia-natural-ou-s-72233c",
+      "type": "word",
+      "ext": "DOCX",
+      "title": "Droga é qualquer substância natural ou sintética que altera as funções do organi...",
+      "student": "Turma Monsa",
+      "summary": "Droga é qualquer substância natural ou sintética que altera as funções do organismo vivo e o comportamento. El...",
+      "downloadUrl": "/downloads/droga-e-qualquer-substancia-natural-ou-sintetica-q-72233c.docx",
+      "previewUrl": "/previews/word-droga-e-qualquer-substancia-natural-ou-s-72233c.json",
+      "fileSizeKb": 221,
+      "updatedAt": "2026-08-11"
+    },
+    {
+      "id": "word-a-mais-famosa-mestra-da-regiao-afed18",
+      "type": "word",
+      "ext": "DOCX",
+      "title": "A mais famosa mestra da região",
+      "student": "Paulo Daniel",
+      "summary": "  A mais famosa mestra da região. Ela criou as famosas moringas-bonecas e noivas de cerâmica.",
+      "downloadUrl": "/downloads/a-mais-famosa-mestra-da-regiao-afed18.docx",
+      "previewUrl": "/previews/word-a-mais-famosa-mestra-da-regiao-afed18.json",
+      "fileSizeKb": 156,
+      "updatedAt": "2026-09-22"
+    },
+    {
+      "id": "word-almenara-e-um-municipio-brasileiro-no-in-0a0d08",
+      "type": "word",
+      "ext": "DOCX",
+      "title": "Almenara é um município brasileiro no interior do estado de Minas Gerais daniel",
+      "student": "Daniel",
+      "summary": "Almenara é um município brasileiro no interior do estado de Minas Gerais, Região Sudeste do país. Localiza-se ...",
+      "downloadUrl": "/downloads/almenara-e-um-municipio-brasileiro-no-interior-do--0a0d08.docx",
+      "previewUrl": "/previews/word-almenara-e-um-municipio-brasileiro-no-in-0a0d08.json",
+      "fileSizeKb": 64,
+      "updatedAt": "2026-09-22"
+    },
+    {
+      "id": "word-isabela-pereira-de-sousa-04cfad",
+      "type": "word",
+      "ext": "DOCX",
+      "title": "ISABELA PEREIRA DE SOUSA",
+      "student": "Isabela",
+      "summary": "DIARIO POLITICO",
+      "downloadUrl": "/downloads/isabela-pereira-de-sousa-04cfad.docx",
+      "previewUrl": "/previews/word-isabela-pereira-de-sousa-04cfad.json",
+      "fileSizeKb": 285,
+      "updatedAt": "2026-10-01"
+    },
+    {
+      "id": "word-almenara-celebra-mais-um-grande-marco-de-c8f7f1",
+      "type": "word",
+      "ext": "DOCX",
+      "title": "Almenara celebra mais um grande marco de sua história cultural",
+      "student": "Lucas Emanuel",
+      "summary": "Almenara celebra mais um grande marco de sua história cultural. A tradicional Folia de Reis Maria do Bode foi ...",
+      "downloadUrl": "/downloads/almenara-celebra-mais-um-grande-marco-de-sua-histo-c8f7f1.docx",
+      "previewUrl": "/previews/word-almenara-celebra-mais-um-grande-marco-de-c8f7f1.json",
+      "fileSizeKb": 13,
+      "updatedAt": "2026-08-13"
+    },
+    {
+      "id": "word-jornal-mudo-do-volei-mirella-d0059c",
+      "type": "word",
+      "ext": "DOCX",
+      "title": "Jornal Mudo do vôlei mirella",
+      "student": "Mirella",
+      "summary": "Jornal Mudo do vôlei",
+      "downloadUrl": "/downloads/jornal-mudo-do-volei-mirella-d0059c.docx",
+      "previewUrl": "/previews/word-jornal-mudo-do-volei-mirella-d0059c.json",
+      "fileSizeKb": 14,
+      "updatedAt": "2026-10-01"
+    },
+    {
+      "id": "word-procurado-ana-laura-bc111f",
+      "type": "word",
+      "ext": "DOCX",
+      "title": "Procurado ana laura",
+      "student": "Ana Laura",
+      "summary": "Procura-se     o     gato",
+      "downloadUrl": "/downloads/procurado-ana-laura-bc111f.docx",
+      "previewUrl": "/previews/word-procurado-ana-laura-bc111f.json",
+      "fileSizeKb": 161,
+      "updatedAt": "2026-12-01"
+    },
+    {
+      "id": "word-jornal-bola-de-ouro-ayslan-805d78",
+      "type": "word",
+      "ext": "DOCX",
+      "title": "Jornal bola de ouro ayslan",
+      "student": "Ayslan",
+      "summary": "Jornal bola de ouro",
+      "downloadUrl": "/downloads/jornal-bola-de-ouro-ayslan-805d78.docx",
+      "previewUrl": "/previews/word-jornal-bola-de-ouro-ayslan-805d78.json",
+      "fileSizeKb": 103,
+      "updatedAt": "2026-10-01"
+    },
+    {
+      "id": "powerpoint-apresentacao-passeio-ee4c0e",
+      "type": "powerpoint",
+      "ext": "PPTM",
+      "title": "apresentação passeio",
+      "student": "Turma Monsa",
+      "summary": "Apresentação com 13 slide(s) — Teste",
+      "downloadUrl": "/downloads/apresentacao-passeio-ee4c0e.pptm",
+      "previewUrl": "/previews/powerpoint-apresentacao-passeio-ee4c0e.json",
+      "fileSizeKb": 19508,
+      "updatedAt": "2026-07-09"
+    },
+    {
+      "id": "powerpoint-samuel-teles-vieira-26a306",
+      "type": "powerpoint",
+      "ext": "PPTX",
+      "title": "samuel teles vieira",
+      "student": "Samuel",
+      "summary": "Apresentação com 7 slide(s) — Slide 1",
+      "downloadUrl": "/downloads/samuel-teles-vieira-26a306.pptx",
+      "previewUrl": "/previews/powerpoint-samuel-teles-vieira-26a306.json",
+      "fileSizeKb": 32567,
+      "updatedAt": "2026-07-09"
+    },
+    {
+      "id": "powerpoint-praia-da-saudade-agatha-2d7b05",
+      "type": "powerpoint",
+      "ext": "PPTX",
+      "title": "PRAIA DA SAUDADE AGATHA",
+      "student": "Paulo Daniel",
+      "summary": "Apresentação com 6 slide(s) — PRAIA  DA SAUDADE\u000bAlmenara-MG",
+      "downloadUrl": "/downloads/praia-da-saudade-agatha-2d7b05.pptx",
+      "previewUrl": "/previews/powerpoint-praia-da-saudade-agatha-2d7b05.json",
+      "fileSizeKb": 7841,
+      "updatedAt": "2026-07-16"
+    },
+    {
+      "id": "powerpoint-gabriel-cardoso-souza-c3b62e",
+      "type": "powerpoint",
+      "ext": "PPTX",
+      "title": "Gabriel Cardoso souza",
+      "student": "Gabriel Cardoso",
+      "summary": "Apresentação com 13 slide(s) — Apresentação básica",
+      "downloadUrl": "/downloads/gabriel-cardoso-souza-c3b62e.pptx",
+      "previewUrl": "/previews/powerpoint-gabriel-cardoso-souza-c3b62e.json",
+      "fileSizeKb": 6449,
+      "updatedAt": "2026-07-16"
+    },
+    {
+      "id": "powerpoint-passeio-cutural-maria-leticia-76ed1b",
+      "type": "powerpoint",
+      "ext": "PPTX",
+      "title": "Passeio cutural maria leticia",
+      "student": "Maria Letícia",
+      "summary": "Apresentação com 5 slide(s) — Passeio  cutural",
+      "downloadUrl": "/downloads/passeio-cutural-maria-leticia-76ed1b.pptx",
+      "previewUrl": "/previews/powerpoint-passeio-cutural-maria-leticia-76ed1b.json",
+      "fileSizeKb": 21413,
+      "updatedAt": "2026-07-14"
+    },
+    {
+      "id": "powerpoint-ligar-dos-campeoes-game-ayslan-apresenta-f2c143",
+      "type": "powerpoint",
+      "ext": "PPTX",
+      "title": "Ligar dos campeões - Game Ayslan Apresentação",
+      "student": "Ayslan",
+      "summary": "Apresentação com 9 slide(s) — Ligar dos campeões",
+      "downloadUrl": "/downloads/ligar-dos-campeoes-game-ayslan-apresentacao-f2c143.pptx",
+      "previewUrl": "/previews/powerpoint-ligar-dos-campeoes-game-ayslan-apresenta-f2c143.json",
+      "fileSizeKb": 1205,
+      "updatedAt": "2026-11-03"
+    },
+    {
+      "id": "powerpoint-passeio-cultural-monsa-ikaro-b6a755",
+      "type": "powerpoint",
+      "ext": "PPTX",
+      "title": "Passeio Cultural Monsa ikaro",
+      "student": "Ikaro",
+      "summary": "Apresentação com 5 slide(s) — Passeio Cultural Monsa",
+      "downloadUrl": "/downloads/passeio-cultural-monsa-ikaro-b6a755.pptx",
+      "previewUrl": "/previews/powerpoint-passeio-cultural-monsa-ikaro-b6a755.json",
+      "fileSizeKb": 7217,
+      "updatedAt": "2026-07-16"
+    },
+    {
+      "id": "powerpoint-raiz-eleven-game-luiz-apresentacao-7b980b",
+      "type": "powerpoint",
+      "ext": "PPTX",
+      "title": "Raiz Eleven - Game Luiz Apresentação",
+      "student": "Luiz Fernando",
+      "summary": "Apresentação com 6 slide(s) — Raiz Eleven",
+      "downloadUrl": "/downloads/raiz-eleven-game-luiz-apresentacao-7b980b.pptx",
+      "previewUrl": "/previews/powerpoint-raiz-eleven-game-luiz-apresentacao-7b980b.json",
+      "fileSizeKb": 3024,
+      "updatedAt": "2026-12-03"
+    }
+  ]
+}

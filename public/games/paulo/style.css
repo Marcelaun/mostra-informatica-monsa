@@ -1,0 +1,1531 @@
+/* style.css - Authentic Minecraft & Marvel 3D Comic Action Styling */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+body, html {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #060814;
+  font-family: 'Press Start 2P', 'VT323', monospace, sans-serif;
+  color: #ffffff;
+}
+
+/* 3D WebGL Canvas */
+#game-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+  z-index: 1;
+}
+
+/* Shared Hidden Utility */
+.hidden {
+  display: none !important;
+}
+
+/* Base Minecraft Stone Button */
+.mc-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  color: #e0e0e0;
+  background: #5c5c5c;
+  border: 3px solid #000000;
+  box-shadow: inset 3px 3px 0px #858585, inset -3px -3px 0px #383838;
+  padding: 12px 18px;
+  cursor: pointer;
+  text-shadow: 2px 2px 0px #000;
+  transition: transform 0.05s, filter 0.1s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.mc-btn:hover {
+  background: #6e6e6e;
+  color: #ffffff;
+  filter: brightness(1.1);
+}
+
+.mc-btn:active {
+  box-shadow: inset -3px -3px 0px #858585, inset 3px 3px 0px #383838;
+  transform: translateY(2px);
+}
+
+.mc-btn.primary {
+  background: #2e7d32;
+  box-shadow: inset 3px 3px 0px #4caf50, inset -3px -3px 0px #1b5e20;
+}
+
+.mc-btn.primary:hover {
+  background: #388e3c;
+}
+
+.mc-btn.danger {
+  background: #c62828;
+  box-shadow: inset 3px 3px 0px #ef5350, inset -3px -3px 0px #8e0000;
+}
+
+.mc-btn.marvel-btn {
+  background: linear-gradient(135deg, #b71c1c 0%, #d32f2f 50%, #f57f17 100%);
+  color: #fff;
+  border-color: #ffd54f;
+  box-shadow: inset 3px 3px 0px #ffb300, inset -3px -3px 0px #7f0000, 0 0 10px rgba(255, 215, 0, 0.4);
+  font-weight: bold;
+}
+
+.mc-btn.marvel-btn:hover {
+  filter: brightness(1.2);
+  box-shadow: inset 3px 3px 0px #ffe082, inset -3px -3px 0px #b71c1c, 0 0 16px rgba(255, 215, 0, 0.7);
+}
+
+/* ============================================================
+   START / TITLE MENU OVERLAY
+   ============================================================ */
+.menu-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(0,0,0,0.2) 0%, rgba(0,0,0,0.7) 100%);
+  backdrop-filter: blur(2px);
+}
+
+.menu-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  text-align: center;
+  max-width: 540px;
+  width: 90%;
+}
+
+.logo-box {
+  position: relative;
+  margin-bottom: 20px;
+}
+
+.game-title {
+  font-size: 36px;
+  letter-spacing: 2px;
+  color: #ffffff;
+  text-shadow: 
+    4px 4px 0px #b71c1c,
+    -2px -2px 0px #000,
+    4px -2px 0px #000,
+    -2px 4px 0px #000;
+}
+
+.game-title span {
+  color: #ffca28;
+  display: block;
+  font-size: 32px;
+  margin-top: 6px;
+  text-shadow: 4px 4px 0px #d84315;
+}
+
+/* Floating Bouncing Yellow Splash Text */
+.splash-text {
+  position: absolute;
+  right: -30px;
+  bottom: -24px;
+  color: #ffff00;
+  font-size: 13px;
+  text-shadow: 2px 2px 0px #3e2723;
+  transform: rotate(-15deg);
+  animation: splashPulse 1.2s infinite ease-in-out;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+@keyframes splashPulse {
+  0%, 100% {
+    transform: rotate(-15deg) scale(1.0);
+  }
+  50% {
+    transform: rotate(-15deg) scale(1.15);
+  }
+}
+
+.menu-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.menu-buttons .mc-btn {
+  width: 100%;
+  font-size: 12px;
+  padding: 15px;
+}
+
+.seed-group {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.seed-group input {
+  flex: 1;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  background: #1e1e1e;
+  border: 3px solid #000;
+  box-shadow: inset 2px 2px 0px #000, inset -2px -2px 0px #383838;
+  color: #fff;
+  padding: 12px;
+  outline: none;
+}
+
+.seed-group .mc-btn {
+  width: auto;
+  padding: 12px 20px;
+}
+
+.menu-footer {
+  font-size: 9px;
+  color: #b0bec5;
+  text-shadow: 1px 1px 0px #000;
+  margin-top: 10px;
+  line-height: 1.6;
+}
+
+/* ============================================================
+   HUD OVERLAY
+   ============================================================ */
+.hud-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Crosshair (+) */
+.crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 28px;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 0 2px #000, 1px 1px 1px #000;
+  user-select: none;
+}
+
+/* Active Marvel Hero Badge (Top Right) */
+.hero-badge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(20, 20, 25, 0.85);
+  border: 2px solid #ffd54f;
+  box-shadow: 0 0 10px rgba(255, 215, 0, 0.3), inset 1px 1px 0 #555;
+  padding: 6px 12px;
+  border-radius: 6px;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.hero-badge:hover {
+  transform: scale(1.04);
+}
+
+.hero-badge img {
+  width: 36px;
+  height: 36px;
+  image-rendering: pixelated;
+  border-radius: 4px;
+  border: 1px solid #444;
+}
+
+.hero-badge-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.hero-badge-name {
+  font-size: 10px;
+  font-weight: bold;
+  color: #ffca28;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.hero-badge-power {
+  font-size: 8px;
+  color: #cfd8dc;
+  font-family: 'Outfit', sans-serif;
+}
+
+/* Special Power Widget & Cooldown Bar */
+.power-widget {
+  position: absolute;
+  bottom: 84px;
+  right: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  pointer-events: auto;
+}
+
+.power-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  background: linear-gradient(135deg, #1565c0, #00e5ff);
+  border: 2px solid #fff;
+  color: #fff;
+  padding: 10px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  text-shadow: 1px 1px 0 #000;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.5);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.08s, filter 0.1s;
+}
+
+.power-btn:hover {
+  filter: brightness(1.2);
+}
+
+.power-btn:active {
+  transform: scale(0.96);
+}
+
+.power-btn.cooling {
+  filter: grayscale(0.7) brightness(0.7);
+  cursor: not-allowed;
+}
+
+.power-key {
+  color: #ffea00;
+  font-weight: bold;
+}
+
+.power-cooldown-bar {
+  width: 100%;
+  height: 6px;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid #444;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.power-cooldown-fill {
+  width: 100%;
+  height: 100%;
+  background: #00e5ff;
+  transition: width 0.05s linear;
+}
+
+/* Block Name Toast */
+.block-toast {
+  position: absolute;
+  bottom: 120px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  font-size: 12px;
+  color: #ffffff;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 6px 16px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  text-shadow: 1px 1px 0px #000;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.block-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Status Bars: Hearts & Hunger */
+.status-bars {
+  position: absolute;
+  bottom: 74px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: space-between;
+  width: 440px;
+  max-width: 95vw;
+}
+
+.health-bar, .hunger-bar {
+  display: flex;
+  gap: 2px;
+  font-size: 15px;
+  filter: drop-shadow(1px 1px 1px #000);
+}
+
+/* 9-Slot Hotbar */
+.hotbar {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  background: rgba(40, 40, 40, 0.85);
+  border: 3px solid #111;
+  box-shadow: inset 2px 2px 0px #666, inset -2px -2px 0px #222;
+  padding: 4px;
+  pointer-events: auto;
+}
+
+.hotbar-slot {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  background: #4a4a4a;
+  border: 2px solid #282828;
+  box-shadow: inset 2px 2px 0px #1a1a1a, inset -2px -2px 0px #686868;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+
+.hotbar-slot.active {
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.6), inset 2px 2px 0px #888;
+  transform: scale(1.08);
+  z-index: 2;
+}
+
+.slot-icon {
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+.slot-key {
+  position: absolute;
+  bottom: 2px;
+  right: 3px;
+  font-size: 8px;
+  color: #cfd8dc;
+  text-shadow: 1px 1px 0px #000;
+}
+
+/* Quick HUD Hints */
+.hud-hints {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 12px;
+  font-size: 8px;
+  color: #90a4ae;
+  text-shadow: 1px 1px 0px #000;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   F3 DEBUG SCREEN
+   ============================================================ */
+.debug-screen {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 20;
+  background: rgba(0, 0, 0, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 10px 14px;
+  border-radius: 4px;
+  font-size: 9px;
+  line-height: 1.7;
+  color: #e0e0e0;
+  text-shadow: 1px 1px 0px #000;
+  pointer-events: none;
+  max-width: 420px;
+}
+
+.debug-screen .bold {
+  color: #ff5252;
+  font-weight: bold;
+}
+
+.debug-screen span {
+  color: #ffeb3b;
+}
+
+/* ============================================================
+   MODALS (HEROES, INVENTORY, PAUSE, CONTROLS)
+   ============================================================ */
+.modal-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+}
+
+.modal-card {
+  background: #2a2a2e;
+  border: 4px solid #111;
+  box-shadow: inset 3px 3px 0px #666, inset -3px -3px 0px #1a1a1a, 0 10px 30px rgba(0,0,0,0.8);
+  padding: 24px;
+  max-width: 680px;
+  width: 92%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.modal-header h2 {
+  font-size: 15px;
+  color: #fff;
+  text-shadow: 2px 2px 0px #000;
+}
+
+.marvel-header h2 {
+  color: #ffca28;
+  letter-spacing: 1px;
+}
+
+.mc-close-btn {
+  background: transparent;
+  border: none;
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.mc-close-btn:hover {
+  color: #ff5252;
+}
+
+.modal-tip {
+  font-size: 9px;
+  color: #b0bec5;
+  margin-bottom: 18px;
+  line-height: 1.5;
+  font-family: 'Outfit', sans-serif;
+}
+
+/* Marvel Heroes Grid */
+.heroes-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hero-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #38383e;
+  border: 2px solid #555;
+  box-shadow: inset 2px 2px 0 #555, inset -2px -2px 0 #222;
+  padding: 12px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.1s, border-color 0.1s;
+}
+
+.hero-card:hover {
+  background: #484852;
+  transform: translateX(4px);
+}
+
+.hero-card.active {
+  border-color: #ffd54f !important;
+  box-shadow: 0 0 12px rgba(255, 215, 0, 0.4), inset 2px 2px 0 #888;
+  background: #42424c;
+}
+
+.hero-card-avatar {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.hero-card-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hero-card-info h3 {
+  font-size: 11px;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.hero-card-subtitle {
+  font-size: 8px;
+  color: #90a4ae;
+}
+
+.hero-card-power {
+  font-size: 8px;
+  color: #e0e0e0;
+  font-family: 'Outfit', sans-serif;
+  line-height: 1.4;
+}
+
+.hero-select-btn {
+  font-size: 9px;
+  padding: 8px 14px;
+  flex-shrink: 0;
+}
+
+/* Inventory Grid */
+.inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 12px;
+}
+
+.inv-item {
+  background: #4e4e4e;
+  border: 2px solid #222;
+  box-shadow: inset 2px 2px 0px #777, inset -2px -2px 0px #282828;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 0.1s, background 0.1s;
+}
+
+.inv-item:hover {
+  background: #5e5e5e;
+  transform: translateY(-2px);
+  border-color: #ffd54f;
+}
+
+.inv-item img {
+  width: 40px;
+  height: 40px;
+  image-rendering: pixelated;
+}
+
+.inv-name {
+  font-size: 8px;
+  text-align: center;
+  color: #eceff1;
+  line-height: 1.3;
+}
+
+/* Pause Menu */
+.pause-card {
+  text-align: center;
+  max-width: 440px;
+}
+
+.pause-card h2 {
+  font-size: 18px;
+  margin-bottom: 20px;
+  text-shadow: 2px 2px 0px #000;
+}
+
+.pause-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pause-options .mc-btn {
+  width: 100%;
+}
+
+.slider-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 10px;
+  color: #eceff1;
+  background: #2b2b2b;
+  padding: 10px 14px;
+  border: 2px solid #111;
+}
+
+.slider-row input[type="range"] {
+  accent-color: #4caf50;
+  cursor: pointer;
+}
+
+/* Controls Table */
+.controls-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 9px;
+  margin-top: 10px;
+}
+
+.controls-table th, .controls-table td {
+  padding: 9px;
+  text-align: left;
+  border-bottom: 1px solid #4f4f4f;
+}
+
+.controls-table th {
+  color: #ffca28;
+}
+
+.controls-table kbd {
+  background: #212121;
+  border: 1px solid #666;
+  border-radius: 3px;
+  padding: 3px 6px;
+  color: #64b5f6;
+  box-shadow: 1px 1px 0px #000;
+}
+
+/* ============================================================
+   MCU EXPERIENCE BAR & LEVEL SYSTEM
+   ============================================================ */
+.xp-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 4px;
+}
+
+.xp-level-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.75);
+  border: 2px solid #76ff03;
+  padding: 3px 12px;
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(118, 255, 3, 0.4);
+}
+
+.xp-level-badge .level-number {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 14px;
+  color: #76ff03;
+  text-shadow: 2px 2px 0px #000;
+}
+
+.xp-level-badge .rank-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.xp-bar-outer {
+  width: 320px;
+  height: 8px;
+  background: #111116;
+  border: 2px solid #000000;
+  box-shadow: inset 1px 1px 0px #222;
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.xp-bar-fill {
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(90deg, #388e3c 0%, #76ff03 70%, #b2ff59 100%);
+  box-shadow: 0 0 8px #76ff03;
+  transition: width 0.3s ease-out;
+}
+
+.xp-text-label {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: #b0bec5;
+  text-shadow: 1px 1px 0px #000;
+}
+
+/* Level Up Celebratory Banner */
+.level-up-banner {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  pointer-events: none;
+  animation: levelUpPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.level-up-box {
+  background: linear-gradient(135deg, rgba(20, 20, 35, 0.96) 0%, rgba(35, 20, 60, 0.96) 100%);
+  border: 4px solid #ffd54f;
+  box-shadow: 0 0 35px rgba(255, 213, 79, 0.8), inset 0 0 15px rgba(255, 213, 79, 0.3);
+  border-radius: 12px;
+  padding: 20px 32px;
+  text-align: center;
+  color: #fff;
+}
+
+.level-up-header {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 13px;
+  color: #ffd54f;
+  margin-bottom: 8px;
+  text-shadow: 2px 2px 0px #000;
+}
+
+.level-up-box h2 {
+  font-family: 'Outfit', sans-serif;
+  font-size: 32px;
+  font-weight: 900;
+  color: #76ff03;
+  text-shadow: 0 0 15px rgba(118, 255, 3, 0.6);
+  margin-bottom: 6px;
+}
+
+.level-up-box p {
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: #80d8ff;
+  margin-bottom: 12px;
+}
+
+.level-up-perks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-family: 'Press Start 2P', monospace;
+  color: #eceff1;
+  text-align: left;
+  background: rgba(0, 0, 0, 0.4);
+  padding: 10px 14px;
+  border-radius: 6px;
+}
+
+@keyframes levelUpPop {
+  0% { transform: translateX(-50%) scale(0.6); opacity: 0; }
+  100% { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+
+/* Hurt Red Flash */
+.hurt-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: radial-gradient(circle, transparent 40%, rgba(211, 47, 47, 0.65) 100%);
+  pointer-events: none;
+  opacity: 0;
+  z-index: 60;
+  transition: opacity 0.08s ease-in;
+}
+
+.hurt-overlay.active {
+  opacity: 1;
+}
+
+/* ============================================================
+   MINECRAFT VILLAGE ECONOMY & TRADING UI
+   ============================================================ */
+
+/* Emerald Badge in HUD (Top Left) */
+.emerald-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(10, 25, 18, 0.88);
+  border: 2px solid #00e676;
+  box-shadow: 0 0 12px rgba(0, 230, 118, 0.35), inset 1px 1px 0 #1b5e20;
+  padding: 8px 14px;
+  border-radius: 6px;
+  pointer-events: auto;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 11px;
+  color: #69f0ae;
+  text-shadow: 1px 1px 0 #000;
+  transition: transform 0.15s ease;
+}
+
+.emerald-badge:hover {
+  transform: scale(1.04);
+}
+
+.emerald-icon {
+  font-size: 16px;
+  filter: drop-shadow(0 0 4px #00e676);
+}
+
+#emerald-count {
+  font-size: 13px;
+  color: #ffffff;
+  font-weight: bold;
+}
+
+.emerald-label {
+  font-family: 'Outfit', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  color: #a7f3d0;
+  letter-spacing: 0.5px;
+}
+
+/* Villager Trading Modal */
+.trade-card-modal {
+  width: 580px;
+  max-width: 95vw;
+  background: #2b2b2b;
+  border: 4px solid #141414;
+  box-shadow: inset 4px 4px 0 #4a4a4a, inset -4px -4px 0 #1b1b1b, 0 0 30px rgba(0, 230, 118, 0.3);
+  padding: 20px;
+  color: #fff;
+  border-radius: 4px;
+}
+
+.trade-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 2px solid #3d3d3d;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+}
+
+.trade-title-box h2 {
+  font-size: 13px;
+  color: #00e676;
+  text-shadow: 1px 1px 0 #000;
+  margin-bottom: 4px;
+}
+
+.trade-subtitle {
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  color: #ffd54f;
+  font-weight: 600;
+}
+
+.trade-wallet {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #1c1c1c;
+  border: 2px solid #333;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  margin-bottom: 12px;
+  color: #bbb;
+}
+
+.trade-wallet-item {
+  color: #fff;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.trade-wallet-item strong {
+  color: #69f0ae;
+  font-size: 11px;
+}
+
+.trade-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 52vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.trade-items-list::-webkit-scrollbar {
+  width: 8px;
+}
+
+.trade-items-list::-webkit-scrollbar-track {
+  background: #1c1c1c;
+}
+
+.trade-items-list::-webkit-scrollbar-thumb {
+  background: #4caf50;
+  border-radius: 4px;
+}
+
+.trade-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #383838;
+  border: 2px solid #1f1f1f;
+  box-shadow: inset 2px 2px 0 #525252, inset -2px -2px 0 #222;
+  padding: 10px 14px;
+  gap: 12px;
+  border-radius: 4px;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.trade-row:hover {
+  background: #404040;
+  border-color: #00e676;
+}
+
+.trade-row.insufficient {
+  opacity: 0.65;
+}
+
+.trade-deal-visual {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 130px;
+}
+
+.trade-cost-box, .trade-reward-box {
+  background: #242424;
+  border: 2px solid #111;
+  padding: 6px 8px;
+  border-radius: 3px;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  white-space: nowrap;
+}
+
+.trade-cost-box {
+  color: #ff8a80;
+}
+
+.trade-arrow {
+  color: #ffd54f;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.trade-reward-box {
+  color: #69f0ae;
+}
+
+.trade-row-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.trade-row-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.trade-row-desc {
+  font-family: 'Outfit', sans-serif;
+  font-size: 11px;
+  color: #b0bec5;
+  line-height: 1.3;
+}
+
+.btn-trade-action {
+  font-size: 9px;
+  padding: 8px 12px;
+  min-width: 85px;
+}
+
+.btn-trade-action:disabled {
+  background: #3e3e3e;
+  color: #777;
+  cursor: not-allowed;
+  box-shadow: none;
+  filter: none;
+}
+
+
+
+/* ============================================================
+   WEAPONS ARSENAL BADGE
+   ============================================================ */
+.weapon-badge {
+  position: absolute;
+  top: 14px;
+  left: 215px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(18, 24, 38, 0.88);
+  border: 2px solid #00e5ff;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.35), inset 1px 1px 0 #005b64;
+  padding: 6px 12px;
+  border-radius: 6px;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s;
+  z-index: 12;
+}
+
+.weapon-badge:hover {
+  transform: scale(1.04);
+  border-color: #ffd54f;
+}
+
+.weapon-badge-icon {
+  font-size: 20px;
+  filter: drop-shadow(0 0 6px #00e5ff);
+}
+
+.weapon-badge-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.weapon-badge-name {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  color: #00e5ff;
+  font-weight: bold;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.weapon-badge-desc {
+  font-family: 'Outfit', sans-serif;
+  font-size: 10px;
+  color: #cfd8dc;
+  font-weight: 600;
+}
+
+/* ============================================================
+   WORLD POPULATION BADGE (12.334.556.667.788.899.900 HABITANTES)
+   ============================================================ */
+.population-badge {
+  position: absolute;
+  top: 14px;
+  right: 220px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(18, 24, 38, 0.9);
+  border: 2px solid #ffd700;
+  box-shadow: 0 0 14px rgba(255, 215, 0, 0.45), inset 1px 1px 0 #5f4b00;
+  padding: 6px 12px;
+  border-radius: 6px;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s, box-shadow 0.2s;
+  z-index: 12;
+}
+
+.population-badge:hover {
+  transform: scale(1.05);
+  border-color: #00e5ff;
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.6);
+}
+
+.pop-icon {
+  font-size: 20px;
+  filter: drop-shadow(0 0 6px #ffd700);
+  animation: popPulse 2s infinite ease-in-out;
+}
+
+@keyframes popPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.22); }
+}
+
+.pop-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pop-title {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  color: #ffd54f;
+  font-weight: bold;
+  text-shadow: 1px 1px 0 #000;
+}
+
+.pop-counter {
+  font-family: 'Outfit', sans-serif;
+  font-size: 12px;
+  color: #a7ffeb;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  text-shadow: 0 0 8px rgba(0, 229, 255, 0.7);
+}
+
+/* ============================================================
+   VOICE CHAT RADIO INDICATOR
+   ============================================================ */
+.voice-indicator {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(15, 18, 25, 0.85);
+  border: 2px solid #37474f;
+  box-shadow: 0 0 12px rgba(0, 0, 0, 0.5);
+  padding: 6px 14px;
+  border-radius: 20px;
+  pointer-events: auto;
+  cursor: pointer;
+  z-index: 12;
+  transition: all 0.25s ease;
+}
+
+.voice-indicator:hover {
+  border-color: #64b5f6;
+  transform: translateX(-50%) scale(1.03);
+}
+
+.voice-indicator.active {
+  border-color: #00e676;
+  box-shadow: 0 0 18px rgba(0, 230, 118, 0.6), inset 0 0 10px rgba(0, 230, 118, 0.2);
+  background: rgba(10, 32, 20, 0.95);
+}
+
+.voice-mic-icon {
+  font-size: 16px;
+}
+
+.voice-wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 14px;
+}
+
+.voice-wave .bar {
+  width: 3px;
+  height: 6px;
+  background: #546e7a;
+  border-radius: 2px;
+  transition: height 0.15s ease, background 0.2s;
+}
+
+.voice-indicator.active .voice-wave .bar {
+  background: #00e676;
+  animation: voiceWavePulse 0.6s infinite alternate ease-in-out;
+}
+
+.voice-indicator.active .voice-wave .bar1 { animation-delay: 0.1s; }
+.voice-indicator.active .voice-wave .bar2 { animation-delay: 0.25s; }
+.voice-indicator.active .voice-wave .bar3 { animation-delay: 0.4s; }
+.voice-indicator.active .voice-wave .bar4 { animation-delay: 0.15s; }
+
+@keyframes voiceWavePulse {
+  0% { height: 4px; }
+  100% { height: 16px; }
+}
+
+.voice-status-text {
+  font-family: 'Outfit', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: #b0bec5;
+  white-space: nowrap;
+}
+
+.voice-indicator.active .voice-status-text {
+  color: #69f0ae;
+}
+
+/* ============================================================
+   MINECRAFT TEXT & VOICE CHAT OVERLAY
+   ============================================================ */
+.chat-container {
+  position: absolute;
+  bottom: 124px;
+  left: 20px;
+  width: 440px;
+  max-width: calc(100vw - 40px);
+  display: flex;
+  flex-direction: column;
+  z-index: 25;
+  pointer-events: none;
+  font-family: 'Outfit', sans-serif;
+  transition: background 0.2s ease;
+  border-radius: 6px;
+}
+
+.chat-container.chat-open {
+  pointer-events: auto;
+  background: rgba(12, 14, 20, 0.92);
+  border: 2px solid #37474f;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+  padding: 8px;
+}
+
+.chat-messages {
+  max-height: 220px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  pointer-events: auto;
+  transition: opacity 0.5s ease;
+}
+
+.chat-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+  background: #37474f;
+  border-radius: 3px;
+}
+
+.chat-msg {
+  background: rgba(0, 0, 0, 0.6);
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #eceff1;
+  text-shadow: 1px 1px 1px #000;
+  word-break: break-word;
+  border-left: 3px solid #78909c;
+}
+
+.chat-msg.chat-type-jarvis {
+  border-left-color: #00e5ff;
+  background: rgba(0, 30, 45, 0.7);
+}
+
+.chat-msg.chat-type-player {
+  border-left-color: #ffd54f;
+  background: rgba(35, 30, 10, 0.7);
+}
+
+.chat-msg.chat-type-shield {
+  border-left-color: #29b6f6;
+  background: rgba(10, 25, 45, 0.7);
+}
+
+.chat-msg.chat-type-villager {
+  border-left-color: #69f0ae;
+  background: rgba(10, 35, 20, 0.7);
+}
+
+.chat-msg.chat-type-villain {
+  border-left-color: #ff5252;
+  background: rgba(45, 10, 10, 0.75);
+}
+
+.chat-msg.chat-type-system {
+  border-left-color: #ab47bc;
+  background: rgba(35, 10, 40, 0.7);
+}
+
+.chat-time {
+  font-size: 10px;
+  color: #78909c;
+  margin-right: 4px;
+}
+
+.chat-badge {
+  margin-right: 4px;
+}
+
+.chat-sender {
+  font-weight: 700;
+  margin-right: 6px;
+}
+
+.chat-text {
+  color: #ffffff;
+}
+
+.chat-input-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  background: #1e242b;
+  border: 2px solid #455a64;
+  border-radius: 4px;
+  padding: 4px;
+}
+
+.chat-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-family: 'Outfit', sans-serif;
+  font-size: 13px;
+  padding: 6px 8px;
+  outline: none;
+}
+
+.chat-input::placeholder {
+  color: #78909c;
+  font-size: 11px;
+}
+
+.chat-btn {
+  background: #37474f;
+  border: 1px solid #546e7a;
+  color: #ffffff;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-btn:hover {
+  background: #455a64;
+  border-color: #00e5ff;
+}
+
+.chat-btn.mic-btn, .chat-btn.tts-btn {
+  width: 32px;
+  height: 32px;
+  font-size: 15px;
+}
+
+.chat-btn.send-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 8px;
+  padding: 0 10px;
+  height: 32px;
+  background: #00c853;
+  border-color: #00e676;
+}
+
+.chat-btn.send-btn:hover {
+  background: #00e676;
+}
+
+
+/* ============================================================
+   HUD CHAT BUTTON & QUICK ACTION CHIPS
+   ============================================================ */
+.hud-chat-btn {
+  position: absolute;
+  bottom: 84px;
+  left: 20px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(18, 24, 38, 0.88);
+  border: 2px solid #00e5ff;
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.35);
+  padding: 8px 14px;
+  border-radius: 6px;
+  pointer-events: auto;
+  cursor: pointer;
+  color: #ffffff;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  z-index: 22;
+  transition: transform 0.15s ease, background 0.2s, border-color 0.2s;
+}
+
+.hud-chat-btn:hover {
+  transform: scale(1.05);
+  background: rgba(25, 35, 55, 0.95);
+  border-color: #ffd54f;
+}
+
+.hud-chat-icon {
+  font-size: 14px;
+}
+
+.chat-quick-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.chat-chip {
+  background: #263238;
+  border: 1px solid #455a64;
+  color: #cfd8dc;
+  font-family: 'Outfit', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.chat-chip.pop-chip {
+  background: linear-gradient(135deg, #ff8f00, #ffb300);
+  border-color: #ffe082;
+  color: #000000;
+  font-weight: 800;
+  box-shadow: 0 0 10px rgba(255, 179, 0, 0.4);
+}
+
+.chat-chip.pop-chip:hover {
+  background: linear-gradient(135deg, #ffa000, #ffd54f);
+  border-color: #ffffff;
+  color: #000000;
+  box-shadow: 0 0 14px rgba(255, 215, 0, 0.7);
+}
+
+.chat-chip:hover {
+  background: #37474f;
+  border-color: #00e5ff;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
